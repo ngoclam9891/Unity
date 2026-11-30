@@ -158,6 +158,38 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 .friend .grant{font:inherit;font-size:11px;font-weight:600;margin-top:4px;background:transparent;color:var(--seal);border:1px solid var(--seal);border-radius:4px;padding:1px 6px;cursor:pointer}
 .reg .thay-toggle{background:#b52822;color:#fff}
 .reg .thay-toggle[aria-pressed="true"]{background:#fff7ea;color:#b52822}
+.mini{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mini-map{position:relative;display:block;padding:0;border:2px solid var(--gold-deep);border-radius:6px;background:rgba(27,19,34,.75);cursor:pointer;line-height:0}
+.mini-map canvas{width:clamp(78px,17vw,132px);aspect-ratio:3/2;border-radius:4px}
+.mini-name{position:absolute;left:0;right:0;bottom:-1px;font-size:clamp(9px,1.5vw,11px);line-height:1.4;color:var(--paper);background:rgba(27,19,34,.7);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0 0 4px 4px}
+.mini-btns{display:flex;gap:4px}
+.mini-btns .pill{font-size:clamp(14px,2.6vw,18px)}
+.hud .seeds{margin-left:4px}
+.act .pane{display:flex;flex-direction:column;gap:8px;min-height:0}
+.act .next{background:rgba(184,66,58,.1);border:1px solid #e2a08c;border-radius:6px;padding:6px 10px;font-size:14px}
+.act .next b{color:var(--seal)}
+.act .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.act h3{margin:6px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--seal)}
+.act .muted,.act .muted{color:#7a6650;font-size:12px}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.steps li{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:baseline}
+.steps li::before{content:"";width:12px;height:12px;border:2px solid #c9a06a;border-radius:3px;align-self:center}
+.steps li.done{color:#9a8a76;text-decoration:line-through}
+.steps li.done::before{background:#5fae7a;border-color:#3f8a5c}
+.steps li.now{font-weight:700;color:var(--ink)}
+.steps li.now::before{border-color:var(--seal);background:rgba(184,66,58,.2)}
+.steps .p{font-size:12px;color:#7a6650;text-decoration:none}
+.act .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:2px 0;border-bottom:1px dashed #e2c88c}
+.mini-btn{font:inherit;font-size:12px;font-weight:600;background:var(--seal);color:var(--paper);border:0;border-radius:4px;padding:2px 8px;cursor:pointer}
+#worldMap{width:100%;height:auto;border-radius:6px;background:#f3e2bd}
+.profile-head{display:flex;gap:10px;align-items:center}
+.profile-head img{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold-deep);object-fit:cover}
+.profile-head .pn{font-weight:800;color:var(--seal)}
+.act .reg{justify-content:flex-start}
+.act .reg label{color:#7a6650}
+.act .reg input{background:#fffaf0;color:var(--ink)}
+.title .reg{justify-content:center;background:rgba(27,19,34,.7);border:1px solid var(--gold-deep);border-radius:8px;padding:6px 10px}
+.title .reg #regSave,.title .reg #thayToggle{display:none}
 </style>
 
 <div class="wrap">
@@ -166,31 +198,14 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
     <span class="tag">BẢN DEMO · THẾ GIỚI MỞ RỘNG</span>
   </header>
 
-  <section class="account" id="account" aria-label="Tài khoản">
-    <img id="acctAvatar" alt="" hidden>
-    <div class="acct-who"><div class="n" id="acctName">Đang kiểm tra tài khoản...</div><div class="note" id="acctNote">Tiến trình đang lưu trên máy này.</div></div>
-    <form class="reg" id="regForm">
-      <label for="phapDanh" id="regLabel">Pháp danh</label>
-      <input id="phapDanh" maxlength="24" placeholder="Ví dụ: Tâm An" autocomplete="off">
-      <div class="robes" id="robes" role="radiogroup" aria-label="Màu áo"></div>
-      <button class="btn" type="submit" id="regSave">Lưu hồ sơ</button>
-      <button class="btn thay-toggle" type="button" id="thayToggle" aria-pressed="false" hidden>Điều khiển Thầy</button>
-    </form>
-  </section>
-
   <div class="stage" id="stage">
     <canvas id="game" width="240" height="160" aria-label="Màn hình game"></canvas>
     <div class="hud" id="hud" hidden>
-      <span class="pill"><span class="lotus" aria-hidden="true"></span><span id="lotusCount">0/5</span></span>
-      <span class="pill seeds" title="Hạt sen"><span class="seed" aria-hidden="true"></span><span id="seedCount">0</span></span>
-      <button class="pill" id="bookBtn" type="button">Sổ</button>
+      <span class="pill" title="Sen đã nở và hạt sen"><span class="lotus" aria-hidden="true"></span><span id="lotusCount">0/5</span><span class="seeds"><span class="seed" aria-hidden="true"></span></span><span id="seedCount">0</span></span>
     </div>
-    <div class="hud-right" id="hudRight" hidden>
-      <span class="pill" id="zenPill" hidden></span>
-      <button class="pill" id="nowPill" type="button" hidden></button>
-      <span class="pill" id="onlinePill" hidden></span>
-      <button class="pill" id="bowBtn" type="button" hidden>Chắp tay</button>
-      <button class="pill" id="musicBtn" type="button">Nhạc: bật</button>
+    <div class="mini" id="hudRight" hidden>
+      <button class="mini-map" id="miniBtn" type="button" aria-label="Mở bản đồ thế giới"><canvas id="miniCanvas" width="120" height="80" class="px"></canvas><span class="mini-name" id="miniName"></span></button>
+      <div class="mini-btns"><button class="pill" id="actBtn" type="button">Hoạt động</button><button class="pill" id="bookBtn" type="button">Sổ</button></div>
     </div>
     <div class="tags" id="tags" aria-hidden="true"></div>
     <div class="zone" id="zone" style="opacity:0"></div>
@@ -244,6 +259,43 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       </div>
     </div>
 
+    <div class="book act" id="act" hidden role="dialog" aria-label="Bảng hoạt động">
+      <header><h2 id="actTitle">Hoạt động</h2><div class="tabs"><button class="tab" id="tabAct" type="button" aria-pressed="true">Hoạt động</button><button class="tab" id="tabMap" type="button" aria-pressed="false">Bản đồ</button><button class="tab" id="tabProfile" type="button" aria-pressed="false">Hồ sơ</button><button class="close" id="closeAct" type="button">Đóng</button></div></header>
+      <div class="pane" id="paneAct">
+        <div class="next" id="actNext"></div>
+        <div class="cols">
+          <section><h3>Hành trình <span class="muted" id="actProg"></span></h3><ol class="steps" id="actSteps"></ol></section>
+          <section>
+            <h3>Hằng ngày</h3>
+            <div class="row"><span>Giờ thiền</span><span id="zenPill"></span></div>
+            <div class="row"><span>Pháp âm</span><span><button class="mini-btn" id="nowPill" type="button" hidden></button><span class="muted" id="nowNone">Vào Đạo tràng để nghe</span></span></div>
+            <div class="row"><span>Vườn Tâm</span><span id="actGarden"></span></div>
+            <h3>Sưu tầm</h3>
+            <div class="row"><span>Sổ chim</span><span id="actBirds"></span></div>
+            <div class="row"><span>Hạt sen</span><span id="actSeeds"></span></div>
+            <h3>Đạo hữu</h3>
+            <div class="row"><span id="onlinePill">Chỉ có con</span><button class="mini-btn" id="bowBtn" type="button" hidden>Chắp tay</button></div>
+            <h3>Cài đặt</h3>
+            <div class="row"><span>Nhạc nền</span><button class="mini-btn" id="musicBtn" type="button">Nhạc: bật</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="pane" id="paneMap" hidden>
+        <canvas id="worldMap" width="560" height="340" aria-label="Bản đồ thế giới"></canvas>
+        <p class="muted">Khung vàng là nơi con đang đứng. Dấu đỏ là nơi nên đến tiếp theo. Số nhỏ là số đạo hữu đang ở vùng đó.</p>
+      </div>
+      <div class="pane" id="paneProfile" hidden>
+        <div class="profile-head"><img id="acctAvatar" alt="" hidden><div><div class="pn" id="acctName">Đang kiểm tra tài khoản...</div><div class="muted" id="acctNote">Tiến trình đang lưu trên máy này.</div></div></div>
+        <form class="reg" id="regForm">
+          <label for="phapDanh" id="regLabel">Pháp danh</label>
+          <input id="phapDanh" maxlength="24" placeholder="Ví dụ: Tâm An" autocomplete="off">
+          <div class="robes" id="robes" role="radiogroup" aria-label="Màu áo"></div>
+          <button class="btn" type="submit" id="regSave">Lưu hồ sơ</button>
+          <button class="btn thay-toggle" type="button" id="thayToggle" aria-pressed="false" hidden>Điều khiển Thầy</button>
+        </form>
+      </div>
+    </div>
+
     <div class="book" id="book" hidden role="dialog" aria-label="Sổ sen và sổ chim">
       <header><h2 id="bookTitle">Sổ sen</h2><div class="tabs"><button class="tab" id="tabLotus" type="button" aria-pressed="true">Sổ sen</button><button class="tab" id="tabBird" type="button" aria-pressed="false">Sổ chim</button><button class="tab" id="tabFriend" type="button" aria-pressed="false">Đạo hữu</button><button class="close" id="closeBook" type="button">Gấp sổ</button></div></header>
       <div class="count" id="bookCount"></div>
@@ -284,7 +336,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
   <section class="info">
     <div>
       <h3>Cách chơi</h3>
-      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ bằng <kbd>Q</kbd>. Chắp tay chào đạo hữu bằng <kbd>E</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
+      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ bằng <kbd>Q</kbd>, bảng hoạt động bằng <kbd>J</kbd>, bản đồ bằng <kbd>M</kbd>. Chắp tay chào đạo hữu bằng <kbd>E</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
     </div>
     <div>
       <h3>Mục tiêu</h3>
@@ -522,7 +574,7 @@ buildWorld();
 // LƯU TIẾN TRÌNH
 // =====================================================================
 const SAVE_KEY = 'cuc-lac-save-v2';
-const fresh = () => ({ map:'song', player:{x:4, y:15}, flags:{}, gateOpen:false, ended:false, pos:{}, birds:{}, seeds:0, plots:[], lit:{}, memories:{} });
+const fresh = () => ({ map:'song', player:{x:4, y:15}, flags:{}, gateOpen:false, ended:false, pos:{}, birds:{}, seeds:0, plots:[], lit:{}, memories:{}, visited:{} });
 let save = fresh();
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.flags) save = Object.assign(fresh(), s); } catch (e) {}
 // Lưu theo tài khoản Claude (khi có), luôn lưu thêm trên máy này
@@ -1197,8 +1249,8 @@ function enterMap(id, x, y, dir, opts) {
   else if (prevId === 'daoTrang' && !audio.paused) { audio.pause(); toast('Ra khỏi Đạo tràng, pháp âm tạm dừng'); }
   player.x = player.fx = player.sx = x; player.y = player.fy = player.sy = y; player.moving = false; player.prog = 0;
   if (dir) player.dir = dir;
-  save.map = id; save.player = { x, y }; persist();
-  paintMap(); spawnFish();
+  save.map = id; save.player = { x, y }; if (!save.visited) save.visited = {}; save.visited[id] = 1; persist();
+  paintMap(); spawnFish(); buildMini();
   if (!opts || !opts.silent) showZone(curMap.name);
 }
 function warp(id, x, y, dir, lines, after) {
@@ -1306,7 +1358,7 @@ function openMirror() {
   [523.3, 659.3, 784, 1046.5].forEach((f, i) => setTimeout(() => chime(f, .09), i * 600));
 }
 $('mirrorClose').addEventListener('click', () => { ui.mirror.hidden = true; toast('Cảm ơn con đã ghé thăm'); });
-const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden || !ui.book.hidden || !$('zen').hidden;
+const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden || !ui.book.hidden || !$('zen').hidden || !$('act').hidden;
 
 // =====================================================================
 // SỔ SEN, SỔ CHIM
@@ -1345,7 +1397,7 @@ function renderBook() {
       grid.appendChild(entryEl(!!save.birds[k.id], makePortrait('bird' + b.kind, false), k.name.replace('Chim ', ''), 'Gặp ở ' + where[b.map], k.line, 'Chưa gặp', 'Nghe kỹ tiếng chim trong các vùng')); });
   }
 }
-function openBook() { if (dlg.open || !ui.title.hidden) return; renderBook(); ui.book.hidden = false; chime(587.3, .05); }
+function openBook() { if (dlg.open || !ui.title.hidden) return; $('act').hidden = true; renderBook(); ui.book.hidden = false; chime(587.3, .05); }
 $('bookBtn').addEventListener('click', () => ui.book.hidden ? openBook() : (ui.book.hidden = true));
 $('closeBook').addEventListener('click', () => { ui.book.hidden = true; });
 $('tabLotus').addEventListener('click', () => { bookTab = 'lotus'; renderBook(); });
@@ -1451,7 +1503,8 @@ function setMediaSession() {
 function updateNowPill() {
   const pill = $('nowPill');
   pill.hidden = !curTrack || (audio.paused && curMap.id !== 'daoTrang');
-  if (curTrack) pill.textContent = (audio.paused ? 'Tạm dừng · ' : 'Đang nghe · ') + curTrack.short;
+  if (curTrack) pill.textContent = (audio.paused ? 'Phát tiếp · ' : 'Tạm dừng · ') + curTrack.short;
+  $('nowNone').hidden = !pill.hidden;
 }
 $('nowPill').addEventListener('click', () => { if (!curTrack) return; if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
 $('playBtn').addEventListener('click', () => { if (!curTrack) selectTrack(TRACKS[0], true); else if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
@@ -1505,8 +1558,8 @@ function closeZen() { $('zen').hidden = true; sit = null; const mins = Math.floo
 $('closeZen').addEventListener('click', closeZen);
 function zenTick() {
   const z = zenInfo(), inZone = curMap.id === 'thienDuong' || curMap.id === 'vuonThay';
-  const pill = $('zenPill'); pill.hidden = !inZone || !ui.title.hidden;
-  if (inZone) pill.textContent = z.active ? 'Đang giờ thiền · còn ' + hms(z.left) : 'Giờ thiền 23:00 · còn ' + hms(z.left);
+  $('zenPill').textContent = z.active ? 'Đang diễn ra · còn ' + hms(z.left) : '23:00 · còn ' + hms(z.left);
+  if (!$('act').hidden) renderAct();
   if (wasActive === false && z.active && ui.title.hidden) { bell(); toast('Đã tới giờ thiền 23:00. Mời về Thiền đường.'); }
   wasActive = z.active;
   if ($('zen').hidden) return;
@@ -1559,7 +1612,7 @@ $('musicBtn').addEventListener('click', () => { musicOn = !musicOn; $('musicBtn'
 const held = new Set();
 const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
 let lastDir = null;
-function closeTop() { if (!ui.book.hidden) ui.book.hidden = true; else if (!$('zen').hidden) closeZen(); else if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
+function closeTop() { if (!$('act').hidden) $('act').hidden = true; else if (!ui.book.hidden) ui.book.hidden = true; else if (!$('zen').hidden) closeZen(); else if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
 window.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (!ui.title.hidden) { if ((e.code === 'Enter' || e.code === 'Space') && !$('startBtn').disabled) { e.preventDefault(); startGame(); } return; }
@@ -1568,10 +1621,11 @@ window.addEventListener('keydown', e => {
   if (dlg.open && dlg.cur && dlg.cur.opts && dlg.shown >= dlg.full.length && (d === 'up' || d === 'down')) {
     e.preventDefault(); const n = dlg.cur.opts.length; dlg.sel = (dlg.sel + (d === 'up' ? n - 1 : 1)) % n; renderChoices(); return;
   }
-  if (e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); if (ui.book.hidden) openBook(); else ui.book.hidden = true; return; }
-  if (d) { if (!ui.hall.hidden || !ui.book.hidden || !$('zen').hidden) return; e.preventDefault(); held.add(d); lastDir = d; return; }
+  if (e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); if (ui.book.hidden) { $('act').hidden = true; openBook(); } else ui.book.hidden = true; return; }
+  if (e.code === 'KeyJ' || e.code === 'KeyM') { e.preventDefault(); const tab = e.code === 'KeyM' ? 'map' : 'act'; if (!$('act').hidden && actTab === tab) $('act').hidden = true; else openAct(tab); return; }
+  if (d) { if (!ui.hall.hidden || !ui.book.hidden || !$('zen').hidden || !$('act').hidden) return; e.preventDefault(); held.add(d); lastDir = d; return; }
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
-    if ((!ui.hall.hidden || !ui.book.hidden || !ui.mirror.hidden || !$('zen').hidden) && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+    if ((!ui.hall.hidden || !ui.book.hidden || !ui.mirror.hidden || !$('zen').hidden || !$('act').hidden) && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
     e.preventDefault(); interact();
   }
   if (e.code === 'Escape' || e.code === 'KeyX') closeTop();
@@ -1906,8 +1960,8 @@ $('regForm').addEventListener('submit', e => {
 });
 function updateOnline() {
   const others = peersList.filter(p => !p.isMe && p.kind === 'viewer');
-  $('onlinePill').hidden = !roomCap; $('bowBtn').hidden = !roomCap;
-  $('onlinePill').textContent = others.length ? others.length + ' đạo hữu đang chơi' : 'Chỉ có con';
+  $('bowBtn').hidden = !roomCap;
+  $('onlinePill').textContent = !roomCap ? 'Đăng nhập Claude để gặp đạo hữu' : others.length ? others.length + ' đạo hữu đang chơi' : 'Chỉ có con lúc này';
   const now = Date.now();
   others.forEach(p => { const b = Number(p.presence && p.presence.b) || 0;
     if (b && b !== seenBow[p.peer]) { const fresh = seenBow[p.peer] !== undefined || now - b < 3000; seenBow[p.peer] = b;
@@ -1962,13 +2016,153 @@ async function initAccount() {
 }
 
 // =====================================================================
+// BẢNG HOẠT ĐỘNG, BẢN ĐỒ NHỎ, BẢN ĐỒ THẾ GIỚI
+// =====================================================================
+function questSteps() {
+  const f = save.flags, mem = Object.keys(save.memories).length, lit = Object.keys(save.lit).length;
+  return [
+    { t:'Nhặt lại 3 ký ức bên bờ sông Mê', d:mem >= 3, p:mem + '/3', map:'song', mem:true },
+    { t:'Lên thuyền Bát Nhã, gặp Địa Tạng ở Bến Giác', d:!!f.metDiaTang, map:f.crossed ? 'benGiac' : 'song', npc:f.crossed ? 'diatang' : 'boatman' },
+    { t:'Nghe pháp ở Đạo tràng, đủ 1 phút', d:!!f.nghephap, map:'daoTrang' },
+    { t:'Gặp người mẹ hiền ở Vườn sen', d:!!f.quanam, map:'vuonSen', npc:'quanam' },
+    { t:'Trả lời chú tiểu ở Tàng Kinh Các', d:!!f.vanthu, map:'tangKinh', npc:'vanthu' },
+    { t:'Thắp 4 đèn lồng ở Hành lang cầu vồng', d:!!f.phohien, p:lit + '/4', map:'hanhLang', npc:'phohien', lamps:true },
+    { t:'Ngồi thở cùng vị lão trượng ở Ao thất bảo', d:!!f.thechi, map:'ao', npc:'thechi' },
+    { t:'Đặt gánh xuống ở Rừng cây báu', d:!!f.dilac, map:'rungCay', npc:'dilac' },
+    { t:'Đủ 5 đóa sen, mở cổng Chánh điện trên Đỉnh Mây', d:!!save.gateOpen, p:lotusCount() + '/5', map:'dinhMay', gate:true },
+    { t:'Gặp Đức Phật A Di Đà', d:!!save.ended, map:'chanhDien' },
+  ];
+}
+function nextQuest() {
+  const st = questSteps(), lc = lotusCount();
+  for (let i = 0; i < st.length; i++) { if (st[i].d) continue; if (i >= 3 && i <= 7 && lc >= NEED && !st[8].d) return st[8]; return st[i]; }
+  return null;
+}
+let actTab = 'act';
+function openAct(tab) {
+  if (dlg.open || !ui.title.hidden) return;
+  ui.book.hidden = true; actTab = tab || actTab; $('act').hidden = false; renderAct(); chime(587.3, .04);
+}
+function renderAct() {
+  for (const [k, id] of [['act', 'tabAct'], ['map', 'tabMap'], ['profile', 'tabProfile']]) $(id).setAttribute('aria-pressed', String(actTab === k));
+  $('paneAct').hidden = actTab !== 'act'; $('paneMap').hidden = actTab !== 'map'; $('paneProfile').hidden = actTab !== 'profile';
+  $('actTitle').textContent = actTab === 'act' ? 'Hoạt động' : actTab === 'map' ? 'Bản đồ' : 'Hồ sơ';
+  if (actTab === 'map') { drawWorld(performance.now()); return; }
+  if (actTab === 'profile') { renderAccount(); return; }
+  const st = questSteps(), nx = nextQuest(), done = st.filter(x => x.d).length;
+  const nextEl = $('actNext'); nextEl.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = nx ? 'Việc tiếp theo: ' : 'Đã đi trọn hành trình. ';
+  const sp = document.createElement('span'); sp.textContent = nx ? nx.t + ' (' + MAPS[nx.map].name + ')' : 'Con có thể dạo chơi, nghe pháp, ngồi thiền lúc 23:00 cùng mọi người.';
+  nextEl.append(b, sp);
+  $('actProg').textContent = done + '/' + st.length;
+  const ol = $('actSteps'); ol.innerHTML = '';
+  st.forEach(x => { const li = document.createElement('li'); if (x.d) li.className = 'done'; else if (x === nx) li.className = 'now';
+    const t = document.createElement('span'); t.textContent = x.t; const p = document.createElement('span'); p.className = 'p'; p.textContent = x.d ? '' : (x.p || '');
+    li.append(t, p); ol.appendChild(li); });
+  const planted = save.plots.filter(Boolean), bloomed = planted.filter(p => plotStage(p) >= 3).length;
+  $('actGarden').textContent = planted.length ? planted.length + '/6 ô đã gieo · ' + bloomed + ' bông đã nở' : 'Chưa gieo hạt nào';
+  $('actBirds').textContent = Object.keys(save.birds).length + '/6 loài';
+  $('actSeeds').textContent = save.seeds + ' hạt';
+}
+$('actBtn').addEventListener('click', () => $('act').hidden ? openAct('act') : ($('act').hidden = true));
+$('miniBtn').addEventListener('click', () => openAct('map'));
+$('closeAct').addEventListener('click', () => { $('act').hidden = true; });
+$('tabAct').addEventListener('click', () => { actTab = 'act'; renderAct(); });
+$('tabMap').addEventListener('click', () => { actTab = 'map'; renderAct(); });
+$('tabProfile').addEventListener('click', () => { actTab = 'profile'; renderAct(); });
+setInterval(() => { if (!$('act').hidden && actTab === 'map') drawWorld(performance.now()); }, 500);
+
+// Bản đồ nhỏ góc phải
+const miniCv = $('miniCanvas'), miniCtx = miniCv.getContext('2d'); miniCtx.imageSmoothingEnabled = false;
+let miniBase = null;
+function miniColor(ch) {
+  if ('~o'.includes(ch)) return curMap.gray ? '#6a7a80' : '#5cc6c9';
+  if ('TZ'.includes(ch)) return curMap.gray ? '#4a524c' : '#2f6e48';
+  if (',*rfl'.includes(ch)) return curMap.gray ? '#7a807a' : '#6fbf86';
+  if ('=.nkbFwcmCpsQV'.includes(ch)) return curMap.gray ? '#a8a8a0' : '#ead9b0';
+  if (ch === 'M') return '#a9c8ea';
+  if ('Dg'.includes(ch)) return '#f7dc8a';
+  if ('RPYWX#LIAEJKB'.includes(ch)) return '#8a5a3b';
+  return '#c9a06a';
+}
+function buildMini() {
+  const c = document.createElement('canvas'); c.width = curMap.w; c.height = curMap.h; const k = c.getContext('2d');
+  for (let y = 0; y < curMap.h; y++) for (let x = 0; x < curMap.w; x++) { k.fillStyle = miniColor(curMap.g[y][x]); k.fillRect(x, y, 1, 1); }
+  miniBase = c; $('miniName').textContent = curMap.name;
+}
+function drawMini(time) {
+  if (!miniBase || $('hudRight').hidden) return;
+  const W = miniCv.width, H = miniCv.height, sc = Math.min(W / curMap.w, H / curMap.h), ox = (W - curMap.w * sc) / 2, oy = (H - curMap.h * sc) / 2;
+  miniCtx.fillStyle = '#1b1322'; miniCtx.fillRect(0, 0, W, H);
+  miniCtx.drawImage(miniBase, ox, oy, curMap.w * sc, curMap.h * sc);
+  const dot = (x, y, col, r) => { miniCtx.fillStyle = col; miniCtx.fillRect(Math.round(ox + (x + .5) * sc - r / 2), Math.round(oy + (y + .5) * sc - r / 2), r, r); };
+  curMap.exits.forEach(e => dot(e.x, e.y, '#f7dc8a', 2));
+  const nx = nextQuest();
+  entities().forEach(e => { if (e.talk) dot(e.x, e.y, e.shine && e.shine() ? '#f7dc8a' : '#fff7ea', 3); else if (e.kind !== undefined) dot(e.x, e.y, '#a58ae6', 2); else dot(e.x, e.y, '#ffffff', 2); });
+  peersList.forEach(pe => { const pr = pe.presence || {}; if (pe.isMe || pr.m !== curMap.id || typeof pr.x !== 'number') return; dot(pr.x, pr.y, ROBES[(Number(pr.r) | 0) % ROBES.length][0], 3); });
+  if (nx && Math.floor(time / 400) % 2 === 0) {
+    let targets = [];
+    if (nx.map === curMap.id) {
+      if (nx.npc) { const n = NPCS.find(k => k.id === nx.npc); if (n) targets.push([n.x, n.y]); }
+      if (nx.mem) MEMORIES.forEach(m => { if (!save.memories[m.id]) targets.push([m.x, m.y]); });
+      if (nx.lamps && save.flags.metPH) for (let y = 0; y < curMap.h; y++) for (let x = 0; x < curMap.w; x++) if (curMap.g[y][x] === 'l' && !save.lit[x + '_' + y]) targets.push([x, y]);
+      if (nx.gate) targets.push([17, 6]);
+      if (nx.map === 'daoTrang' && !nx.npc) targets.push([9, 6]);
+    } else {
+      const ex = curMap.exits.filter(e => e.to === nx.map || routeNext(curMap.id, nx.map) === e.to);
+      ex.forEach(e => targets.push([e.x, e.y]));
+    }
+    targets.forEach(([x, y]) => { dot(x, y, '#e8403a', 5); });
+  }
+  const blink = Math.floor(time / 300) % 2;
+  dot(player.x, player.y, blink ? '#ffffff' : '#2b1d2e', 4);
+}
+// Tìm vùng kế tiếp trên đường tới vùng đích (đi theo lối nối giữa các vùng)
+function routeNext(from, to) {
+  if (from === to) return null;
+  const prev = { [from]:null }, q = [from];
+  while (q.length) { const a = q.shift(); for (const e of MAPS[a].exits) { if (e.to in prev) continue; prev[e.to] = a; if (e.to === to) { let c = to; while (prev[c] !== from) c = prev[c]; return c; } q.push(e.to); } }
+  return null;
+}
+
+// Bản đồ thế giới
+const WORLD_POS = { chanhDien:[3,0], hanhLang:[2,1], dinhMay:[3,1], rungCay:[4,1], tangKinh:[2,2], daoTrang:[3,2], rungChim:[4,2], thienDuong:[0,2],
+  vuonThay:[0,3], vuonSen:[1.5,3], lang:[3,3], ao:[4.5,3], nha:[2,4], benGiac:[3,4], song:[3,5] };
+function drawWorld(time) {
+  const cvw = $('worldMap'), c = cvw.getContext('2d'), W = cvw.width, H = cvw.height;
+  const cx = i => 52 + i * ((W - 104) / 4.5), cy = j => 26 + j * ((H - 52) / 5);
+  c.fillStyle = '#f3e2bd'; c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#c9a06a'; c.lineWidth = 2;
+  const seen = new Set();
+  for (const id in MAPS) for (const e of MAPS[id].exits) { const k = [id, e.to].sort().join('|'); if (seen.has(k)) continue; seen.add(k);
+    const a = WORLD_POS[id], b = WORLD_POS[e.to]; if (!a || !b) continue; c.beginPath(); c.moveTo(cx(a[0]), cy(a[1])); c.lineTo(cx(b[0]), cy(b[1])); c.stroke(); }
+  const counts = {}; peersList.forEach(pe => { if (!pe.isMe && pe.presence && pe.presence.m) counts[pe.presence.m] = (counts[pe.presence.m] || 0) + 1; });
+  const nx = nextQuest();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const id in WORLD_POS) {
+    const [i, j] = WORLD_POS[id], x = cx(i), y = cy(j), w = 92, h = 26, vis = save.visited && save.visited[id], here = id === curMap.id;
+    c.fillStyle = vis ? (MAPS[id].outdoor ? '#fff7ea' : '#efd9a8') : '#d8c49a';
+    c.strokeStyle = here ? '#e8b84a' : '#a8792a'; c.lineWidth = here ? 3 + Math.sin(time / 200) : 1.5;
+    c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - h / 2, w, h, 6) : c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.stroke();
+    c.fillStyle = vis ? '#2b1d2e' : '#8a7660';
+    const label = vis ? MAPS[id].name : '???'; let fs = 11;
+    do { c.font = (here ? '700 ' : '600 ') + fs + 'px "Be Vietnam Pro", system-ui, sans-serif'; fs -= 0.5; } while (c.measureText(label).width > w - 8 && fs > 7);
+    c.fillText(label, x, y + 1);
+    if (counts[id]) { c.fillStyle = '#3f8a5c'; c.beginPath(); c.arc(x + w / 2 - 2, y - h / 2 + 2, 8, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 10px system-ui'; c.fillText(String(counts[id]), x + w / 2 - 2, y - h / 2 + 3); }
+    if (nx && nx.map === id) { c.fillStyle = '#e8403a'; c.beginPath(); c.arc(x - w / 2 + 2, y - h / 2 + 2, 6, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.font = '700 10px system-ui'; c.fillText('!', x - w / 2 + 2, y - h / 2 + 3); }
+  }
+}
+let lastNext = null;
+setInterval(() => { if (!ui.title.hidden) return; const nx = nextQuest(), k = nx ? nx.t : 'end'; if (lastNext && k !== lastNext) toast('Việc tiếp theo: ' + (nx ? nx.t : 'dạo chơi tự do')); lastNext = k; }, 1500);
+
+// =====================================================================
 // BẮT ĐẦU
 // =====================================================================
 function startGame() {
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
   if (!save.profile) { const n = $('phapDanh').value.replace(/\s+/g, ' ').trim().slice(0, 24) || (me && me.name ? me.name.slice(0, 24) : 'Đạo hữu'); saveProfile(n); }
   applyRobePortrait();
-  ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud(); updateOnline();
+  ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud(); updateOnline(); placeRegForm(); renderAccount();
   enterMap(save.map in MAPS ? save.map : 'song', save.player.x, save.player.y, player.dir);
   unlockAudio(); updateNowPill();
   if (curMap.gray) chime(196, .12, 5); else bell();
@@ -1980,10 +2174,16 @@ function startGame() {
 }
 $('startBtn').addEventListener('click', startGame);
 $('resetBtn').addEventListener('click', () => { const prof = save.profile; save = fresh(); save.profile = prof; persist(); petalBoost = 1; $('resetBtn').hidden = true; player.dir = 'up'; startGame(); });
+function placeRegForm() {
+  const f = $('regForm');
+  if (!ui.title.hidden && !save.profile) { const b = ui.title.querySelector('.btns'); if (f.parentNode !== ui.title) ui.title.insertBefore(f, b); $('regLabel').textContent = 'Đặt pháp danh'; }
+  else if (f.parentNode !== $('paneProfile')) $('paneProfile').appendChild(f);
+}
 $('startBtn').disabled = true; $('startBtn').textContent = 'Đang tải hồ sơ...';
 pendingRobe = myRobe(); renderRobes(); renderAccount();
 const acctTimer = setTimeout(refreshTitle, 9000);
-initAccount().finally(() => { clearTimeout(acctTimer); renderThayToggle(); pendingRobe = myRobe(); renderRobes(); applyRobePortrait(); renderAccount(); refreshTitle(); updateOnline(); });
+placeRegForm();
+initAccount().finally(() => { clearTimeout(acctTimer); renderThayToggle(); placeRegForm(); pendingRobe = myRobe(); renderRobes(); applyRobePortrait(); renderAccount(); refreshTitle(); updateOnline(); });
 setInterval(() => { if (ui.title.hidden && !transitioning) { save.player = { x:player.x, y:player.y }; save.map = curMap.id; persist(); } }, 4000);
 
 buildSprites(); paintMap(); updateHud();
@@ -1992,7 +2192,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!ui.title.hidden) drawTitle(now);
-  else { update(dt); draw(now); ambientTick(now); if (!ui.hall.hidden) drawBloom(now); }
+  else { update(dt); draw(now); drawMini(now); ambientTick(now); if (!ui.hall.hidden) drawBloom(now); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
