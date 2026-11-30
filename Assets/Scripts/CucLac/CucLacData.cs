@@ -4,6 +4,7 @@
 //   ~  nước bát công đức  o  hoa sen          T  cây báu           L  kệ kinh
 //   W  tường Chánh điện   F  sàn Chánh điện   A  bệ Phật A Di Đà   g  cổng Chánh điện
 //   P  tường Đạo tràng    C  bồ đoàn          H  cột hành lang     s  đèn đá
+//   I  bàn thờ nhỏ (hương, nến)
 namespace CucLac
 {
     public static class MapData
@@ -19,7 +20,7 @@ namespace CucLac
             "#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
             "#,~~~~~~,,,PPPPP.PPPPP,,~~~~~~,#",
             "#,~oo~o~,,,P.........P,,~o~~o~,#",
-            "#,~o~~o~,,,P..C...C..P,,~~~~~~,#",
+            "#,~o~~o~,,,P..C.I.C..P,,~~~~~~,#",
             "#,~~o~~~,,,P.........P,,~o~~o~,#",
             "#,~~~~~~,,,PPPPP.PPPPP,,~~~~~~,#",
             "#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",

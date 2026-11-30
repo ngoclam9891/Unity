@@ -8,7 +8,7 @@ Game pixel 2D: dạo cõi Cực Lạc, nghe pháp trong Đạo tràng, gặp cá
 2. Mở cảnh `Assets/Scenes/SampleScene`.
 3. Bấm nút **Play** ▶. Game tự dựng lên, không cần kéo thả gì.
 
-Điều khiển: phím mũi tên hoặc W A S D để đi · Space để nói chuyện / ngồi bồ đoàn · Esc để đóng.
+Điều khiển: phím mũi tên hoặc W A S D để đi · Space để nói chuyện / ngồi bồ đoàn · Q mở Sổ sen · Esc để đóng.
 
 ## Các phần chính
 

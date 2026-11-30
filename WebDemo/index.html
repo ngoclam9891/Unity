@@ -3,14 +3,15 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Dancing+Script:wght@700&family=VT323&display=swap">
 <style>
 /* Layout: one shrine-box game stage centered on dark lacquer, controls and credits below */
 :root{
   --lacquer:#1b1322; --lacquer-2:#2a1d33; --lacquer-3:#3a2944;
   --gold:#e8b84a; --gold-soft:#f7dc8a; --gold-deep:#a8792a;
-  --jade:#7fd0b0; --paper:#fff4dc; --ink:#2b1d2e; --muted:#cbb9a2; --lotus:#f2a2b8;
+  --jade:#7fd0b0; --paper:#fff4dc; --paper-2:#f6e3b8; --ink:#2b1d2e; --muted:#cbb9a2; --lotus:#f2a2b8; --seal:#b8423a;
   --font-text:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brush:"Dancing Script", "Be Vietnam Pro", cursive;
   --font-pixel:"VT323", ui-monospace, "Courier New", monospace;
   color-scheme:dark;
 }
@@ -20,65 +21,95 @@ body{background:var(--lacquer);color:var(--paper);font-family:var(--font-text);f
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 36px}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header.top h1{margin:0;font-size:clamp(20px,4vw,26px);font-weight:800;letter-spacing:.01em;color:var(--gold-soft);text-wrap:balance}
+header.top h1{margin:0;font-family:var(--font-brush);font-size:clamp(26px,5vw,34px);font-weight:700;color:var(--gold-soft);text-wrap:balance;line-height:1.1}
 header.top .tag{font-family:var(--font-pixel);font-size:20px;color:var(--muted);letter-spacing:.04em}
 .stage{position:relative;width:100%;aspect-ratio:3/2;max-width:100%;background:#000;border:3px solid var(--gold-deep);border-radius:6px;
-  box-shadow:0 0 0 6px var(--lacquer-2),0 0 0 7px var(--gold-deep);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+  box-shadow:0 0 0 6px var(--lacquer-2),0 0 0 7px var(--gold-deep),0 18px 40px rgba(0,0,0,.45);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#game{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-.hud{position:absolute;left:8px;top:8px;display:flex;gap:8px;align-items:center;font-family:var(--font-pixel);font-size:clamp(16px,3.2vw,22px);
-  background:rgba(27,19,34,.72);border:2px solid var(--gold-deep);border-radius:4px;padding:0 8px;color:var(--gold-soft);line-height:1.3}
-.hud .lotus{display:inline-block;width:14px;height:12px;background:
-  radial-gradient(circle at 50% 100%,var(--lotus) 55%,transparent 56%);}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;align-items:center}
+.pill{font-family:var(--font-pixel);font-size:clamp(16px,3.2vw,22px);background:rgba(27,19,34,.78);border:2px solid var(--gold-deep);border-radius:4px;padding:0 8px;color:var(--gold-soft);line-height:1.3;display:flex;gap:6px;align-items:center}
+button.pill{cursor:pointer}
+.pill .lotus{display:inline-block;width:14px;height:10px;background:radial-gradient(circle at 50% 100%,var(--lotus) 60%,transparent 62%)}
 .hud-right{position:absolute;right:8px;top:8px;display:flex;gap:6px}
-.chip-btn{font-family:var(--font-pixel);font-size:clamp(15px,3vw,20px);background:rgba(27,19,34,.72);color:var(--gold-soft);border:2px solid var(--gold-deep);border-radius:4px;padding:0 8px;cursor:pointer;line-height:1.3}
-.chip-btn:focus-visible,button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
-.zone{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-family:var(--font-pixel);font-size:clamp(20px,4.4vw,30px);color:var(--paper);
-  background:rgba(27,19,34,.8);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);padding:2px 18px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.zone{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-family:var(--font-brush);font-size:clamp(24px,5vw,36px);color:var(--paper);
+  text-shadow:0 2px 0 var(--gold-deep),0 0 12px rgba(0,0,0,.6);padding:0 18px;white-space:nowrap;transition:opacity .8s;pointer-events:none}
+.zone::before,.zone::after{content:"";display:inline-block;width:28px;height:2px;background:var(--gold-soft);vertical-align:middle;margin:0 10px}
 .toast{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font-family:var(--font-pixel);font-size:clamp(18px,3.6vw,24px);
-  background:var(--paper);color:var(--ink);border:2px solid var(--gold-deep);border-radius:4px;padding:2px 14px;white-space:nowrap;transition:opacity .5s;pointer-events:none}
-.dialog{position:absolute;left:3%;right:3%;bottom:4%;background:var(--paper);color:var(--ink);border:3px solid var(--gold-deep);border-radius:6px;
-  box-shadow:inset 0 0 0 2px var(--gold-soft);padding:clamp(8px,2vw,14px) clamp(10px,2.4vw,18px);min-height:30%;font-size:clamp(13px,2.5vw,17px);line-height:1.5;cursor:pointer}
-.dialog .who{position:absolute;top:-16px;left:14px;background:var(--lacquer-2);color:var(--gold-soft);font-weight:600;font-size:clamp(12px,2.2vw,14px);padding:1px 10px;border:2px solid var(--gold-deep);border-radius:4px}
+  background:var(--paper);color:var(--ink);border:2px solid var(--gold-deep);border-radius:4px;padding:2px 14px;white-space:nowrap;transition:opacity .5s;pointer-events:none;box-shadow:0 0 0 3px rgba(247,220,138,.4)}
+/* dialog */
+.dialog{position:absolute;left:3%;right:3%;bottom:4%;display:grid;grid-template-columns:auto 1fr;gap:clamp(8px,2vw,14px);align-items:start;
+  background:linear-gradient(var(--paper),var(--paper-2));color:var(--ink);border:3px solid var(--gold-deep);border-radius:6px;
+  box-shadow:inset 0 0 0 2px var(--gold-soft),0 6px 18px rgba(0,0,0,.35);padding:clamp(8px,2vw,14px);min-height:32%;font-size:clamp(13px,2.5vw,17px);line-height:1.5;cursor:pointer}
+.dialog.noport{grid-template-columns:1fr}
+.portrait{width:clamp(60px,15vw,108px);aspect-ratio:1;border:3px solid var(--gold-deep);border-radius:6px;background:var(--lacquer-2);box-shadow:0 0 0 2px var(--gold-soft)}
+.portrait.flash{animation:reveal 1.4s ease-out}
+@keyframes reveal{0%{box-shadow:0 0 0 2px var(--gold-soft),0 0 0 0 rgba(255,244,214,.95);filter:brightness(2.2)}100%{box-shadow:0 0 0 2px var(--gold-soft),0 0 26px 10px rgba(255,244,214,0);filter:none}}
+.dbody{position:relative;min-width:0;padding-top:4px}
+.dialog .who{display:inline-block;background:var(--lacquer-2);color:var(--gold-soft);font-weight:600;font-size:clamp(12px,2.2vw,14px);padding:1px 10px;border:2px solid var(--gold-deep);border-radius:4px;margin-bottom:4px}
 .dialog .who:empty{display:none}
 .dialog .text{min-height:2.8em;white-space:pre-line}
-.dialog .more{position:absolute;right:12px;bottom:6px;font-family:var(--font-pixel);font-size:18px;color:var(--gold-deep);animation:bob 1s infinite}
+.dialog .more{position:absolute;right:2px;bottom:-4px;font-family:var(--font-pixel);font-size:18px;color:var(--gold-deep);animation:bob 1s infinite}
 @keyframes bob{50%{transform:translateY(3px)}}
-.choices{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.choices{display:flex;flex-direction:column;gap:3px;margin-top:4px}
 .choices button{font:inherit;text-align:left;background:transparent;border:2px solid transparent;border-radius:4px;color:var(--ink);padding:1px 8px;cursor:pointer}
-.choices button.sel,.choices button:hover{border-color:var(--gold-deep);background:#f6e3b8}
+.choices button.sel,.choices button:hover{border-color:var(--gold-deep);background:#f3dba6}
 .choices button.sel::before{content:"▸ ";color:var(--gold-deep)}
-.panel{position:absolute;inset:6%;background:var(--lacquer-2);border:3px solid var(--gold);border-radius:8px;padding:clamp(10px,2.4vw,18px);display:flex;flex-direction:column;gap:10px;overflow:auto;color:var(--paper)}
-@media (max-width:560px){.panel{inset:0;border-radius:0;gap:6px}.panel .sub{display:none}}
-.panel h2{margin:0;font-size:clamp(16px,3vw,20px);color:var(--gold-soft);font-weight:800}
-.panel .sub{margin:0;color:var(--muted);font-size:13px}
-.tracks{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
-.track{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;font:inherit;text-align:left;background:var(--lacquer-3);color:var(--paper);border:2px solid transparent;border-radius:6px;padding:6px 10px;cursor:pointer}
-.track[aria-pressed="true"]{border-color:var(--gold)}
-.track .t1{font-weight:600;font-size:14px}
-.track .t2{font-size:12px;color:var(--muted)}
-.track .pct{font-family:var(--font-pixel);font-size:18px;color:var(--jade);white-space:nowrap}
-.player{display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25);border-radius:6px;padding:8px 10px}
-.player .now{font-size:13px;color:var(--gold-soft);min-height:1.2em}
-.player input[type=range]{width:100%;accent-color:var(--gold)}
-.player .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.player .time{font-family:var(--font-pixel);font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums}
-.btns{display:flex;gap:6px}
+/* meditation */
+.medit{position:absolute;left:3%;right:3%;bottom:4%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  background:rgba(27,19,34,.86);border:2px solid var(--gold-deep);border-radius:8px;padding:10px 12px;color:var(--paper);max-height:72%;overflow:auto;backdrop-filter:blur(2px)}
+.medit canvas#bloom{width:clamp(56px,12vw,92px);aspect-ratio:1}
+.mid{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mtitle{font-family:var(--font-brush);font-size:clamp(18px,3.4vw,24px);color:var(--gold-soft);line-height:1.1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12px;background:var(--lacquer-3);color:var(--paper);border:2px solid transparent;border-radius:999px;padding:2px 10px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-soft)}
+.chip .pct{font-family:var(--font-pixel);font-size:15px;color:var(--jade);margin-left:4px}
+.now{font-size:12px;color:var(--muted);min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.medit input[type=range]{width:100%;accent-color:var(--gold);margin:0}
+.mrow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.time{font-family:var(--font-pixel);font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
 .btn{font:inherit;font-size:13px;font-weight:600;background:var(--gold);color:var(--ink);border:0;border-radius:4px;padding:5px 12px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--gold-soft);border:2px solid var(--gold-deep)}
-.panel a{color:var(--jade)}
-.panel .foot{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;font-size:12px;color:var(--muted)}
-.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;
-  background:radial-gradient(ellipse at 50% 40%,rgba(247,220,138,.35),rgba(27,19,34,.55) 60%,rgba(27,19,34,.85));padding:16px}
-.title h2{margin:0;font-size:clamp(24px,6vw,44px);font-weight:800;color:var(--paper);text-shadow:0 2px 0 var(--gold-deep),0 0 18px rgba(232,184,74,.7);text-wrap:balance;line-height:1.15}
-.title p{margin:0;max-width:34ch;color:var(--paper);font-size:clamp(13px,2.4vw,16px);text-shadow:0 1px 2px #000}
-.title .btns{margin-top:6px;flex-wrap:wrap;justify-content:center}
+.breath{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(64px,12vw,92px)}
+.breath .ring{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold-soft);background:radial-gradient(circle,rgba(247,220,138,.45),rgba(247,220,138,0) 70%);animation:breathe 8s ease-in-out infinite}
+.breath span#breathTxt{font-size:12px;color:var(--gold-soft);text-align:center}
+@keyframes breathe{0%,100%{transform:scale(.6)}50%{transform:scale(1)}}
+.medit .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.medit a{color:var(--jade)}
+@media (max-width:560px){.breath{display:none}.medit{grid-template-columns:auto 1fr;left:0;right:0;bottom:0;border-radius:0;max-height:80%}}
+/* book */
+.book{position:absolute;inset:5%;background:linear-gradient(var(--paper),var(--paper-2));color:var(--ink);border:3px solid var(--gold-deep);border-radius:6px;box-shadow:inset 0 0 0 2px var(--gold-soft);
+  padding:clamp(10px,2.4vw,18px);display:flex;flex-direction:column;gap:10px;overflow:auto}
+.book header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.book h2{margin:0;font-family:var(--font-brush);font-size:clamp(22px,4vw,30px);color:var(--seal);line-height:1}
+.book .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.entry{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.45);border:1px solid #e2c88c;border-radius:6px;padding:6px 8px}
+.entry canvas{width:52px;aspect-ratio:1;border:2px solid var(--gold-deep);border-radius:4px;background:var(--lacquer-2)}
+.entry.locked{opacity:.55}
+.entry .t{font-weight:800;font-size:14px;color:var(--seal)}
+.entry .w{font-size:11.5px;color:#7a6650}
+.entry .q{font-size:12.5px;margin-top:2px;font-style:italic}
+.book .close{font:inherit;font-size:13px;font-weight:600;background:var(--seal);color:var(--paper);border:0;border-radius:4px;padding:5px 12px;cursor:pointer}
+@media (max-width:560px){.book{inset:0;border-radius:0}}
+/* title */
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;text-align:center;padding:16px 16px 6%;
+  background:linear-gradient(rgba(27,19,34,0) 40%,rgba(27,19,34,.55) 75%,rgba(27,19,34,.75))}
+.title h2{margin:0;font-family:var(--font-brush);font-size:clamp(34px,8vw,64px);font-weight:700;color:var(--paper);line-height:1.02;
+  text-shadow:0 3px 0 var(--gold-deep),0 0 22px rgba(232,184,74,.75)}
+.title p{margin:0;max-width:36ch;color:var(--paper);font-size:clamp(12px,2.3vw,15px);text-shadow:0 1px 3px #000}
+.title .btns{margin-top:4px;justify-content:center}
 .title .btn{font-size:15px;padding:8px 18px}
-.mirror{position:absolute;inset:0;background:rgba(27,19,34,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}
-.mirror canvas{width:min(36%,180px);aspect-ratio:1;image-rendering:pixelated;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 30px rgba(247,220,138,.6)}
+/* mirror */
+.mirror{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(58,41,68,.85),rgba(27,19,34,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}
+.mirror canvas{width:min(34%,170px);aspect-ratio:1;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 34px rgba(247,220,138,.65)}
 .mirror .l{margin:0;font-size:clamp(15px,3vw,21px);color:var(--paper);opacity:0;animation:fadein 1.2s forwards}
-.mirror .l.big{font-weight:800;color:var(--gold-soft);font-size:clamp(18px,3.8vw,26px)}
+.mirror .l.big{font-family:var(--font-brush);color:var(--gold-soft);font-size:clamp(26px,5vw,38px);line-height:1.1}
 @keyframes fadein{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.mirror .l{animation:none;opacity:1}.dialog .more{animation:none}}
+@media (prefers-reduced-motion:reduce){.mirror .l{animation:none;opacity:1}.dialog .more,.breath .ring,.portrait.flash{animation:none}}
+/* touch pad */
 .pad{display:none;justify-content:space-between;align-items:center;gap:16px;padding:4px 8px}
 @media (hover:none),(pointer:coarse){.pad{display:flex}}
 .dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:2px}
@@ -102,28 +133,34 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 
   <div class="stage" id="stage">
     <canvas id="game" width="240" height="160" aria-label="Màn hình game"></canvas>
-    <div class="hud" id="hud" hidden><span class="lotus" aria-hidden="true"></span><span id="lotusCount">0/5</span></div>
+    <div class="hud" id="hud" hidden>
+      <span class="pill"><span class="lotus" aria-hidden="true"></span><span id="lotusCount">0/5</span></span>
+      <button class="pill" id="bookBtn" type="button">Sổ sen</button>
+    </div>
     <div class="hud-right" id="hudRight" hidden>
-      <button class="chip-btn" id="musicBtn" type="button">Nhạc: bật</button>
+      <button class="pill" id="musicBtn" type="button">Nhạc: bật</button>
     </div>
     <div class="zone" id="zone" style="opacity:0"></div>
     <div class="toast" id="toast" style="opacity:0"></div>
 
     <div class="dialog" id="dialog" hidden>
-      <div class="who" id="who"></div>
-      <div class="text" id="text"></div>
-      <div class="choices" id="choices"></div>
-      <div class="more" id="more">▼</div>
+      <canvas class="portrait px" id="portrait" width="48" height="48" aria-hidden="true"></canvas>
+      <div class="dbody">
+        <div class="who" id="who"></div>
+        <div class="text" id="text"></div>
+        <div class="choices" id="choices"></div>
+        <div class="more" id="more">▼</div>
+      </div>
     </div>
 
-    <div class="panel" id="hall" hidden role="dialog" aria-label="Nghe pháp">
-      <h2>Đạo tràng · Nghe pháp</h2>
-      <p class="sub">Ngồi xuống bồ đoàn, chọn một bài và lắng nghe. Nghe đủ một phút, một đóa sen sẽ nở.</p>
-      <ul class="tracks" id="tracks"></ul>
-      <div class="player">
-        <div class="now" id="now">Chưa chọn bài</div>
+    <div class="medit" id="hall" hidden role="dialog" aria-label="Thiền đường, nghe pháp">
+      <canvas id="bloom" class="px" width="48" height="48" aria-hidden="true"></canvas>
+      <div class="mid">
+        <div class="mtitle">Ngồi thiền · Nghe pháp</div>
+        <div class="chips" id="tracks"></div>
+        <div class="now" id="now">Chọn một bài để bắt đầu. Nghe đủ một phút, sen sẽ nở trọn.</div>
         <input type="range" id="seek" min="0" max="1200" value="0" step="1" aria-label="Thanh thời gian">
-        <div class="row">
+        <div class="mrow">
           <span class="time" id="time">00:00 / 20:00</span>
           <div class="btns">
             <button class="btn ghost" id="back15" type="button">Lùi 15s</button>
@@ -132,14 +169,20 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
           </div>
         </div>
       </div>
+      <div class="breath" aria-hidden="true"><span class="ring"></span><span id="breathTxt">Thở vào</span></div>
       <div class="foot">
-        <span>Bản demo có 20 phút đầu mỗi bài. Nghe trọn bài tại <a href="https://thehaothientong.com/episodes" target="_blank" rel="noopener">thehaothientong.com</a></span>
+        <span>Bản demo có 20 phút đầu mỗi bài. Nghe trọn tại <a href="https://thehaothientong.com/episodes" target="_blank" rel="noopener">thehaothientong.com</a></span>
         <button class="btn ghost" id="closeHall" type="button">Đứng dậy</button>
       </div>
     </div>
 
+    <div class="book" id="book" hidden role="dialog" aria-label="Sổ sen">
+      <header><h2>Sổ sen</h2><button class="close" id="closeBook" type="button">Gấp sổ</button></header>
+      <div class="grid" id="bookGrid"></div>
+    </div>
+
     <div class="mirror" id="mirror" hidden>
-      <canvas id="mirrorCanvas" width="48" height="48" aria-hidden="true"></canvas>
+      <canvas id="mirrorCanvas" class="px" width="48" height="48" aria-hidden="true"></canvas>
       <p class="l" style="animation-delay:.4s">Người đi tìm Phật</p>
       <p class="l big" style="animation-delay:1.8s">chính là Phật.</p>
       <p class="l" style="animation-delay:3.4s">Tâm tịnh thì cõi Phật tịnh.</p>
@@ -172,7 +215,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
   <section class="info">
     <div>
       <h3>Cách chơi</h3>
-      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi xuống bồ đoàn bằng <kbd>Space</kbd>. Đóng bằng <kbd>Esc</kbd>. Trên điện thoại dùng nút A và B.</p>
+      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ sen bằng <kbd>Q</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
     </div>
     <div>
       <h3>Mục tiêu</h3>
@@ -199,7 +242,7 @@ const MAP = [
 "#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
 "#,~~~~~~,,,PPPPP.PPPPP,,~~~~~~,#",
 "#,~oo~o~,,,P.........P,,~o~~o~,#",
-"#,~o~~o~,,,P..C...C..P,,~~~~~~,#",
+"#,~o~~o~,,,P..C.I.C..P,,~~~~~~,#",
 "#,~~o~~~,,,P.........P,,~o~~o~,#",
 "#,~~~~~~,,,PPPPP.PPPPP,,~~~~~~,#",
 "#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
@@ -231,8 +274,9 @@ const zoneAt = (x, y) => { for (const z of ZONES) if (x >= z.x0 && x <= z.x1 && 
 
 // ---------- Save ----------
 const SAVE_KEY = 'cuc-lac-save-v1';
-let save = { flags:{}, gateOpen:false, ended:false, pos:{} };
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.flags) save = Object.assign(save, s); } catch (e) {}
+const fresh = () => ({ flags:{}, gateOpen:false, ended:false, pos:{} });
+let save = fresh();
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.flags) save = Object.assign(fresh(), s); } catch (e) {}
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 const LOTUS_KEYS = ['nghephap','quanam','thechi','vanthu','dilac','phohien'];
 const lotusCount = () => LOTUS_KEYS.filter(k => save.flags[k]).length;
@@ -242,22 +286,32 @@ const NEED = 5;
 const C = {
   ink:'#2b1d2e', gold:'#e8b84a', goldL:'#f7dc8a', goldD:'#b8862b', jade:'#5fae7a', jadeD:'#3f8a5c', jadeL:'#86c995',
   water:'#5cc6c9', waterD:'#3a9fae', waterL:'#b4f0ea', red:'#b8423a', redD:'#7d2a28', wood:'#8a5a3b', woodD:'#5e3b26',
-  stone:'#e3d8bf', stoneD:'#bfae8c', roof:'#3d6b6e', roofL:'#5d8f8f', paper:'#fff7ea'
+  stone:'#e3d8bf', stoneD:'#bfae8c', roof:'#3d6b6e', roofL:'#5d8f8f', paper:'#fff7ea', pink:'#f2a2b8'
 };
 const JEWELS = ['#e8b84a','#d7e2f0','#7fd0c8','#e07a8a','#a58ae6','#f4f4f4','#6fc28a'];
 const LOTUS_COLORS = ['#7fb2f0','#f3d36b','#e8706a','#fff7ea'];
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return h ^ (h >>> 16); };
 
+// ---------- Pixel helpers ----------
+function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+function pxEllipse(c, cx, cy, rx, ry, col) {
+  c.fillStyle = col;
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+    const dy = (y + 0.5 - cy) / ry; if (Math.abs(dy) > 1) continue;
+    const hw = rx * Math.sqrt(1 - dy * dy); const x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+    if (x1 > x0) c.fillRect(x0, y, x1 - x0, 1);
+  }
+}
+
 // ---------- Tile painter ----------
 const mapCanvas = document.createElement('canvas');
 mapCanvas.width = MW * T; mapCanvas.height = MH * T;
 const mc = mapCanvas.getContext('2d');
-function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
 function grass(c, X, Y, h) {
   px(c, X, Y, T, T, C.jade);
   for (let i = 0; i < 5; i++) { const r = hash(h, i); px(c, X + (r % 15), Y + ((r >> 4) % 15), 1, 2, C.jadeD); }
   for (let i = 0; i < 3; i++) { const r = hash(i, h); px(c, X + (r % 15), Y + ((r >> 5) % 15), 1, 1, C.jadeL); }
-  if (h % 9 === 0) { const fx = X + 4 + (h >> 3) % 8, fy = Y + 4 + (h >> 6) % 8; const fc = h % 2 ? '#f2a2b8' : C.paper;
+  if (h % 9 === 0) { const fx = X + 4 + (h >> 3) % 8, fy = Y + 4 + (h >> 6) % 8; const fc = h % 2 ? C.pink : C.paper;
     px(c, fx - 1, fy, 3, 1, fc); px(c, fx, fy - 1, 1, 3, fc); px(c, fx, fy, 1, 1, C.goldL); }
 }
 function goldGround(c, X, Y, h) {
@@ -265,7 +319,7 @@ function goldGround(c, X, Y, h) {
   px(c, X, Y + 15, T, 1, '#d9a63c'); px(c, X + 15, Y, 1, T, '#d9a63c');
   for (let i = 0; i < 4; i++) { const r = hash(h, i + 9); px(c, X + (r % 14), Y + ((r >> 4) % 14), 2, 1, C.goldL); }
 }
-function floor(c, X, Y, h) {
+function floor(c, X, Y) {
   px(c, X, Y, T, T, '#f0c25a');
   px(c, X, Y, T, 1, '#d9a63c'); px(c, X, Y, 1, T, '#d9a63c');
   px(c, X + 7, Y + 4, 2, 2, C.goldL); px(c, X + 5, Y + 6, 2, 2, C.goldL); px(c, X + 9, Y + 6, 2, 2, C.goldL); px(c, X + 7, Y + 8, 2, 2, C.goldL);
@@ -276,50 +330,46 @@ function path(c, X, Y, h) {
   px(c, X + 1, Y + 1, 14, 14, C.stone);
   px(c, X + 1, Y + 14, 14, 1, C.stoneD); px(c, X + 14, Y + 1, 1, 14, C.stoneD);
   px(c, X + 1, Y + 7, 14, 1, C.stoneD);
-  const j = JEWELS[h % JEWELS.length]; px(c, X + 4 + (h % 6), Y + 3, 2, 2, j); px(c, X + 4 + ((h >> 3) % 6), Y + 10, 2, 2, JEWELS[(h >> 5) % JEWELS.length]);
+  px(c, X + 4 + (h % 6), Y + 3, 2, 2, JEWELS[h % JEWELS.length]); px(c, X + 4 + ((h >> 3) % 6), Y + 10, 2, 2, JEWELS[(h >> 5) % JEWELS.length]);
 }
 function water(c, X, Y, h) {
   px(c, X, Y, T, T, C.water);
   for (let i = 0; i < 3; i++) { const r = hash(h, i + 3); px(c, X + (r % 10), Y + 2 + i * 5, 4 + (r >> 6) % 4, 1, C.waterL); }
   px(c, X, Y + 15, T, 1, C.waterD);
 }
-function lotus(c, X, Y, h) {
+function lotusPad(c, X, Y, h) {
   water(c, X, Y, h);
-  c.fillStyle = C.jadeD; c.beginPath(); c.ellipse(X + 8, Y + 10, 6, 4, 0, 0, Math.PI * 2); c.fill();
+  pxEllipse(c, X + 8, Y + 10, 6, 4, C.jadeD);
   px(c, X + 8, Y + 7, 1, 4, C.water);
-  const col = LOTUS_COLORS[h % 4];
-  px(c, X + 6, Y + 4, 4, 5, col); px(c, X + 4, Y + 6, 2, 3, col); px(c, X + 10, Y + 6, 2, 3, col); px(c, X + 7, Y + 3, 2, 1, col);
-  px(c, X + 7, Y + 6, 2, 2, C.goldL);
 }
 function tree(c, X, Y, h) {
   grass(c, X, Y, h);
+  pxEllipse(c, X + 8, Y + 15, 6, 2, 'rgba(0,0,0,.18)');
   px(c, X + 7, Y + 10, 3, 5, C.woodD);
-  const j = JEWELS[h % JEWELS.length];
-  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(X + 8, Y + 15, 6, 2, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = j; c.beginPath(); c.arc(X + 8, Y + 7, 6.5, 0, Math.PI * 2); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.55)'; px(c, X + 5, Y + 3, 2, 2, c.fillStyle); px(c, X + 9, Y + 6, 1, 1, c.fillStyle);
-  c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.arc(X + 9, Y + 9, 4, 0, Math.PI); c.fill();
+  pxEllipse(c, X + 8, Y + 7, 6.5, 6.5, JEWELS[h % JEWELS.length]);
+  pxEllipse(c, X + 9, Y + 10, 4.5, 2.5, 'rgba(0,0,0,.14)');
+  px(c, X + 5, Y + 3, 2, 2, 'rgba(255,255,255,.55)'); px(c, X + 9, Y + 6, 1, 1, 'rgba(255,255,255,.55)');
   px(c, X + 4, Y + 8, 1, 1, JEWELS[(h >> 4) % 7]); px(c, X + 11, Y + 5, 1, 1, JEWELS[(h >> 7) % 7]);
 }
-function outerWall(c, X, Y, h) {
+function outerWall(c, X, Y) {
   px(c, X, Y, T, T, C.redD);
   px(c, X, Y, T, 3, C.gold); px(c, X, Y + 3, T, 1, C.goldD);
   for (let r = 0; r < 3; r++) { const off = r % 2 ? 4 : 0; for (let k = 0; k < 2; k++) px(c, X + off + k * 8, Y + 6 + r * 4, 1, 3, '#5a1d1c'); px(c, X, Y + 9 + r * 4, T, 1, '#5a1d1c'); }
 }
-function palaceWall(c, X, Y, h) {
+function palaceWall(c, X, Y) {
   px(c, X, Y, T, T, C.red);
   px(c, X, Y, T, 4, C.roof); px(c, X, Y + 1, T, 1, C.roofL); px(c, X, Y + 4, T, 1, C.gold);
   px(c, X + 2, Y + 5, 3, 11, C.redD); px(c, X + 11, Y + 5, 3, 11, C.redD);
   px(c, X + 6, Y + 8, 4, 4, C.goldL); px(c, X + 7, Y + 9, 2, 2, C.red);
 }
 function gate(c, X, Y, open) {
-  if (open) { floor(c, X, Y, 1); return; }
+  if (open) { floor(c, X, Y); return; }
   px(c, X, Y, T, T, C.redD); px(c, X, Y, T, 4, C.roof); px(c, X, Y + 1, T, 1, C.roofL);
   px(c, X + 1, Y + 4, 14, 12, C.red); px(c, X + 7, Y + 4, 2, 12, C.redD);
   for (let r = 0; r < 3; r++) { px(c, X + 3, Y + 6 + r * 3, 1, 1, C.goldL); px(c, X + 5, Y + 6 + r * 3, 1, 1, C.goldL); px(c, X + 10, Y + 6 + r * 3, 1, 1, C.goldL); px(c, X + 12, Y + 6 + r * 3, 1, 1, C.goldL); }
   px(c, X + 6, Y + 10, 1, 2, C.gold); px(c, X + 9, Y + 10, 1, 2, C.gold);
 }
-function hallWall(c, X, Y, h) {
+function hallWall(c, X, Y) {
   px(c, X, Y, T, T, C.wood);
   px(c, X, Y, T, 5, C.roof); px(c, X, Y + 1, T, 1, C.roofL); px(c, X, Y + 4, T, 1, C.ink);
   for (let k = 0; k < 4; k++) px(c, X + k * 4, Y + 5, 1, 11, C.woodD);
@@ -327,21 +377,29 @@ function hallWall(c, X, Y, h) {
 }
 function cushion(c, X, Y, h) {
   goldGround(c, X, Y, h);
-  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(X + 8, Y + 11, 7, 3.5, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#c0582f'; c.beginPath(); c.ellipse(X + 8, Y + 9, 7, 4.5, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#e07a4a'; c.beginPath(); c.ellipse(X + 8, Y + 8, 5, 2.5, 0, 0, Math.PI * 2); c.fill();
+  pxEllipse(c, X + 8, Y + 11, 7, 3.5, 'rgba(0,0,0,.2)');
+  pxEllipse(c, X + 8, Y + 9, 7, 4.5, '#c0582f');
+  pxEllipse(c, X + 8, Y + 8, 5, 2.5, '#e07a4a');
   px(c, X + 7, Y + 8, 2, 1, C.goldL);
+}
+function altar(c, X, Y, h) {
+  goldGround(c, X, Y, h);
+  pxEllipse(c, X + 8, Y + 14, 7, 2, 'rgba(0,0,0,.2)');
+  px(c, X + 1, Y + 8, 14, 3, C.red); px(c, X + 1, Y + 8, 14, 1, '#d0584e'); px(c, X + 2, Y + 11, 2, 4, C.redD); px(c, X + 12, Y + 11, 2, 4, C.redD);
+  pxEllipse(c, X + 8, Y + 7, 3, 2, '#8a6a3a'); px(c, X + 5, Y + 5, 6, 2, '#a07a40');
+  px(c, X + 7, Y + 1, 1, 5, '#c0582f'); px(c, X + 9, Y + 2, 1, 4, '#c0582f');
+  px(c, X + 2, Y + 5, 2, 3, C.paper); px(c, X + 12, Y + 5, 2, 3, C.paper);
 }
 function shelf(c, X, Y, h) {
   px(c, X, Y, T, T, C.woodD); px(c, X + 1, Y + 1, 14, 14, C.wood);
   for (let r = 0; r < 3; r++) {
     px(c, X + 1, Y + 5 + r * 5, 14, 1, C.woodD);
-    for (let k = 0; k < 4; k++) { const col = ['#f6e3b8','#e8b84a','#c0582f','#7fb2f0'][(h + k + r) % 4]; px(c, X + 2 + k * 3, Y + 2 + r * 5, 2, 3, col); }
+    for (let k = 0; k < 4; k++) px(c, X + 2 + k * 3, Y + 2 + r * 5, 2, 3, ['#f6e3b8','#e8b84a','#c0582f','#7fb2f0'][(h + k + r) % 4]);
   }
 }
 function pillar(c, X, Y, h) {
   grass(c, X, Y, h);
-  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(X + 8, Y + 15, 5, 1.5, 0, 0, Math.PI * 2); c.fill();
+  pxEllipse(c, X + 8, Y + 15, 5, 1.5, 'rgba(0,0,0,.2)');
   px(c, X + 5, Y + 2, 6, 13, C.red); px(c, X + 5, Y + 2, 2, 13, '#d0584e'); px(c, X + 4, Y + 1, 8, 2, C.gold); px(c, X + 4, Y + 13, 8, 2, C.goldD);
   const rc = ['#e8706a','#f3d36b','#86c995','#7fb2f0','#a58ae6'][h % 5]; px(c, X, Y + 6, 5, 1, rc); px(c, X + 11, Y + 6, 5, 1, rc);
 }
@@ -357,14 +415,15 @@ function paintTile(x, y) {
     case '.': goldGround(mc, X, Y, h); break;
     case '=': path(mc, X, Y, h); break;
     case '~': water(mc, X, Y, h); break;
-    case 'o': lotus(mc, X, Y, h); break;
+    case 'o': lotusPad(mc, X, Y, h); break;
     case 'T': tree(mc, X, Y, h); break;
-    case '#': outerWall(mc, X, Y, h); break;
-    case 'W': palaceWall(mc, X, Y, h); break;
-    case 'F': case 'A': floor(mc, X, Y, h); break;
+    case '#': outerWall(mc, X, Y); break;
+    case 'W': palaceWall(mc, X, Y); break;
+    case 'F': case 'A': floor(mc, X, Y); break;
     case 'g': gate(mc, X, Y, save.gateOpen); break;
-    case 'P': hallWall(mc, X, Y, h); break;
+    case 'P': hallWall(mc, X, Y); break;
     case 'C': cushion(mc, X, Y, h); break;
+    case 'I': altar(mc, X, Y, h); break;
     case 'L': shelf(mc, X, Y, h); break;
     case 'H': pillar(mc, X, Y, h); break;
     case 's': lantern(mc, X, Y, h); break;
@@ -373,33 +432,50 @@ function paintTile(x, y) {
 }
 function paintMap() { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) paintTile(x, y); }
 
-// ---------- Sprites ----------
+// ---------- Character sprites (16 x 24) ----------
 const BASE = [
 "................",
 "......kkkk......",
-".....khhhhk.....",
-"....khhhhhhk....",
-"....kssssssk....",
-"....ksessesk....",
-"....kssssssk....",
-".....kssssk.....",
-"....krrrrrrk....",
-"...krrrrrrrrk...",
-"...ksrrrrrrsk...",
-"...krrRRRRrrk...",
-"....krrrrrrk....",
-"....krRrrRrk....",
-".....kk..kk.....",
+"....kkhhhhkk....",
+"...khhhhhhhhk...",
+"..khhhhhhhhhhk..",
+"..khhhhhhhhhhk..",
+"..khsssssssshk..",
+"..kssssssssssk..",
+"..kssessssessk..",
+"..kssessssessk..",
+"..ksbssmmssbsk..",
+"...kssssssssk...",
+"...krrrssrrrk...",
+"..krrrrRRrrrrk..",
+".krrrrrRRrrrrrk.",
+".ksrrrrRRrrrrsk.",
+".ksrrrrRRrrrrsk.",
+"..krrrrRRrrrrk..",
+"..krrrrRRrrrrk..",
+"..kRrrrRRrrrRk..",
+"..kRRrrRRrrRRk..",
+"...kkkkkkkkkk...",
+"....kk....kk....",
 "................"];
+const SEAT = [
+"...krrrssrrrk...",
+"..krrrrRRrrrrk..",
+".krrrrrRRrrrrrk.",
+".krrrssRRssrrrk.",
+"krrrrrrrrrrrrrrk",
+"kRRrrrrrrrrrrRRk",
+".kkkkkkkkkkkkkk."];
 function variant(dir, frame) {
   const r = BASE.slice();
-  if (dir === 'up') { r[4] = r[5] = r[6] = "....khhhhhhk...."; }
-  if (dir === 'left') { r[5] = "....kesssssk...."; r[10] = "...ksrrrrrrrk..."; }
-  if (dir === 'right') { r[5] = "....ksssssek...."; r[10] = "...krrrrrrrsk..."; }
-  if (frame === 1) r[14] = "....kk...kk.....";
-  if (frame === 2) r[14] = ".....kk...kk....";
+  if (dir === 'up') { for (let i = 6; i <= 10; i++) r[i] = "..khhhhhhhhhhk.."; r[11] = "...khhhhhhhhk..."; }
+  if (dir === 'left') { r[8] = r[9] = "..ksessssssssk.."; r[10] = "..ksbmsssssssk.."; }
+  if (dir === 'right') { r[8] = r[9] = "..kssssssssesk.."; r[10] = "..ksssssssmbsk.."; }
+  if (frame === 1) r[22] = "...kk.....kk....";
+  if (frame === 2) r[22] = ".....kk..kk.....";
   return r;
 }
+function seated() { const r = BASE.slice(0, 12).concat(SEAT); while (r.length < 24) r.push('................'); return r; }
 const BIRD = [
 "................","................","................","................","................","................",
 "..........kkk...",
@@ -411,69 +487,162 @@ const BIRD = [
 ".....kkkkkk.....",
 ".......o..o.....",
 "................","................"];
-function makeSprite(rows, pal, halo, extra) {
-  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; const c = cv.getContext('2d');
-  if (halo) { c.fillStyle = 'rgba(247,220,138,.6)'; c.beginPath(); c.arc(8, 5, 6, 0, Math.PI * 2); c.fill(); }
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const ch = rows[y][x]; if (ch !== '.' && pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1); } }
+function makeSprite(rows, pal, extra, h) {
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = h || rows.length; const c = cv.getContext('2d');
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < 16; x++) { const ch = rows[y][x]; if (ch !== '.' && pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1); } }
   if (extra) extra(c);
   return cv;
 }
 const PALS = {
-  player:  {k:C.ink, s:'#f1c9a0', e:C.ink, h:'#3a2a2a', r:'#6a8fc7', R:'#4c6ea3'},
-  diatang: {k:C.ink, s:'#efc49a', e:C.ink, h:'#e2b48a', r:'#b8423a', R:'#8e2f2a'},
-  quanam:  {k:C.ink, s:'#f6d6b6', e:C.ink, h:'#fff7ea', r:'#fff7ea', R:'#d9d2c4'},
-  thechi:  {k:C.ink, s:'#efc49a', e:C.ink, h:'#ece6da', r:'#e8b84a', R:'#b8862b'},
-  vanthu:  {k:C.ink, s:'#f1c9a0', e:C.ink, h:'#e8bd94', r:'#c98a4a', R:'#9a6634'},
-  dilac:   {k:C.ink, s:'#f0c29a', e:C.ink, h:'#e8b890', r:'#f0a640', R:'#c47a22'},
-  phohien: {k:C.ink, s:'#efc49a', e:C.ink, h:'#3a2a2a', r:'#8a9d78', R:'#647654'},
+  player:  {k:C.ink, s:'#f1c9a0', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#3a2a2a', r:'#6a8fc7', R:'#4c6ea3'},
+  diatang: {k:C.ink, s:'#efc49a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#e2b48a', r:'#b8423a', R:'#8e2f2a'},
+  quanam:  {k:C.ink, s:'#f6d6b6', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#fff7ea', r:'#fff7ea', R:'#d9d2c4'},
+  thechi:  {k:C.ink, s:'#efc49a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#ece6da', r:'#e8b84a', R:'#b8862b'},
+  vanthu:  {k:C.ink, s:'#f1c9a0', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#e8bd94', r:'#c98a4a', R:'#9a6634'},
+  dilac:   {k:C.ink, s:'#f0c29a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#e8b890', r:'#f0a640', R:'#c47a22'},
+  phohien: {k:C.ink, s:'#efc49a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#3a2a2a', r:'#8a9d78', R:'#647654'},
 };
-const staff = c => { c.fillStyle = C.goldD; c.fillRect(13, 3, 1, 12); c.fillStyle = C.gold; c.fillRect(12, 2, 3, 2); };
-const broom = c => { c.fillStyle = C.woodD; c.fillRect(13, 4, 1, 9); c.fillStyle = '#d9b46a'; c.fillRect(12, 12, 3, 3); };
-const vase = c => { c.fillStyle = C.paper; c.fillRect(12, 9, 2, 3); c.fillStyle = C.jadeD; c.fillRect(12, 7, 1, 2); };
-const lotusHand = c => { c.fillStyle = '#f2a2b8'; c.fillRect(12, 8, 3, 2); c.fillStyle = C.jadeD; c.fillRect(13, 10, 1, 3); };
-const scroll = c => { c.fillStyle = '#f6e3b8'; c.fillRect(11, 9, 4, 2); c.fillStyle = C.goldD; c.fillRect(11, 9, 1, 2); };
+const EXTRAS = {
+  diatang: c => { px(c, 14, 4, 1, 19, C.goldD); px(c, 13, 2, 3, 3, C.gold); px(c, 14, 3, 1, 1, C.goldL); },
+  quanam:  c => { px(c, 12, 15, 2, 3, C.paper); px(c, 12, 18, 2, 1, '#d9d2c4'); px(c, 12, 12, 1, 3, C.jadeD); px(c, 11, 12, 1, 1, C.jadeL); },
+  thechi:  c => { px(c, 6, 11, 4, 2, '#ece6da'); px(c, 7, 13, 2, 2, '#ece6da'); px(c, 12, 13, 3, 2, C.pink); px(c, 13, 15, 1, 4, C.jadeD); },
+  vanthu:  c => { px(c, 11, 15, 4, 2, '#f6e3b8'); px(c, 11, 15, 1, 2, C.goldD); },
+  dilac:   c => { pxEllipse(c, 8, 17, 4, 3, '#f6c070'); for (let x = 4; x <= 11; x += 2) px(c, x, 12 + (x === 4 || x === 11 ? 0 : 1), 1, 1, '#6b3a1f'); },
+  phohien: c => { px(c, 14, 8, 1, 12, C.woodD); px(c, 13, 19, 3, 4, '#d9b46a'); },
+};
 const sprites = {};
 function buildSprites() {
-  const defs = { player:[false,null], diatang:[true,staff], quanam:[true,vase], thechi:[true,lotusHand], vanthu:[true,scroll], dilac:[true,null], phohien:[true,broom] };
-  for (const [name, [halo, extra]] of Object.entries(defs)) {
+  for (const name of Object.keys(PALS)) {
     sprites[name] = {};
-    for (const d of ['down','up','left','right']) sprites[name][d] = [0,1,2].map(f => makeSprite(variant(d, f), PALS[name], halo && d !== 'up', d === 'up' ? null : extra));
+    for (const d of ['down','up','left','right']) sprites[name][d] = [0,1,2].map(f => makeSprite(variant(d, f), PALS[name], d === 'up' ? null : EXTRAS[name]));
   }
-  sprites.bird = [ makeSprite(BIRD, {k:C.ink, w:C.paper, b:C.ink, o:'#f0a640'}), makeSprite(BIRD, {k:C.ink, w:'#5fc4b4', b:C.ink, o:'#f0a640'}), makeSprite(BIRD, {k:C.ink, w:'#f3d36b', b:C.ink, o:'#e8706a'}) ];
+  sprites.playerSeat = makeSprite(seated(), PALS.player, null, 24);
+  sprites.bird = [ ['#fff7ea','#f0a640'], ['#5fc4b4','#f0a640'], ['#f3d36b','#e8706a'] ].map(([w, o]) => makeSprite(BIRD, {k:C.ink, w, b:C.ink, o}, null, 16));
 }
+
+// ---------- Portraits (48 x 48) ----------
+const PORTRAIT = {
+  player:  {skin:'#f1c9a0', hair:'cap',   hc:'#3a2a2a', robe:'#6a8fc7', robeD:'#4c6ea3', eyes:'open',  bg:'#3a5d7a'},
+  diatang: {skin:'#efc49a', hair:'bald',  hc:'#e2b48a', robe:'#b8423a', robeD:'#8e2f2a', eyes:'calm',  bg:'#5a2d3a', sash:true},
+  quanam:  {skin:'#f6d6b6', hair:'hood',  hc:'#fff7ea', robe:'#fff7ea', robeD:'#d9d2c4', eyes:'calm',  bg:'#3d6b6e'},
+  thechi:  {skin:'#efc49a', hair:'elder', hc:'#ece6da', robe:'#e8b84a', robeD:'#b8862b', eyes:'calm',  bg:'#2f5a6a'},
+  vanthu:  {skin:'#f1c9a0', hair:'bald',  hc:'#e8bd94', robe:'#c98a4a', robeD:'#9a6634', eyes:'open',  bg:'#4a3a5e', young:true},
+  dilac:   {skin:'#f0c29a', hair:'bald',  hc:'#e8b890', robe:'#f0a640', robeD:'#c47a22', eyes:'smile', bg:'#3f6a4a', round:true},
+  phohien: {skin:'#efc49a', hair:'bun',   hc:'#3a2a2a', robe:'#8a9d78', robeD:'#647654', eyes:'calm',  bg:'#4a4a3a'},
+  amida:   {skin:'#f0c674', hair:'curls', hc:'#2f3f73', robe:'#c9563c', robeD:'#a8432f', eyes:'calm',  bg:'#a8792a', sash:true},
+};
+const portraitCache = {};
+function makePortrait(id, rev) {
+  const key = id + (rev ? '*' : ''); if (portraitCache[key]) return portraitCache[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 48; const c = cv.getContext('2d');
+  if (id.startsWith('bird')) {
+    const g = c.createRadialGradient(24, 24, 4, 24, 24, 34); g.addColorStop(0, '#d8f2e6'); g.addColorStop(1, '#3d6b6e'); c.fillStyle = g; c.fillRect(0, 0, 48, 48);
+    c.imageSmoothingEnabled = false; c.drawImage(sprites.bird[+id.slice(4)], 0, -6, 48, 48);
+    return portraitCache[key] = cv;
+  }
+  const P = PORTRAIT[id]; const shine = rev || id === 'diatang' || id === 'amida';
+  const g = c.createRadialGradient(24, 18, 2, 24, 24, 36);
+  if (shine) { g.addColorStop(0, '#fff4d6'); g.addColorStop(.55, '#f0c25a'); g.addColorStop(1, '#a8792a'); }
+  else { g.addColorStop(0, '#f6e3b8'); g.addColorStop(1, P.bg); }
+  c.fillStyle = g; c.fillRect(0, 0, 48, 48);
+  if (shine) { pxEllipse(c, 24, 20, 20, 20, 'rgba(255,244,214,.75)'); pxEllipse(c, 24, 20, 17.5, 17.5, 'rgba(247,220,138,.85)'); }
+  // robe and shoulders
+  pxEllipse(c, 24, 52, 23, 17, P.robe);
+  pxEllipse(c, 31, 54, 14, 12, P.robeD);
+  for (let y = 36; y <= 45; y++) { const w = Math.max(0, (45 - y) / 2); px(c, 24 - w, y, w * 2, 1, P.skin); }
+  if (P.sash) for (let i = 0; i < 18; i++) px(c, 12 + i, 39 + Math.floor(i * 0.6), 3, 1, P.robeD);
+  px(c, 20, 30, 8, 8, P.skin);
+  px(c, 20, 35, 8, 1, 'rgba(0,0,0,.12)');
+  // hood back
+  if (P.hair === 'hood') pxEllipse(c, 24, 25, 15, 18, P.hc);
+  if (P.hair === 'elder') { px(c, 12, 16, 4, 18, P.hc); px(c, 32, 16, 4, 18, P.hc); }
+  // ears
+  if (P.hair !== 'hood') { const el = id === 'amida' || id === 'dilac' ? 7 : 4; px(c, 13, 22, 2, el, P.skin); px(c, 33, 22, 2, el, P.skin); px(c, 13, 23, 1, 2, 'rgba(0,0,0,.12)'); px(c, 34, 23, 1, 2, 'rgba(0,0,0,.12)'); }
+  // face
+  const rx = P.round ? 12 : 10, ry = P.round ? 12 : 12;
+  pxEllipse(c, 24, 23, rx, ry, P.skin);
+  pxEllipse(c, 28, 26, rx - 4, ry - 4, 'rgba(0,0,0,.05)');
+  // hair
+  if (P.hair === 'bald') { pxEllipse(c, 24, 16, 10, 6, P.hc); px(c, 19, 13, 4, 2, 'rgba(255,255,255,.35)'); }
+  if (P.hair === 'cap' || P.hair === 'bun') { pxEllipse(c, 24, 15, 11, 7, P.hc); px(c, 14, 15, 20, 4, P.hc); px(c, 13, 17, 3, 7, P.hc); px(c, 32, 17, 3, 7, P.hc); px(c, 20, 19, 3, 1, P.hc); }
+  if (P.hair === 'bun') pxEllipse(c, 24, 7, 4.5, 4, P.hc);
+  if (P.hair === 'elder') { pxEllipse(c, 24, 15, 11, 7, P.hc); px(c, 14, 15, 20, 3, P.hc); }
+  if (P.hair === 'hood') { pxEllipse(c, 24, 13, 12, 6, P.hc); px(c, 13, 14, 22, 4, P.hc); px(c, 14, 18, 2, 6, P.hc); px(c, 32, 18, 2, 6, P.hc); }
+  if (P.hair === 'curls') {
+    pxEllipse(c, 24, 15, 11, 7, P.hc); px(c, 14, 15, 20, 3, P.hc); pxEllipse(c, 24, 7, 5, 4.5, P.hc);
+    for (let y = 9; y <= 17; y += 3) for (let x = 15 + (y % 2); x <= 32; x += 3) px(c, x, y, 1, 1, '#4a5c96');
+    px(c, 23, 2, 2, 2, '#e8706a');
+  }
+  // brows
+  const bc = P.hair === 'elder' ? '#ffffff' : (P.hair === 'hood' || P.hair === 'bald' || P.hair === 'curls' ? '#6b4a2a' : P.hc);
+  px(c, 18, 21, 4, 1, bc); px(c, 26, 21, 4, 1, bc);
+  // eyes
+  if (P.eyes === 'calm') { px(c, 18, 24, 4, 1, C.ink); px(c, 26, 24, 4, 1, C.ink); px(c, 19, 25, 2, 1, 'rgba(43,29,46,.35)'); px(c, 27, 25, 2, 1, 'rgba(43,29,46,.35)'); }
+  if (P.eyes === 'open') { px(c, 19, 23, 3, 3, C.ink); px(c, 27, 23, 3, 3, C.ink); px(c, 20, 23, 1, 1, '#ffffff'); px(c, 28, 23, 1, 1, '#ffffff'); }
+  if (P.eyes === 'smile') { for (const ox of [17, 26]) { px(c, ox, 25, 1, 1, C.ink); px(c, ox + 1, 24, 3, 1, C.ink); px(c, ox + 4, 25, 1, 1, C.ink); } }
+  // nose, mouth, cheeks
+  px(c, 24, 27, 1, 2, 'rgba(120,70,40,.35)');
+  if (P.eyes === 'smile') { px(c, 19, 30, 1, 1, '#9a4a40'); px(c, 20, 31, 1, 1, '#9a4a40'); px(c, 21, 32, 6, 1, '#9a4a40'); px(c, 27, 31, 1, 1, '#9a4a40'); px(c, 28, 30, 1, 1, '#9a4a40'); px(c, 21, 31, 6, 1, '#e8706a'); }
+  else if (P.young || id === 'player') px(c, 23, 31, 3, 1, '#c0605a');
+  else px(c, 22, 31, 4, 1, '#c0605a');
+  px(c, 16, 28, 3, 1, 'rgba(240,140,140,.55)'); px(c, 29, 28, 3, 1, 'rgba(240,140,140,.55)');
+  if (P.hair === 'elder') { pxEllipse(c, 24, 36, 6, 7, P.hc); px(c, 20, 30, 8, 1, P.hc); px(c, 22, 31, 4, 1, '#c0605a'); }
+  // revealed ornaments
+  if (shine) px(c, 24, 19, 1, 1, '#e8706a');
+  if (rev && ['quanam','thechi','vanthu','phohien'].includes(id)) {
+    px(c, 14, 11, 20, 3, C.gold); px(c, 14, 11, 20, 1, C.goldL);
+    px(c, 23, 7, 2, 4, C.gold); px(c, 17, 8, 2, 3, C.gold); px(c, 29, 8, 2, 3, C.gold);
+    px(c, 18, 12, 1, 1, '#7fb2f0'); px(c, 24, 12, 1, 1, '#e8706a'); px(c, 30, 12, 1, 1, '#7fd0c8');
+    for (let x = 15; x <= 33; x += 3) px(c, x, 41 + Math.round(Math.abs(24 - x) / -6), 1, 1, C.goldL);
+  }
+  if (rev && id === 'dilac') for (let x = 13; x <= 35; x += 2) px(c, x, 38 + Math.round(Math.pow((x - 24) / 11, 2) * -3), 2, 2, '#6b3a1f');
+  if (id === 'diatang') { px(c, 39, 8, 1, 40, C.goldD); pxEllipse(c, 39, 7, 3.5, 3.5, C.gold); pxEllipse(c, 39, 7, 1.5, 1.5, C.goldD); }
+  if (id === 'quanam') { px(c, 6, 38, 5, 8, C.paper); px(c, 7, 36, 3, 2, C.paper); px(c, 8, 31, 1, 5, C.jadeD); px(c, 6, 32, 2, 1, C.jadeL); px(c, 9, 31, 2, 1, C.jadeL); }
+  if (id === 'thechi') { pxEllipse(c, 8, 40, 4, 3, C.pink); px(c, 8, 37, 1, 2, C.pink); px(c, 8, 43, 1, 5, C.jadeD); }
+  if (id === 'vanthu') { px(c, 5, 38, 9, 4, '#f6e3b8'); px(c, 5, 38, 2, 4, C.goldD); px(c, 12, 38, 2, 4, C.goldD); }
+  if (id === 'phohien' && !rev) { for (let i = 0; i < 16; i++) px(c, 34 + Math.floor(i / 3), 30 + i, 1, 1, C.woodD); px(c, 37, 44, 5, 4, '#d9b46a'); }
+  return portraitCache[key] = cv;
+}
+const SPEAKER = {
+  'Địa Tạng Bồ Tát':['diatang',true], 'Người mẹ hiền':['quanam',false], 'Quán Thế Âm Bồ Tát':['quanam',true],
+  'Vị lão trượng':['thechi',false], 'Đại Thế Chí Bồ Tát':['thechi',true], 'Chú tiểu':['vanthu',false], 'Văn Thù Bồ Tát':['vanthu',true],
+  'Ông bụng to':['dilac',false], 'Di Lặc Bồ Tát':['dilac',true], 'Người quét lá':['phohien',false], 'Phổ Hiền Bồ Tát':['phohien',true],
+  'Đức Phật A Di Đà':['amida',true], 'Chim Ca lăng tần già':['bird0',false], 'Chim Khổng tước':['bird1',false], 'Chim Anh vũ':['bird2',false],
+};
 
 // ---------- Entities ----------
 const player = { x:16, y:20, fx:16, fy:20, dir:'up', moving:false, prog:0, sx:16, sy:20, step:0 };
 const say = (s, t) => ({s, t});
+const reveal = (id, t) => ({s:'', t, p:[id, true], flash:true});
 const choose = (s, t, opts) => ({s, t, opts});
 const act = fn => ({fn});
 function award(key, label) {
   return act(() => {
     if (save.flags[key]) return;
     save.flags[key] = true; persist(); updateHud();
-    toast('Một đóa sen nở · ' + label);
+    toast('Một đóa sen nở · ' + label); burst = 1;
     chime(880, .12); setTimeout(() => chime(1174.7, .1), 180);
   });
 }
 const NPCS = [
-  { id:'diatang', name:'Địa Tạng Bồ Tát', x:14, y:18, dir:'down', talk() {
+  { id:'diatang', name:'Địa Tạng Bồ Tát', x:14, y:18, dir:'down', shine:() => true, talk() {
       const n = lotusCount();
       if (save.flags.metDiaTang) return [ say(this.name, n >= NEED ? 'Đủ năm đóa sen rồi. Cổng Chánh điện phía bắc đang đợi con.' : 'Con đã có ' + n + ' trên ' + NEED + ' đóa sen. Cứ thong thả, không ai hối con cả.'),
-        say(this.name, 'Đạo tràng ở ngay phía bắc. Vườn sen bên trái, ao thất bảo bên phải, thư viện kinh và vườn cây báu ở xa hơn nữa.') ];
+        say(this.name, 'Đạo tràng ở ngay phía bắc. Vườn sen bên trái, ao thất bảo bên phải, thư viện kinh và vườn cây báu ở xa hơn nữa. Bấm Q để xem sổ sen.') ];
       return [
         say(this.name, 'A Di Đà Phật. Chào mừng con đến cõi Cực Lạc.'),
         say(this.name, 'Ta là người giữ cổng. Ở đây không có gì để thắng, cũng không có gì để thua.'),
         say(this.name, 'Đi bằng phím mũi tên. Nói chuyện bằng phím Space. Trên điện thoại thì dùng nút A.'),
         say(this.name, 'Hãy vào Đạo tràng ở giữa để nghe pháp, rồi đi gặp các vị ở bốn phía. Mỗi lần tâm con sáng ra một chút, một đóa sen sẽ nở.'),
-        say(this.name, 'Đủ năm đóa sen, cổng Chánh điện phía bắc sẽ mở.'),
+        say(this.name, 'Đủ năm đóa sen, cổng Chánh điện phía bắc sẽ mở. Những điều con học được sẽ ghi trong sổ sen.'),
         act(() => { save.flags.metDiaTang = true; persist(); })
       ];
   }},
-  { id:'quanam', name:'Người mẹ hiền', x:4, y:12, dir:'down', talk() {
+  { id:'quanam', name:'Người mẹ hiền', x:4, y:12, dir:'down', shine:() => !!save.flags.quanam, talk() {
       const end = [ say(this.name, 'Tiếng thì đến rồi đi. Nhưng cái đang nghe thì không đến, cũng không đi.'),
         say(this.name, 'Quay lại nghe chính cái nghe ấy. Đó là cửa ta đã đi vào.'),
         say(this.name, 'Khi lòng ai đang đau, con chỉ cần lắng nghe trọn vẹn như vậy. Lắng nghe trọn vẹn đã là từ bi.'),
-        say('', 'Thoáng chốc, người mẹ hiền hiện hào quang trắng. Đó là Quán Thế Âm Bồ Tát.'),
+        reveal('quanam', 'Thoáng chốc, người mẹ hiền hiện hào quang trắng. Đó là Quán Thế Âm Bồ Tát.'),
         award('quanam', 'Lắng nghe') ];
       if (save.flags.quanam) return [ say('Quán Thế Âm Bồ Tát', 'Nghe tiếng nước kia. Nghe luôn cả cái im lặng giữa hai tiếng sóng.') ];
       return [ say(this.name, 'Ngồi xuống bên hồ sen với ta một chút. Con nghe thấy gì không?'),
@@ -483,7 +652,7 @@ const NPCS = [
           {label:'Không nghe gì cả', then:[ say(this.name, 'Không nghe gì, mà con vẫn biết là không nghe gì. Cái biết ấy là gì vậy?'), ...end ]},
         ]) ];
   }},
-  { id:'thechi', name:'Vị lão trượng', x:27, y:12, dir:'down', talk() {
+  { id:'thechi', name:'Vị lão trượng', x:27, y:12, dir:'down', shine:() => !!save.flags.thechi, talk() {
       if (save.flags.thechi) return [ say('Đại Thế Chí Bồ Tát', 'Niệm khởi thì biết. Biết rồi thì thôi. Vậy thôi.') ];
       return [ say(this.name, 'Nước trong ao này có tám công đức: trong, mát, ngọt, nhẹ, mềm, lặng, trừ đói khát, nuôi thân tâm.'),
         say(this.name, 'Nhưng nước chỉ trong khi không ai khuấy. Ngồi xuống thở cùng ta.'),
@@ -491,15 +660,15 @@ const NPCS = [
         say(this.name, 'Thở ra... biết mình đang thở ra.'),
         say(this.name, 'Niệm khởi lên, đừng chạy theo. Niệm lặng xuống, đừng đi tìm.'),
         say(this.name, 'Gom sáu căn về một, niệm niệm nối nhau trong sáng. Đó là con đường ta đã đi.'),
-        say('', 'Hào quang vàng hiện quanh vị lão trượng. Đó là Đại Thế Chí Bồ Tát.'),
+        reveal('thechi', 'Hào quang vàng hiện quanh vị lão trượng. Đó là Đại Thế Chí Bồ Tát.'),
         award('thechi', 'Nhiếp tâm') ];
   }},
-  { id:'vanthu', name:'Chú tiểu', x:6, y:3, dir:'down', talk() {
+  { id:'vanthu', name:'Chú tiểu', x:6, y:3, dir:'down', shine:() => !!save.flags.vanthu, talk() {
       if (save.flags.vanthu) return [ say('Văn Thù Bồ Tát', 'Câu hỏi "Phật ở đâu" con còn giữ chứ? Đừng vội trả lời bằng chữ.') ];
       const end = [ say(this.name, 'Hì hì. Thật ra ta đùa con thôi.'),
         say(this.name, 'Kinh là ngón tay chỉ mặt trăng. Đừng mải đếm ngón tay, hãy nhìn mặt trăng.'),
         say(this.name, 'Câu hỏi "Phật ở đâu" con cứ mang theo. Đừng vội trả lời bằng chữ.'),
-        say('', 'Chú tiểu mỉm cười, sau lưng hiện hào quang. Đó là Văn Thù Bồ Tát, vị Bồ Tát của trí tuệ.'),
+        reveal('vanthu', 'Chú tiểu mỉm cười, sau lưng hiện hào quang. Đó là Văn Thù Bồ Tát, vị Bồ Tát của trí tuệ.'),
         award('vanthu', 'Trí tuệ') ];
       return [ say(this.name, 'Con đọc hết kinh trong thư viện này rồi mà vẫn chưa thấy Phật.'),
         choose(this.name, 'Phật ở đâu vậy?', [
@@ -508,19 +677,19 @@ const NPCS = [
           {label:'Không biết', then:[ say(this.name, 'Hay quá! Chỗ không biết ấy sáng rỡ mà chẳng có tên.'), ...end ]},
         ]) ];
   }},
-  { id:'dilac', name:'Ông bụng to', x:27, y:3, dir:'down', talk() {
+  { id:'dilac', name:'Ông bụng to', x:27, y:3, dir:'down', shine:() => !!save.flags.dilac, talk() {
       if (save.flags.dilac) return [ say('Di Lặc Bồ Tát', 'Ha ha ha! Đi nhẹ chưa? Bụng to chứa được hết, nên không có gì phải mang.') ];
       return [ say(this.name, 'Ha ha! Con mang gì trên vai mà nặng thế?'),
         say(this.name, 'Lo âu, giận hờn, tiếc nuối... Ai đến đây cũng mang theo một gánh.'),
         choose(this.name, 'Đặt xuống nhé?', [
           {label:'Đặt gánh xuống', then:[ say(this.name, 'Nhẹ chưa? Gánh ấy vốn không có thật, chỉ là con cứ nắm chặt.'),
             say(this.name, 'Buông xuống rồi vẫn đi được, mà đi nhẹ hơn. Ha ha ha!'),
-            say('', 'Tiếng cười vang khắp vườn cây báu. Đó là Di Lặc Bồ Tát.'),
+            reveal('dilac', 'Tiếng cười vang khắp vườn cây báu. Đó là Di Lặc Bồ Tát.'),
             award('dilac', 'Buông xả') ]},
           {label:'Giữ lại, con còn cần', then:[ say(this.name, 'Ha ha, cứ giữ. Khi nào mỏi tay, tự khắc buông. Ta ngồi đây đợi.') ]},
         ]) ];
   }},
-  { id:'phohien', name:'Người quét lá', x:4, y:16, dir:'down', talk() {
+  { id:'phohien', name:'Người quét lá', x:4, y:16, dir:'down', shine:() => !!save.flags.phohien, talk() {
       if (save.flags.phohien) return [ say('Phổ Hiền Bồ Tát', 'Lá lại rơi rồi. Tốt. Lại có việc để tu.') ];
       return [ say(this.name, 'Lá rơi thì quét. Quét xong, lá lại rơi.'),
         say(this.name, 'Người ta hỏi ta tu ở đâu. Ta tu ngay chỗ cây chổi này.'),
@@ -528,17 +697,24 @@ const NPCS = [
         choose(this.name, 'Con có muốn quét cùng ta không?', [
           {label:'Con quét giúp ngài', then:[ say('', 'Con quét một lượt hành lang. Mỗi nhát chổi, chỉ biết một nhát chổi.'),
             say(this.name, 'Lối đi sạch rồi, tâm cũng sạch theo.'),
-            say('', 'Người quét lá đứng thẳng lên, hào quang hiện quanh đầu. Đó là Phổ Hiền Bồ Tát.'),
+            reveal('phohien', 'Người quét lá đứng thẳng lên, hào quang hiện quanh đầu. Đó là Phổ Hiền Bồ Tát.'),
             award('phohien', 'Hạnh nguyện') ]},
           {label:'Con đi tiếp', then:[ say(this.name, 'Đi cũng là tu. Đi đi!') ]},
         ]) ];
   }},
 ];
+const LESSONS = [
+  {key:'nghephap', p:'player', who:'Đạo tràng', title:'Nghe pháp', quote:'Ngồi yên mà nghe. Pháp không ở đâu xa.'},
+  {key:'quanam', p:'quanam', who:'Quán Thế Âm Bồ Tát · Vườn sen', title:'Lắng nghe', quote:'Quay lại nghe chính cái nghe. Lắng nghe trọn vẹn đã là từ bi.'},
+  {key:'thechi', p:'thechi', who:'Đại Thế Chí Bồ Tát · Ao thất bảo', title:'Nhiếp tâm', quote:'Gom sáu căn về một, niệm niệm nối nhau trong sáng.'},
+  {key:'vanthu', p:'vanthu', who:'Văn Thù Bồ Tát · Thư viện kinh', title:'Trí tuệ', quote:'Kinh là ngón tay chỉ mặt trăng. Hãy nhìn mặt trăng.'},
+  {key:'dilac', p:'dilac', who:'Di Lặc Bồ Tát · Vườn cây báu', title:'Buông xả', quote:'Gánh ấy vốn không có thật, chỉ là con cứ nắm chặt.'},
+  {key:'phohien', p:'phohien', who:'Phổ Hiền Bồ Tát · Hành lang', title:'Hạnh nguyện', quote:'Quét lá biết quét lá. Hạnh nguyện lớn làm từ việc nhỏ.'},
+];
 const BIRD_LINES = ['Ngũ căn, ngũ lực, thất bồ đề phần...', 'Vô thường... vô thường...', 'Niệm Phật, niệm Pháp, niệm Tăng.', 'Ưng vô sở trụ nhi sanh kỳ tâm.', 'Bổn lai vô nhất vật...'];
 const BIRDS = [ {id:'bird1', x:28, y:17, kind:0, name:'Chim Ca lăng tần già'}, {id:'bird2', x:20, y:16, kind:1, name:'Chim Khổng tước'}, {id:'bird3', x:8, y:9, kind:2, name:'Chim Anh vũ'} ];
 let birdLine = 0;
 const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y) || BIRDS.find(b => b.x === x && b.y === y);
-
 function passable(x, y) {
   const ch = tileAt(x, y);
   if (ch === 'g') return save.gateOpen;
@@ -546,25 +722,35 @@ function passable(x, y) {
   return !npcAt(x, y);
 }
 
-// ---------- DOM refs ----------
+// ---------- DOM ----------
 const $ = id => document.getElementById(id);
 const cv = $('game'), ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
-const ui = { dialog:$('dialog'), who:$('who'), text:$('text'), choices:$('choices'), more:$('more'), hall:$('hall'), mirror:$('mirror'), title:$('title') };
+const ui = { dialog:$('dialog'), who:$('who'), text:$('text'), choices:$('choices'), more:$('more'), portrait:$('portrait'), hall:$('hall'), mirror:$('mirror'), title:$('title'), book:$('book') };
+const pctx = ui.portrait.getContext('2d'); pctx.imageSmoothingEnabled = false;
 function updateHud() { $('lotusCount').textContent = lotusCount() + '/' + NEED; }
 let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2600); }
 let zoneTimer = 0, currentZone = '';
-function showZone(name) { if (!name || name === currentZone) return; currentZone = name; const z = $('zone'); z.textContent = name; z.style.opacity = 1; clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.style.opacity = 0, 1800); }
+function showZone(name) { if (!name || name === currentZone) return; currentZone = name; const z = $('zone'); z.textContent = name; z.style.opacity = 1; clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.style.opacity = 0, 2000); }
 
-// ---------- Dialog runner ----------
+// ---------- Dialog ----------
 const dlg = { open:false, queue:[], cur:null, shown:0, full:'', sel:0, onEnd:null };
 function runDialog(steps, onEnd) { dlg.queue = steps.slice(); dlg.onEnd = onEnd || null; dlg.open = true; ui.dialog.hidden = false; nextStep(); }
+function setPortrait(step) {
+  const p = step.p || SPEAKER[step.s];
+  ui.dialog.classList.toggle('noport', !p);
+  if (!p) return;
+  pctx.clearRect(0, 0, 48, 48); pctx.drawImage(makePortrait(p[0], p[1]), 0, 0);
+  ui.portrait.classList.remove('flash');
+  if (step.flash) { void ui.portrait.offsetWidth; ui.portrait.classList.add('flash'); chime(1046.5, .08); setTimeout(() => chime(1318.5, .07), 160); }
+}
 function nextStep() {
   while (dlg.queue.length && dlg.queue[0].fn) dlg.queue.shift().fn();
   if (!dlg.queue.length) { closeDialog(); return; }
   dlg.cur = dlg.queue.shift(); dlg.full = dlg.cur.t; dlg.shown = 0; dlg.sel = 0;
   ui.who.textContent = dlg.cur.s || ''; ui.text.textContent = ''; ui.choices.innerHTML = ''; ui.more.hidden = true;
+  setPortrait(dlg.cur);
 }
 function closeDialog() { dlg.open = false; ui.dialog.hidden = true; dlg.cur = null; const f = dlg.onEnd; dlg.onEnd = null; if (f) f(); }
 function renderChoices() {
@@ -591,6 +777,7 @@ ui.dialog.addEventListener('click', () => dialogAdvance());
 // ---------- Interactions ----------
 const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
 const OPP = { up:'down', down:'up', left:'right', right:'left' };
+let sit = null;
 function interact() {
   if (dlg.open) { dialogAdvance(); return; }
   if (anyPanel()) return;
@@ -599,16 +786,17 @@ function interact() {
   if (npc && npc.talk) { npc.dir = OPP[player.dir]; runDialog(npc.talk()); return; }
   if (npc) { runDialog([ say(npc.name, BIRD_LINES[birdLine++ % BIRD_LINES.length]) ]); chime(1318.5, .05); return; }
   const ch = tileAt(tx, ty);
-  if (ch === 'C') { openHall(); return; }
+  if (ch === 'C') { openHall(tx, ty); return; }
+  if (ch === 'I') { runDialog([ say('', 'Hương trầm toả nhẹ. Hai ngọn nến đứng yên, không gió nào lay.') ]); return; }
   if (ch === 'g' && !save.gateOpen) {
     const n = lotusCount();
-    if (n >= NEED) runDialog([ say('', 'Năm đóa sen trong tay con cùng toả sáng.'), say('', 'Cổng Chánh điện từ từ mở ra...'), act(() => { save.gateOpen = true; persist(); paintTile(tx, ty); chime(523.3, .1); setTimeout(() => chime(784, .1), 250); setTimeout(() => chime(1046.5, .1), 500); }) ]);
+    if (n >= NEED) runDialog([ say('', 'Năm đóa sen trong tay con cùng toả sáng.'), say('', 'Cổng Chánh điện từ từ mở ra...'), act(() => { save.gateOpen = true; persist(); paintTile(tx, ty); burst = 1.5; chime(523.3, .1); setTimeout(() => chime(784, .1), 250); setTimeout(() => chime(1046.5, .1), 500); }) ]);
     else runDialog([ say('', 'Cổng Chánh điện còn đóng. Bên trong có ánh sáng rất dịu.'), say('', 'Con đang có ' + n + ' trên ' + NEED + ' đóa sen.') ]);
     return;
   }
   if (ch === 'A') { talkAmitabha(); return; }
   if (ch === 'L') { runDialog([ say('', ['Một cuốn kinh mở sẵn: "Tùy kỳ tâm tịnh, tức Phật độ tịnh."', 'Một cuốn kinh mở sẵn: "Ưng vô sở trụ nhi sanh kỳ tâm."', 'Một cuốn kinh mở sẵn: "Bổn lai vô nhất vật, hà xứ nhạ trần ai."'][(tx + ty) % 3]) ]); return; }
-  if (ch === '~' || ch === 'o') { runDialog([ say('', 'Nước tám công đức trong vắt. Mặt nước soi rõ gương mặt con.') ]); return; }
+  if (ch === '~' || ch === 'o') { runDialog([ say('', 'Nước tám công đức trong vắt. Mấy chú cá vàng bơi qua, mặt nước soi rõ gương mặt con.') ]); return; }
   if (ch === 'T') { runDialog([ say('', 'Hàng cây báu đung đưa. Gió qua lưới báu vang lên như trăm ngàn nhạc khí cùng tấu.') ]); return; }
 }
 function talkAmitabha() {
@@ -620,38 +808,60 @@ function talkAmitabha() {
 }
 function openMirror() {
   const m = $('mirrorCanvas'), c = m.getContext('2d'); c.imageSmoothingEnabled = false;
-  const g = c.createRadialGradient(24, 22, 2, 24, 24, 26); g.addColorStop(0, '#fff7ea'); g.addColorStop(1, '#f7dc8a'); c.fillStyle = g; c.fillRect(0, 0, 48, 48);
-  c.fillStyle = 'rgba(247,220,138,.9)'; c.beginPath(); c.arc(24, 17, 13, 0, Math.PI * 2); c.fill();
-  c.drawImage(sprites.player.down[0], 8, 6, 32, 32);
+  c.drawImage(makePortrait('player', false), 0, 0);
+  const g = c.createRadialGradient(24, 20, 4, 24, 24, 30); g.addColorStop(0, 'rgba(255,244,214,.0)'); g.addColorStop(1, 'rgba(255,244,214,.45)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48);
+  px(c, 24, 19, 1, 1, '#e8706a');
   ui.mirror.hidden = false; save.ended = true; persist(); petalBoost = 3;
   [523.3, 659.3, 784, 1046.5].forEach((f, i) => setTimeout(() => chime(f, .09), i * 600));
 }
 $('mirrorClose').addEventListener('click', () => { ui.mirror.hidden = true; toast('Cảm ơn con đã ghé thăm'); });
-const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden;
+const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden || !ui.book.hidden;
 
-// ---------- Dharma hall ----------
+// ---------- Book ----------
+function openBook() {
+  if (dlg.open || !ui.title.hidden) return;
+  const grid = $('bookGrid'); grid.innerHTML = '';
+  for (const L of LESSONS) {
+    const got = !!save.flags[L.key];
+    const e = document.createElement('div'); e.className = 'entry' + (got ? '' : ' locked');
+    const cnv = document.createElement('canvas'); cnv.width = cnv.height = 48; cnv.className = 'px';
+    const c = cnv.getContext('2d'); c.imageSmoothingEnabled = false;
+    if (got) c.drawImage(makePortrait(L.p, L.p !== 'player'), 0, 0);
+    else { c.fillStyle = '#2a1d33'; c.fillRect(0, 0, 48, 48); pxEllipse(c, 24, 22, 10, 12, '#4a3656'); pxEllipse(c, 24, 50, 22, 16, '#4a3656'); }
+    const d = document.createElement('div');
+    d.innerHTML = '<div class="t"></div><div class="w"></div><div class="q"></div>';
+    d.querySelector('.t').textContent = got ? L.title : 'Chưa nở';
+    d.querySelector('.w').textContent = got ? L.who : 'Hãy đi gặp các vị hoá thân';
+    d.querySelector('.q').textContent = got ? '"' + L.quote + '"' : '';
+    e.append(cnv, d); grid.appendChild(e);
+  }
+  ui.book.hidden = false; chime(587.3, .05);
+}
+$('bookBtn').addEventListener('click', () => ui.book.hidden ? openBook() : (ui.book.hidden = true));
+$('closeBook').addEventListener('click', () => { ui.book.hidden = true; });
+
+// ---------- Meditation hall ----------
 const TRACKS = [
-  { id:'vd21', title:'Vấn Đáp Thiền Tông · Tập 21', sub:'Trích 20 phút đầu · bài đầy đủ 2 giờ 19 phút', src:'audio/van-dap-21.mp3' },
-  { id:'vd22', title:'Vấn Đáp Thiền Tông · Tập 22', sub:'Trích 20 phút đầu · bài đầy đủ 2 giờ 48 phút', src:'audio/van-dap-22.mp3' },
+  { id:'vd21', title:'Vấn Đáp Thiền Tông · Tập 21', short:'Tập 21', src:'audio/van-dap-21.mp3' },
+  { id:'vd22', title:'Vấn Đáp Thiền Tông · Tập 22', short:'Tập 22', src:'audio/van-dap-22.mp3' },
 ];
 const audio = new Audio(); audio.preload = 'none';
-let curTrack = null, listened = 0, lastT = 0;
+let curTrack = null, listened = 0, lastT = 0, medit = 0;
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function renderTracks() {
-  const ul = $('tracks'); ul.innerHTML = '';
+  const box = $('tracks'); box.innerHTML = '';
   TRACKS.forEach(t => {
-    const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.className = 'track'; b.setAttribute('aria-pressed', curTrack === t ? 'true' : 'false');
-    const pos = save.pos[t.id] || 0; const pct = Math.min(100, Math.round(pos / 1200 * 100));
-    b.innerHTML = '<span><span class="t1"></span><br><span class="t2"></span></span><span class="pct"></span>';
-    b.querySelector('.t1').textContent = t.title; b.querySelector('.t2').textContent = t.sub; b.querySelector('.pct').textContent = pct ? pct + '%' : 'mới';
-    b.addEventListener('click', () => selectTrack(t, true)); li.appendChild(b); ul.appendChild(li);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', curTrack === t ? 'true' : 'false');
+    const pct = Math.min(100, Math.round((save.pos[t.id] || 0) / 1200 * 100));
+    b.textContent = t.short; const s = document.createElement('span'); s.className = 'pct'; s.textContent = pct ? pct + '%' : 'mới'; b.appendChild(s);
+    b.addEventListener('click', () => selectTrack(t, true)); box.appendChild(b);
   });
 }
 function selectTrack(t, play) {
   if (curTrack !== t) {
     curTrack = t; audio.src = t.src; audio.preload = 'auto';
     const start = save.pos[t.id] || 0;
-    audio.addEventListener('loadedmetadata', function once() { audio.removeEventListener('loadedmetadata', once); if (start < (audio.duration || 1e9) - 5) audio.currentTime = start; }, { once:true });
+    audio.addEventListener('loadedmetadata', () => { if (start < (audio.duration || 1e9) - 5) audio.currentTime = start; }, { once:true });
     $('now').textContent = t.title;
   }
   renderTracks();
@@ -661,10 +871,10 @@ audio.addEventListener('timeupdate', () => {
   const t = audio.currentTime;
   if (!audio.paused && t > lastT && t - lastT < 2) listened += t - lastT;
   lastT = t;
-  if (curTrack) { save.pos[curTrack.id] = t; }
+  if (curTrack) save.pos[curTrack.id] = t;
   $('seek').max = Math.floor(audio.duration || 1200); $('seek').value = Math.floor(t);
   $('time').textContent = fmt(t) + ' / ' + fmt(audio.duration || 1200);
-  if (listened >= 60 && !save.flags.nghephap) { save.flags.nghephap = true; persist(); updateHud(); toast('Một đóa sen nở · Nghe pháp'); }
+  if (listened >= 60 && !save.flags.nghephap) { save.flags.nghephap = true; persist(); updateHud(); toast('Một đóa sen nở · Nghe pháp'); burst = 1; }
 });
 setInterval(() => { if (curTrack && !audio.paused) persist(); }, 5000);
 audio.addEventListener('play', () => { $('playBtn').textContent = 'Tạm dừng'; duck(true); });
@@ -674,21 +884,42 @@ $('playBtn').addEventListener('click', () => { if (!curTrack) selectTrack(TRACKS
 $('back15').addEventListener('click', () => { if (curTrack) audio.currentTime = Math.max(0, audio.currentTime - 15); });
 $('fwd15').addEventListener('click', () => { if (curTrack) audio.currentTime = Math.min((audio.duration || 1200) - 1, audio.currentTime + 15); });
 $('seek').addEventListener('input', e => { if (curTrack) audio.currentTime = +e.target.value; });
-function openHall() { ui.hall.hidden = false; renderTracks(); toast('Con ngồi xuống bồ đoàn'); setTimeout(() => $('playBtn').focus(), 50); }
-function closeHall() { ui.hall.hidden = true; audio.pause(); persist(); cv.focus && cv.focus(); }
+function openHall(tx, ty) { sit = { x:tx, y:ty }; ui.hall.hidden = false; renderTracks(); toast('Con ngồi xuống bồ đoàn'); chime(392, .08); setTimeout(() => $('playBtn').focus(), 50); }
+function closeHall() { ui.hall.hidden = true; sit = null; audio.pause(); persist(); }
 $('closeHall').addEventListener('click', closeHall);
+const bloomCtx = $('bloom').getContext('2d');
+function drawBloom(time) {
+  const c = bloomCtx, p = save.flags.nghephap ? 1 : Math.min(1, listened / 60);
+  c.clearRect(0, 0, 48, 48);
+  const g = c.createRadialGradient(24, 26, 2, 24, 26, 24); g.addColorStop(0, 'rgba(247,220,138,' + (0.25 + p * 0.5) + ')'); g.addColorStop(1, 'rgba(247,220,138,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 48, 48);
+  pxEllipse(c, 24, 38, 16, 4, '#3f8a5c'); pxEllipse(c, 24, 37, 14, 3, '#5fae7a');
+  const open = Math.round(p * 8), sway = Math.sin(time / 900) * 0.6;
+  for (let i = 0; i < 8; i++) {
+    const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), opened = i < open;
+    const ang = opened ? (0.35 + k * 0.33) : 0.12;
+    const x = 24 + side * Math.sin(ang) * 9 + sway, y = 31 - Math.cos(ang) * 8 + k * 0.5;
+    pxEllipse(c, x, y, opened ? 3.5 : 2.5, 6, i < open ? (k === 3 ? '#e07a8a' : '#f2a2b8') : '#e895a8');
+  }
+  pxEllipse(c, 24 + sway, 26, 3, 6, open >= 8 ? '#fff0f4' : '#f2a2b8');
+  if (open >= 6) pxEllipse(c, 24 + sway, 31, 2.5, 1.5, '#f7dc8a');
+}
+let breathPhase = 0;
+setInterval(() => { breathPhase ^= 1; $('breathTxt').textContent = breathPhase ? 'Thở ra' : 'Thở vào'; }, 4000);
 
 // ---------- Ambient sound ----------
 let actx = null, master = null, musicOn = true, nextChime = 0;
 function initAudio() { if (actx) return; try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .9; master.connect(actx.destination); } catch (e) { actx = null; } }
-function chime(freq, vol) {
+function chime(freq, vol, len) {
   if (!actx || !musicOn) return;
+  len = len || 3.2;
   const t = actx.currentTime, o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
   o.type = 'sine'; o.frequency.value = freq; o2.type = 'sine'; o2.frequency.value = freq * 2.01;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
   const g2 = actx.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(g);
-  o.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + 3.3); o2.stop(t + 3.3);
+  o.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + len + .1); o2.stop(t + len + .1);
 }
+function bell() { chime(196, .22, 6); chime(392.5, .08, 5); chime(587, .04, 4); }
 function duck(on) { if (master) master.gain.setTargetAtTime(on ? .15 : .9, actx.currentTime, .4); }
 const PENTA = [392, 440, 523.3, 587.3, 659.3, 784, 880];
 function ambientTick(now) {
@@ -701,18 +932,20 @@ $('musicBtn').addEventListener('click', () => { musicOn = !musicOn; $('musicBtn'
 const held = new Set();
 const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
 let lastDir = null;
+function closeTop() { if (!ui.book.hidden) ui.book.hidden = true; else if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
 window.addEventListener('keydown', e => {
   if (!ui.title.hidden) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startGame(); } return; }
   const d = KEYMAP[e.code];
   if (dlg.open && dlg.cur && dlg.cur.opts && dlg.shown >= dlg.full.length && (d === 'up' || d === 'down')) {
     e.preventDefault(); const n = dlg.cur.opts.length; dlg.sel = (dlg.sel + (d === 'up' ? n - 1 : 1)) % n; renderChoices(); return;
   }
-  if (d) { if (!ui.hall.hidden) return; e.preventDefault(); held.add(d); lastDir = d; return; }
+  if (e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); if (ui.book.hidden) openBook(); else ui.book.hidden = true; return; }
+  if (d) { if (!ui.hall.hidden || !ui.book.hidden) return; e.preventDefault(); held.add(d); lastDir = d; return; }
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
-    if (!ui.hall.hidden && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+    if ((!ui.hall.hidden || !ui.book.hidden || !ui.mirror.hidden) && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
     e.preventDefault(); interact();
   }
-  if (e.code === 'Escape' || e.code === 'KeyX') { if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
+  if (e.code === 'Escape' || e.code === 'KeyX') closeTop();
 });
 window.addEventListener('keyup', e => { const d = KEYMAP[e.code]; if (d) held.delete(d); });
 window.addEventListener('blur', () => held.clear());
@@ -722,11 +955,11 @@ document.querySelectorAll('.dpad button').forEach(b => {
   const up = () => held.delete(d); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
 });
 $('aBtn').addEventListener('click', () => { if (!ui.title.hidden) startGame(); else interact(); });
-$('bBtn').addEventListener('click', () => { if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; else if (dlg.open) dialogAdvance(); });
+$('bBtn').addEventListener('click', () => { if (anyPanel()) closeTop(); else if (dlg.open) dialogAdvance(); });
 function heldDir() { if (lastDir && held.has(lastDir)) return lastDir; for (const d of held) return d; return null; }
 
 // ---------- Update ----------
-const SPEED = 5.5; // tiles per second
+const SPEED = 5.5;
 function update(dt) {
   dialogTick(dt);
   if (player.moving) {
@@ -741,85 +974,216 @@ function update(dt) {
       if (passable(player.x + dx, player.y + dy)) { player.sx = player.x; player.sy = player.y; player.x += dx; player.y += dy; player.moving = true; player.prog = 0; }
     }
   }
+  medit += ((sit ? 1 : 0) - medit) * Math.min(1, dt * 2.5);
+  burst = Math.max(0, burst - dt * 0.8);
 }
 
-// ---------- Petals ----------
+// ---------- Ambient life ----------
 const petals = Array.from({length:22}, (_, i) => ({ x:Math.random() * 240, y:Math.random() * 160, v:6 + Math.random() * 8, s:Math.random() * 6.28, c:i % 3 === 0 ? '#fff7ea' : (i % 3 === 1 ? '#f2a2b8' : '#f7dc8a') }));
-let petalBoost = save.ended ? 2 : 1;
+const motes = Array.from({length:16}, () => ({ x:Math.random() * 240, y:Math.random() * 160, v:2 + Math.random() * 4, s:Math.random() * 6.28 }));
+let petalBoost = save.ended ? 2 : 1, burst = 0;
+const PONDS = [ {x0:2, y0:7, x1:7, y1:11}, {x0:24, y0:7, x1:29, y1:11} ];
+const fish = [];
+PONDS.forEach(p => { for (let i = 0; i < 4; i++) fish.push({ x:(p.x0 + 0.5 + Math.random() * (p.x1 - p.x0)) * T, y:(p.y0 + 0.5 + Math.random() * (p.y1 - p.y0)) * T, a:Math.random() * 6.28, p, c:i % 2 ? '#f08a3c' : '#fff1e0' }); });
+function updateFish(dt) {
+  for (const f of fish) {
+    f.a += (Math.random() - 0.5) * dt * 2;
+    let nx = f.x + Math.cos(f.a) * dt * 9, ny = f.y + Math.sin(f.a) * dt * 9;
+    const ch = tileAt(Math.floor(nx / T), Math.floor(ny / T));
+    if (ch !== '~' && ch !== 'o') { f.a += Math.PI * (0.6 + Math.random() * 0.8); continue; }
+    f.x = nx; f.y = ny;
+  }
+}
+let flyer = null, nextFlyer = 6000;
 
 // ---------- Draw ----------
 let camX = 0, camY = 0;
-function drawEntity(img, wx, wy) { ctx.drawImage(img, Math.round(wx - camX), Math.round(wy - camY)); }
-function drawAmitabha(time) {
-  const cx = 17 * T - camX, cy = 2 * T - camY - 4;
-  const pulse = 0.5 + 0.15 * Math.sin(time / 700);
-  const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 28); g.addColorStop(0, 'rgba(255,247,220,' + (pulse + .3) + ')'); g.addColorStop(1, 'rgba(247,220,138,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill();
-  if (!save.gateOpen) return;
-  ctx.fillStyle = 'rgba(247,220,138,.75)'; ctx.beginPath(); ctx.arc(cx, cy - 6, 11, 0, Math.PI * 2); ctx.fill();
-  // lotus pedestal
-  ctx.fillStyle = '#f2a2b8'; ctx.beginPath(); ctx.ellipse(cx, cy + 15, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#e07a8a'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(cx + i * 5, cy + 13, 3, 4, 0, 0, Math.PI * 2); ctx.fill(); }
-  // robe
-  ctx.fillStyle = '#c9563c'; ctx.beginPath(); ctx.moveTo(cx - 11, cy + 13); ctx.quadraticCurveTo(cx - 10, cy - 2, cx, cy - 2); ctx.quadraticCurveTo(cx + 10, cy - 2, cx + 11, cy + 13); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#a8432f'; ctx.fillRect(cx - 1, cy, 2, 12);
-  ctx.fillStyle = '#f0c674'; ctx.fillRect(cx - 3, cy + 6, 6, 3);
-  // head
-  ctx.fillStyle = '#f0c674'; ctx.beginPath(); ctx.arc(cx, cy - 7, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#2f3f73'; ctx.beginPath(); ctx.arc(cx, cy - 10, 5, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy - 13, 2.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#6b4a2a'; ctx.fillRect(cx - 3, cy - 7, 2, 1); ctx.fillRect(cx + 1, cy - 7, 2, 1);
-  ctx.fillStyle = '#e8706a'; ctx.fillRect(cx, cy - 9, 1, 1);
+const toScreen = (wx, wy) => [Math.round(wx - camX), Math.round(wy - camY)];
+function drawHalo(cx, cy, r, time, a) {
+  const pulse = 0.75 + 0.25 * Math.sin(time / 500 + cx);
+  const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, r); g.addColorStop(0, 'rgba(255,248,224,' + (0.85 * pulse * a) + ')'); g.addColorStop(0.6, 'rgba(247,220,138,' + (0.45 * pulse * a) + ')'); g.addColorStop(1, 'rgba(247,220,138,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
 }
-function draw(time) {
-  const ppx = player.fx * T, ppy = player.fy * T;
-  camX = Math.max(0, Math.min(MW * T - VW * T, ppx + 8 - VW * T / 2));
-  camY = Math.max(0, Math.min(MH * T - VH * T, ppy + 8 - VH * T / 2));
-  camX = Math.round(camX); camY = Math.round(camY);
-  ctx.drawImage(mapCanvas, camX, camY, VW * T, VH * T, 0, 0, VW * T, VH * T);
-  // water shimmer
+function drawLotusFlowers(time) {
   const x0 = Math.floor(camX / T), y0 = Math.floor(camY / T);
   for (let y = y0; y <= y0 + VH; y++) for (let x = x0; x <= x0 + VW; x++) {
     const ch = tileAt(x, y); if (ch !== '~' && ch !== 'o') continue;
-    const h = hash(x, y), ph = (time / 600 + (h % 100) / 16) % 4;
-    if (ph < 1) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x * T - camX + (h % 12) + 2, y * T - camY + ((h >> 4) % 12) + 2, 2, 1); }
+    const h = hash(x, y), [sx, sy] = toScreen(x * T, y * T);
+    const ph = (time / 650 + (h % 100) / 16) % 4;
+    if (ph < 1) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + (h % 12) + 2, sy + ((h >> 4) % 12) + 2, 2, 1); }
+    const wave = Math.floor(((time / 120) + (h % 16)) % 16);
+    ctx.fillStyle = 'rgba(180,240,234,.55)'; ctx.fillRect(sx + wave, sy + 4 + (h % 3) * 4, 3, 1);
+    if (ch === 'o') {
+      const col = LOTUS_COLORS[h % 4], sw = Math.round(Math.sin(time / 800 + h) * 0.8);
+      px(ctx, sx + 6 + sw, sy + 4, 4, 5, col); px(ctx, sx + 4 + sw, sy + 6, 2, 3, col); px(ctx, sx + 10 + sw, sy + 6, 2, 3, col); px(ctx, sx + 7 + sw, sy + 3, 2, 1, col);
+      px(ctx, sx + 7 + sw, sy + 6, 2, 2, C.goldL);
+    }
   }
+}
+function drawAmitabha(time) {
+  const [cx, cy0] = toScreen(17 * T, 2 * T); const cy = cy0 - 4;
+  const pulse = 0.5 + 0.15 * Math.sin(time / 700);
+  const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 30); g.addColorStop(0, 'rgba(255,247,220,' + (pulse + .3) + ')'); g.addColorStop(1, 'rgba(247,220,138,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill();
+  if (!save.gateOpen) return;
+  pxEllipse(ctx, cx, cy - 6, 11, 11, 'rgba(247,220,138,.8)');
+  pxEllipse(ctx, cx, cy + 10, 11, 13, '#c9563c');
+  px(ctx, cx - 1, cy, 2, 12, '#a8432f'); px(ctx, cx - 3, cy + 6, 6, 3, '#f0c674');
+  pxEllipse(ctx, cx, cy + 15, 13, 4, '#f2a2b8');
+  for (let i = -2; i <= 2; i++) pxEllipse(ctx, cx + i * 5, cy + 13, 3, 4, '#e07a8a');
+  pxEllipse(ctx, cx, cy - 7, 5, 5, '#f0c674');
+  pxEllipse(ctx, cx, cy - 10, 5, 3, '#2f3f73'); px(ctx, cx - 5, cy - 10, 10, 1, '#2f3f73'); pxEllipse(ctx, cx, cy - 13, 2.5, 2.5, '#2f3f73');
+  px(ctx, cx - 3, cy - 7, 2, 1, '#6b4a2a'); px(ctx, cx + 1, cy - 7, 2, 1, '#6b4a2a'); px(ctx, cx, cy - 9, 1, 1, '#e8706a');
+}
+function dayTint() {
+  if (save.ended || save.gateOpen) return 'rgba(236,140,170,0.16)';
+  const n = lotusCount();
+  return n >= 4 ? 'rgba(255,160,100,0.16)' : n >= 2 ? 'rgba(255,200,130,0.12)' : 'rgba(255,240,200,0.07)';
+}
+function drawLight(time) {
+  // god rays
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    const x = ((time / 90 + i * 110) % 380) - 120;
+    const g = ctx.createLinearGradient(x, 0, x + 60, 160); g.addColorStop(0, 'rgba(255,236,190,0.10)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 26 + i * 6, 0); ctx.lineTo(x + 96 + i * 6, 160); ctx.lineTo(x + 60, 160); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle = dayTint(); ctx.fillRect(0, 0, 240, 160);
+  // motes
+  for (const m of motes) {
+    const y = (m.y - time / 1000 * m.v + 1600) % 165 - 3, x = m.x + Math.sin(time / 1300 + m.s) * 5;
+    const a = 0.35 + 0.35 * Math.sin(time / 400 + m.s);
+    ctx.fillStyle = 'rgba(255,240,190,' + a + ')'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+  // vignette
+  const v = ctx.createRadialGradient(120, 80, 60, 120, 80, 150); v.addColorStop(0, 'rgba(27,19,34,0)'); v.addColorStop(1, 'rgba(27,19,34,0.35)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, 240, 160);
+}
+function drawSmoke(time, strong) {
+  const [ax, ay] = toScreen(16 * T + 8, 9 * T);
+  for (let i = 0; i < (strong ? 10 : 5); i++) {
+    const t = ((time / 2600) + i / (strong ? 10 : 5)) % 1;
+    const x = ax + Math.sin(t * 6 + i) * (2 + t * 5), y = ay + 2 - t * 26;
+    ctx.fillStyle = 'rgba(240,235,230,' + (0.45 * (1 - t)) + ')'; ctx.fillRect(Math.round(x), Math.round(y), t > .5 ? 2 : 1, 1);
+  }
+  const fl = 0.7 + 0.3 * Math.sin(time / 90) * Math.sin(time / 37);
+  for (const ox of [3, 13]) { drawHalo(ax - 8 + ox, ay + 4, strong ? 9 : 5, time, fl * (strong ? 1 : 0.6)); px(ctx, ax - 8 + ox, ay + 3, 1, 2, '#ffd27a'); }
+}
+function draw(time) {
+  const ppx = player.fx * T, ppy = player.fy * T;
+  camX = Math.round(Math.max(0, Math.min(MW * T - VW * T, ppx + 8 - VW * T / 2)));
+  camY = Math.round(Math.max(0, Math.min(MH * T - VH * T, ppy + 8 - VH * T / 2)));
+  ctx.drawImage(mapCanvas, camX, camY, VW * T, VH * T, 0, 0, VW * T, VH * T);
+  drawLotusFlowers(time);
+  for (const f of fish) { const [sx, sy] = toScreen(f.x, f.y); if (sx < -4 || sy < -4 || sx > 244 || sy > 164) continue; ctx.fillStyle = f.c; ctx.fillRect(sx, sy, 2, 1); ctx.fillRect(sx - Math.round(Math.cos(f.a) * 2), sy - Math.round(Math.sin(f.a) * 1), 1, 1); }
   drawAmitabha(time);
-  // entities sorted by y
+  drawSmoke(time, medit > 0.3);
   const list = [];
-  NPCS.forEach(n => list.push({ y:n.y * T, f:() => drawEntity(sprites[n.id][n.dir][0], n.x * T, n.y * T - 2) }));
-  BIRDS.forEach((b, i) => { const bob = Math.floor((time / 300 + i) % 2); list.push({ y:b.y * T, f:() => drawEntity(sprites.bird[b.kind], b.x * T, b.y * T - 3 - bob) }); });
+  NPCS.forEach(n => {
+    const bob = Math.round(Math.sin(time / 600 + n.x) * 0.6 + 0.4);
+    list.push({ y:n.y * T, f:() => {
+      const [sx, sy] = toScreen(n.x * T, n.y * T);
+      pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.18)');
+      if (n.shine()) drawHalo(sx + 8, sy - 3 - bob, 11, time, 1);
+      ctx.drawImage(sprites[n.id][n.dir][0], sx, sy - 9 - bob);
+    }});
+  });
+  BIRDS.forEach((b, i) => { const bob = Math.floor((time / 300 + i) % 2); list.push({ y:b.y * T, f:() => { const [sx, sy] = toScreen(b.x * T, b.y * T); ctx.drawImage(sprites.bird[b.kind], sx, sy - 3 - bob); } }); });
   const frame = player.moving ? (player.prog < .5 ? 1 + (player.step % 2) : 0) : 0;
   list.push({ y:ppy, f:() => {
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(Math.round(ppx - camX) + 8, Math.round(ppy - camY) + 14, 5, 1.5, 0, 0, Math.PI * 2); ctx.fill();
-    drawEntity(sprites.player[player.dir][frame], ppx, ppy - 2);
+    if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage(sprites.playerSeat, sx, sy - 9); return; }
+    const [sx, sy] = toScreen(ppx, ppy);
+    pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)');
+    ctx.drawImage(sprites.player[player.dir][frame], sx, sy - 10);
   }});
   list.sort((a, b) => a.y - b.y).forEach(e => e.f());
-  // petals (mưa hoa)
-  for (let i = 0; i < petals.length * petalBoost && i < 60; i++) {
+  drawLight(time);
+  // meditation darkness
+  if (medit > 0.01 && sit) {
+    const [sx, sy] = toScreen(sit.x * T + 8, sit.y * T);
+    const g = ctx.createRadialGradient(sx, sy, 12, sx, sy, 100); g.addColorStop(0, 'rgba(18,10,26,0)'); g.addColorStop(1, 'rgba(18,10,26,' + (0.75 * medit) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 160);
+  }
+  // petals
+  for (let i = 0; i < Math.min(60, petals.length * petalBoost + Math.round(burst * 30)); i++) {
     const p = petals[i % petals.length], off = Math.floor(i / petals.length) * 53;
     const x = (p.x + off + Math.sin(time / 1000 + p.s) * 6 + 240) % 240, y = (p.y + off + time / 1000 * p.v) % 170 - 5;
     ctx.fillStyle = p.c; ctx.fillRect(Math.round(x), Math.round(y), 2, 1); ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1);
   }
+  if (burst > 0) { ctx.fillStyle = 'rgba(255,244,214,' + (burst * 0.25) + ')'; ctx.fillRect(0, 0, 240, 160); }
+  // flying bird
+  if (flyer) {
+    flyer.x += 0.6; const wing = Math.floor(time / 160) % 2;
+    ctx.fillStyle = 'rgba(43,29,46,.55)'; ctx.fillRect(Math.round(flyer.x), Math.round(flyer.y), 1, 1);
+    ctx.fillRect(Math.round(flyer.x) - 2, Math.round(flyer.y) - wing, 2, 1); ctx.fillRect(Math.round(flyer.x) + 1, Math.round(flyer.y) - wing, 2, 1);
+    if (flyer.x > 250) flyer = null;
+  } else if (time > nextFlyer) { flyer = { x:-6, y:12 + Math.random() * 40 }; nextFlyer = time + 9000 + Math.random() * 9000; }
   // talk hint
   if (!dlg.open && !anyPanel() && !player.moving) {
     const [dx, dy] = DIRS[player.dir], tx = player.x + dx, ty = player.y + dy, ch = tileAt(tx, ty);
-    if (npcAt(tx, ty) || ch === 'C' || (ch === 'g' && !save.gateOpen) || ch === 'A') {
-      const bx = Math.round(ppx - camX) + 11, by = Math.round(ppy - camY) - 9 + Math.floor((time / 250) % 2);
-      ctx.fillStyle = C.paper; ctx.fillRect(bx, by, 7, 6); ctx.fillStyle = C.ink; ctx.fillRect(bx + 1, by + 2, 1, 1); ctx.fillRect(bx + 3, by + 2, 1, 1); ctx.fillRect(bx + 5, by + 2, 1, 1); ctx.fillRect(bx + 1, by + 6, 2, 1);
+    if (npcAt(tx, ty) || ch === 'C' || ch === 'I' || (ch === 'g' && !save.gateOpen) || ch === 'A') {
+      const [sx, sy] = toScreen(ppx, ppy); const bx = sx + 11, by = sy - 17 + Math.floor((time / 250) % 2);
+      px(ctx, bx, by, 7, 6, C.paper); px(ctx, bx + 1, by + 2, 1, 1, C.ink); px(ctx, bx + 3, by + 2, 1, 1, C.ink); px(ctx, bx + 5, by + 2, 1, 1, C.ink); px(ctx, bx + 1, by + 6, 2, 1, C.paper);
     }
   }
+}
+
+// ---------- Title scene ----------
+const clouds = Array.from({length:6}, (_, i) => ({ x:i * 50 + Math.random() * 30, y:10 + Math.random() * 40, w:18 + Math.random() * 22, v:2 + Math.random() * 3 }));
+function drawTitle(time) {
+  const sky = ctx.createLinearGradient(0, 0, 0, 160); sky.addColorStop(0, '#f7d9a8'); sky.addColorStop(0.55, '#f6c49a'); sky.addColorStop(1, '#e9a0a0');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, 240, 160);
+  const sun = ctx.createRadialGradient(120, 70, 4, 120, 70, 70); sun.addColorStop(0, 'rgba(255,250,230,1)'); sun.addColorStop(0.3, 'rgba(255,240,200,.7)'); sun.addColorStop(1, 'rgba(255,240,200,0)');
+  ctx.fillStyle = sun; ctx.fillRect(0, 0, 240, 160);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.28 + Math.sin(time / 3000) * 0.04; ctx.fillStyle = 'rgba(255,240,200,0.07)'; ctx.beginPath(); ctx.moveTo(120, 70); ctx.lineTo(120 + Math.cos(a - .05) * 200, 70 + Math.sin(a - .05) * 200); ctx.lineTo(120 + Math.cos(a + .05) * 200, 70 + Math.sin(a + .05) * 200); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // far mountains
+  ctx.fillStyle = 'rgba(214,150,160,.55)';
+  for (let x = 0; x < 240; x++) { const h = 22 + Math.sin(x / 19) * 7 + Math.sin(x / 7) * 2; ctx.fillRect(x, 100 - h, 1, h); }
+  // clouds
+  for (const c of clouds) {
+    const x = ((c.x + time / 1000 * c.v) % 300) - 40;
+    pxEllipse(ctx, x, c.y, c.w / 2, 4, 'rgba(255,250,240,.9)'); pxEllipse(ctx, x + c.w / 4, c.y - 3, c.w / 4, 4, 'rgba(255,250,240,.9)'); pxEllipse(ctx, x - c.w / 5, c.y + 1, c.w / 5, 3, 'rgba(255,250,240,.9)');
+  }
+  // tam quan gate
+  const gx = 120, gy = 98;
+  const roof = (cx, y, w) => { px(ctx, cx - w / 2, y, w, 4, C.roof); px(ctx, cx - w / 2 - 3, y + 3, w + 6, 2, C.roofL); px(ctx, cx - w / 2 - 4, y + 2, 2, 2, C.gold); px(ctx, cx + w / 2 + 2, y + 2, 2, 2, C.gold); px(ctx, cx - w / 2, y + 5, w, 1, C.gold); };
+  px(ctx, gx - 52, gy - 16, 104, 2, C.goldD);
+  for (const [ox, w, h] of [[-36, 24, 26], [0, 34, 40], [36, 24, 26]]) {
+    const cx = gx + ox, top = gy + 18 - h;
+    px(ctx, cx - w / 2, top + 6, w, h - 6, C.red); px(ctx, cx - w / 2, top + 6, 3, h - 6, C.redD); px(ctx, cx + w / 2 - 3, top + 6, 3, h - 6, C.redD);
+    pxEllipse(ctx, cx, gy + 18 - (h - 6) * 0.42, w / 2 - 5, (h - 6) * 0.42, '#3a1d22'); px(ctx, cx - w / 2 + 5, gy + 18 - (h - 6) * 0.42, w - 10, (h - 6) * 0.42, '#3a1d22');
+    roof(cx, top, w + 4);
+    if (ox === 0) { roof(cx, top - 8, w - 8); px(ctx, cx - 6, top + 8, 12, 5, C.goldL); px(ctx, cx - 5, top + 9, 10, 3, C.red); }
+  }
+  const glowG = ctx.createRadialGradient(gx, gy + 6, 2, gx, gy + 6, 16); glowG.addColorStop(0, 'rgba(255,244,214,.9)'); glowG.addColorStop(1, 'rgba(255,244,214,0)'); ctx.fillStyle = glowG; ctx.fillRect(gx - 16, gy - 10, 32, 32);
+  // pond foreground
+  px(ctx, 0, 116, 240, 44, C.water);
+  for (let i = 0; i < 18; i++) { const x = (i * 37 + Math.floor(time / 90)) % 260 - 10; px(ctx, x, 120 + (i * 7) % 36, 6, 1, C.waterL); }
+  px(ctx, 0, 116, 240, 2, C.waterD); px(ctx, 104, 116, 32, 44, 'rgba(255,244,214,.35)');
+  for (let i = 0; i < 9; i++) {
+    const x = 12 + i * 27 + (i % 2) * 6, y = 128 + (i % 3) * 9, sw = Math.round(Math.sin(time / 800 + i));
+    if (x > 100 && x < 140) continue;
+    pxEllipse(ctx, x, y + 3, 7, 3, C.jadeD);
+    const col = LOTUS_COLORS[i % 4]; px(ctx, x - 2 + sw, y - 4, 4, 5, col); px(ctx, x - 4 + sw, y - 2, 2, 3, col); px(ctx, x + 2 + sw, y - 2, 2, 3, col); px(ctx, x - 1 + sw, y - 5, 2, 1, col);
+  }
+  for (const m of motes) { const y = (m.y - time / 1000 * m.v * 2 + 1600) % 165, x = m.x + Math.sin(time / 1300 + m.s) * 5; ctx.fillStyle = 'rgba(255,250,230,' + (0.5 + 0.4 * Math.sin(time / 300 + m.s)) + ')'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+  for (let i = 0; i < petals.length; i++) { const p = petals[i]; const x = (p.x + Math.sin(time / 1000 + p.s) * 6 + 240) % 240, y = (p.y + time / 1000 * p.v) % 170 - 5; ctx.fillStyle = p.c; ctx.fillRect(Math.round(x), Math.round(y), 2, 1); }
 }
 
 // ---------- Start / loop ----------
 function startGame() {
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
+  bell();
   ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud();
   if (save.player) { player.x = player.fx = save.player.x; player.y = player.fy = save.player.y; }
   currentZone = ''; showZone(zoneAt(player.x, player.y));
-  if (!save.flags.metDiaTang) setTimeout(() => runDialog([ say('', 'Con mở mắt ra. Trước mặt là cổng vào cõi Cực Lạc, đất vàng ròng, mưa hoa nhè nhẹ.'), say('', 'Có một vị sư cầm tích trượng đứng bên đường. Hãy đến gần và bấm Space để chào ngài.') ]), 600);
+  if (!save.flags.metDiaTang) setTimeout(() => runDialog([ say('', 'Tiếng chuông ngân xa. Con mở mắt ra, trước mặt là cổng vào cõi Cực Lạc: đất vàng ròng, mưa hoa nhè nhẹ.'), say('', 'Có một vị sư cầm tích trượng đứng bên đường. Hãy đến gần và bấm Space để chào ngài.') ]), 700);
 }
 $('startBtn').addEventListener('click', startGame);
-$('resetBtn').addEventListener('click', () => { save = { flags:{}, gateOpen:false, ended:false, pos:{} }; persist(); paintMap(); petalBoost = 1; $('resetBtn').hidden = true; player.x = player.fx = 16; player.y = player.fy = 20; player.dir = 'up'; startGame(); });
+$('resetBtn').addEventListener('click', () => { save = fresh(); persist(); paintMap(); petalBoost = 1; $('resetBtn').hidden = true; player.x = player.fx = 16; player.y = player.fy = 20; player.dir = 'up'; startGame(); });
 if (save.flags.metDiaTang) { $('resetBtn').hidden = false; $('startBtn').textContent = 'Tiếp tục hành trình'; }
 setInterval(() => { if (ui.title.hidden) { save.player = { x:player.x, y:player.y }; persist(); } }, 4000);
 
@@ -828,7 +1192,8 @@ window.__cucLac = { player, save:() => save };
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  update(dt); draw(now); ambientTick(now);
+  if (!ui.title.hidden) drawTitle(now);
+  else { update(dt); updateFish(dt); draw(now); ambientTick(now); if (!ui.hall.hidden) drawBloom(now); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
