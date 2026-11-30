@@ -123,25 +123,34 @@ button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
 .info p{margin:0}
 kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);color:var(--paper);border:1px solid var(--gold-deep);border-radius:3px;padding:0 5px}
 .info a{color:var(--jade)}
+.fade{position:absolute;inset:0;background:#120a1a;opacity:0;pointer-events:none;transition:opacity .3s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;color:var(--paper);font-family:var(--font-brush);font-size:clamp(20px,4.4vw,32px);line-height:1.2}
+.fade.on{opacity:1;pointer-events:auto}
+.book .tabs{display:flex;gap:6px;align-items:center}
+.book .tab{font:inherit;font-size:13px;font-weight:600;background:transparent;color:#7a6650;border:2px solid #e2c88c;border-radius:999px;padding:3px 12px;cursor:pointer}
+.book .tab[aria-pressed="true"]{background:var(--seal);border-color:var(--seal);color:var(--paper)}
+.book .count{font-size:12px;color:#7a6650}
+.seeds .seed{display:inline-block;width:8px;height:10px;border-radius:50% 50% 45% 45%;background:#c9a06a;box-shadow:inset -2px -2px 0 #8a6a3a}
 </style>
 
 <div class="wrap">
   <header class="top">
     <h1>Cõi Tây Phương Cực Lạc</h1>
-    <span class="tag">BẢN DEMO · CHƯƠNG 1</span>
+    <span class="tag">BẢN DEMO · THẾ GIỚI MỞ RỘNG</span>
   </header>
 
   <div class="stage" id="stage">
     <canvas id="game" width="240" height="160" aria-label="Màn hình game"></canvas>
     <div class="hud" id="hud" hidden>
       <span class="pill"><span class="lotus" aria-hidden="true"></span><span id="lotusCount">0/5</span></span>
-      <button class="pill" id="bookBtn" type="button">Sổ sen</button>
+      <span class="pill seeds" title="Hạt sen"><span class="seed" aria-hidden="true"></span><span id="seedCount">0</span></span>
+      <button class="pill" id="bookBtn" type="button">Sổ</button>
     </div>
     <div class="hud-right" id="hudRight" hidden>
       <button class="pill" id="musicBtn" type="button">Nhạc: bật</button>
     </div>
     <div class="zone" id="zone" style="opacity:0"></div>
     <div class="toast" id="toast" style="opacity:0"></div>
+    <div class="fade" id="fade" aria-live="polite"></div>
 
     <div class="dialog" id="dialog" hidden>
       <canvas class="portrait px" id="portrait" width="48" height="48" aria-hidden="true"></canvas>
@@ -176,8 +185,9 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       </div>
     </div>
 
-    <div class="book" id="book" hidden role="dialog" aria-label="Sổ sen">
-      <header><h2>Sổ sen</h2><button class="close" id="closeBook" type="button">Gấp sổ</button></header>
+    <div class="book" id="book" hidden role="dialog" aria-label="Sổ sen và sổ chim">
+      <header><h2 id="bookTitle">Sổ sen</h2><div class="tabs"><button class="tab" id="tabLotus" type="button" aria-pressed="true">Sổ sen</button><button class="tab" id="tabBird" type="button" aria-pressed="false">Sổ chim</button><button class="close" id="closeBook" type="button">Gấp sổ</button></div></header>
+      <div class="count" id="bookCount"></div>
       <div class="grid" id="bookGrid"></div>
     </div>
 
@@ -191,7 +201,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 
     <div class="title" id="title">
       <h2>Cõi Tây Phương<br>Cực Lạc</h2>
-      <p>Dạo bước giữa ao sen thất bảo, nghe pháp trong đạo tràng, gặp các vị hoá thân và nhìn lại tâm mình.</p>
+      <p>Từ bờ sông Mê qua tới cõi Cực Lạc: dạo 12 vùng, nghe pháp, gặp các vị hoá thân và nhìn lại tâm mình.</p>
       <div class="btns">
         <button class="btn" id="startBtn" type="button">Bước vào cổng</button>
         <button class="btn ghost" id="resetBtn" type="button" hidden>Chơi lại từ đầu</button>
@@ -215,11 +225,11 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
   <section class="info">
     <div>
       <h3>Cách chơi</h3>
-      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ sen bằng <kbd>Q</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
+      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ bằng <kbd>Q</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
     </div>
     <div>
       <h3>Mục tiêu</h3>
-      <p>Nghe pháp và gặp các vị hoá thân để nở năm đóa sen. Đủ năm đóa, cổng Chánh điện phía bắc sẽ mở.</p>
+      <p>Qua sông Mê tới cõi Cực Lạc. Đi qua 12 vùng, gặp các vị hoá thân để nở năm đóa sen, tìm sáu loài chim, chăm Vườn Tâm. Đủ năm đóa sen, cổng Chánh điện trên Đỉnh Mây sẽ mở.</p>
     </div>
     <div>
       <h3>Pháp âm</h3>
@@ -231,68 +241,8 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 <script>
 (() => {
 'use strict';
-// ---------- Map ----------
-const MAP = [
-"################################",
-"#LLLLLLLL,,WWWWWWWWWWWW,,TT,TTT#",
-"#........,,WFFFFAAFFFFW,,T,,,,T#",
-"#........,,WFFFFFFFFFFW,,,,,,,,#",
-"#..LLL...,,WFFFFFFFFFFW,,T,,T,,#",
-"#........,,WWWWWgWWWWWW,,,,,,,,#",
-"#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
-"#,~~~~~~,,,PPPPP.PPPPP,,~~~~~~,#",
-"#,~oo~o~,,,P.........P,,~o~~o~,#",
-"#,~o~~o~,,,P..C.I.C..P,,~~~~~~,#",
-"#,~~o~~~,,,P.........P,,~o~~o~,#",
-"#,~~~~~~,,,PPPPP.PPPPP,,~~~~~~,#",
-"#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
-"#,=============================#",
-"#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
-"#HHHHHHH,,,,,,,,=,,,,,,,,TT,TT,#",
-"#,,,,,,,,,,,,,,,=,,,,,,,,,T,,T,#",
-"#H,H,H,H,,,,,,,,=,,,,,,,,T,,,,T#",
-"#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
-"#HHHHHHH,,,,,,ss=ss,,,,,,TT,,TT#",
-"#,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,#",
-"################################"
-];
-const MW = MAP[0].length, MH = MAP.length, T = 16, VW = 15, VH = 10;
-const tileAt = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? '#' : MAP[y][x];
-
-const ZONES = [
-  {name:'Thư viện kinh', x0:1, y0:1, x1:10, y1:5},
-  {name:'Chánh điện', x0:11, y0:1, x1:22, y1:5},
-  {name:'Vườn cây báu', x0:23, y0:1, x1:30, y1:5},
-  {name:'Vườn sen', x0:1, y0:6, x1:10, y1:12},
-  {name:'Đạo tràng', x0:11, y0:7, x1:21, y1:11},
-  {name:'Ao thất bảo', x0:22, y0:6, x1:30, y1:12},
-  {name:'Hành lang cầu vồng', x0:1, y0:14, x1:10, y1:20},
-  {name:'Cổng vào', x0:11, y0:13, x1:21, y1:20},
-  {name:'Rừng chim báu', x0:22, y0:14, x1:30, y1:20},
-];
-const zoneAt = (x, y) => { for (const z of ZONES) if (x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) return z.name; return ''; };
-
-// ---------- Save ----------
-const SAVE_KEY = 'cuc-lac-save-v1';
-const fresh = () => ({ flags:{}, gateOpen:false, ended:false, pos:{} });
-let save = fresh();
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.flags) save = Object.assign(fresh(), s); } catch (e) {}
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
-const LOTUS_KEYS = ['nghephap','quanam','thechi','vanthu','dilac','phohien'];
-const lotusCount = () => LOTUS_KEYS.filter(k => save.flags[k]).length;
-const NEED = 5;
-
-// ---------- Palette ----------
-const C = {
-  ink:'#2b1d2e', gold:'#e8b84a', goldL:'#f7dc8a', goldD:'#b8862b', jade:'#5fae7a', jadeD:'#3f8a5c', jadeL:'#86c995',
-  water:'#5cc6c9', waterD:'#3a9fae', waterL:'#b4f0ea', red:'#b8423a', redD:'#7d2a28', wood:'#8a5a3b', woodD:'#5e3b26',
-  stone:'#e3d8bf', stoneD:'#bfae8c', roof:'#3d6b6e', roofL:'#5d8f8f', paper:'#fff7ea', pink:'#f2a2b8'
-};
-const JEWELS = ['#e8b84a','#d7e2f0','#7fd0c8','#e07a8a','#a58ae6','#f4f4f4','#6fc28a'];
-const LOTUS_COLORS = ['#7fb2f0','#f3d36b','#e8706a','#fff7ea'];
-const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return h ^ (h >>> 16); };
-
-// ---------- Pixel helpers ----------
+const T = 16, VW = 15, VH = 10;
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return (h ^ (h >>> 16)) >>> 0; };
 function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
 function pxEllipse(c, cx, cy, rx, ry, col) {
   c.fillStyle = col;
@@ -303,16 +253,222 @@ function pxEllipse(c, cx, cy, rx, ry, col) {
   }
 }
 
-// ---------- Tile painter ----------
+// =====================================================================
+// THẾ GIỚI: bộ dựng bản đồ
+// =====================================================================
+const G = (w, h, f) => Array.from({length:h}, () => Array(w).fill(f));
+const put = (g, x, y, c) => { if (y >= 0 && y < g.length && x >= 0 && x < g[0].length) g[y][x] = c; };
+const rect = (g, x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) put(g, i, j, c); };
+const border = (g, c, t) => { const h = g.length, w = g[0].length; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (i < t || j < t || i >= w - t || j >= h - t) g[j][i] = c; };
+const ell = (g, cx, cy, rx, ry, c) => { for (let j = 0; j < g.length; j++) for (let i = 0; i < g[0].length; i++) { const dx = (i + .5 - cx) / rx, dy = (j + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) g[j][i] = c; } };
+const near = (g, x, y, set, r) => { for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) if (j >= 0 && j < g.length && i >= 0 && i < g[0].length && set.includes(g[j][i])) return true; return false; };
+function scatter(g, c, n, seed, on, keepOut) {
+  let k = 0;
+  for (let t = 0; t < n * 30 && k < n; t++) {
+    const h = hash(seed, t), x = h % g[0].length, y = (h >>> 9) % g.length;
+    if (g[y][x] !== on) continue;
+    if (keepOut && keepOut(x, y)) continue;
+    g[y][x] = c; k++;
+  }
+}
+const house = (g, x, y) => { rect(g, x, y, 6, 2, 'R'); rect(g, x, y + 2, 6, 3, 'Y'); put(g, x + 3, y + 4, 'D'); };
+const room = (w, h) => { const g = G(w, h, 'w'); border(g, 'X', 1); return g; };
+
+const MAPS = {};
+function defMap(id, name, g, opts) { MAPS[id] = Object.assign({ id, name, g, w:g[0].length, h:g.length, exits:[], outdoor:true }, opts || {}); }
+function link(a, tilesA, b, tilesB, dir) { tilesA.forEach((t, i) => MAPS[a].exits.push({ x:t[0], y:t[1], to:b, tx:tilesB[i][0], ty:tilesB[i][1], dir })); }
+
+function buildWorld() {
+  let g;
+  // 1. Bờ sông Mê (cõi Ta-bà)
+  g = G(36, 22, ',');
+  rect(g, 0, 0, 36, 8, '~'); rect(g, 0, 8, 36, 2, 'n');
+  for (let j = 10; j < 22; j++) { put(g, 0, j, 'Z'); put(g, 35, j, 'Z'); } rect(g, 0, 21, 36, 1, 'Z');
+  rect(g, 26, 4, 2, 4, 'k');
+  rect(g, 3, 15, 24, 1, '='); rect(g, 26, 10, 1, 6, '=');
+  const songKeep = (x, y) => near(g, x, y, ['=', 'n'], 1) || [[8,12],[16,19],[31,13],[4,15]].some(([a, b]) => Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1);
+  scatter(g, 'Z', 16, 11, ',', songKeep); scatter(g, 'r', 9, 12, ',', songKeep);
+  defMap('song', 'Bờ sông Mê', g, { gray:true, boat:{x:26, y:2} });
+
+  // 2. Bến Giác
+  g = G(36, 24, '.'); border(g, 'T', 2);
+  rect(g, 0, 18, 36, 6, '~'); rect(g, 0, 17, 36, 1, 'n');
+  rect(g, 17, 0, 2, 18, '='); rect(g, 17, 17, 2, 4, 'k');
+  [[15,4],[20,4],[15,8],[20,8],[15,12],[20,12]].forEach(([x, y]) => put(g, x, y, 's'));
+  const benKeep = (x, y) => near(g, x, y, ['=', 'k', 's'], 1) || (Math.abs(x - 15) <= 1 && Math.abs(y - 14) <= 1) || (Math.abs(x - 8) <= 1 && Math.abs(y - 16) <= 1);
+  scatter(g, '*', 26, 21, '.', benKeep); scatter(g, 'T', 6, 22, '.', benKeep);
+  scatter(g, 'o', 12, 23, '~', (x, y) => y < 19 || Math.abs(x - 17.5) < 3);
+  defMap('benGiac', 'Bến Giác', g, { boat:{x:17, y:21} });
+
+  // 3. Làng Liên Hoa (trung tâm)
+  g = G(48, 34, ','); border(g, 'T', 2);
+  rect(g, 23, 2, 2, 32, '='); rect(g, 0, 16, 48, 2, '=');
+  rect(g, 17, 2, 14, 3, 'R'); rect(g, 17, 5, 14, 5, 'P'); put(g, 23, 9, 'D'); put(g, 24, 9, 'D');
+  house(g, 4, 4); house(g, 10, 4); house(g, 33, 4); house(g, 39, 4);
+  house(g, 4, 21); house(g, 30, 21); house(g, 37, 21);
+  rect(g, 7, 26, 5, 1, '='); rect(g, 11, 18, 1, 9, '=');
+  for (let i = 13; i <= 22; i++) { put(g, i, 20, 'f'); put(g, i, 27, 'f'); }
+  for (let j = 20; j <= 27; j++) { put(g, 13, j, 'f'); put(g, 22, j, 'f'); }
+  put(g, 17, 20, '='); put(g, 18, 20, '='); rect(g, 17, 18, 2, 2, '=');
+  [[15,22],[17,22],[19,22],[15,24],[17,24],[19,24]].forEach(([x, y]) => put(g, x, y, 'p'));
+  put(g, 26, 15, 'B');
+  [[22,12],[25,12],[22,28],[25,28]].forEach(([x, y]) => put(g, x, y, 's'));
+  const langNpc = [[20,18],[30,19],[14,12],[36,13]];
+  const langKeep = (x, y) => near(g, x, y, ['=', 'D', 'f', 'p', 'B', 'R', 'Y', 'P'], 1) || langNpc.some(([a, b]) => Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1) || (x > 13 && x < 22 && y > 20 && y < 27);
+  scatter(g, '*', 40, 31, ',', langKeep); scatter(g, 'T', 10, 32, ',', langKeep);
+  defMap('lang', 'Làng Liên Hoa', g, { plots:[[15,22],[17,22],[19,22],[15,24],[17,24],[19,24]] });
+
+  // 4. Nhà của người chơi
+  g = room(12, 9); put(g, 2, 2, 'E'); put(g, 3, 2, 'E'); put(g, 9, 1, 'I'); put(g, 1, 1, 'L'); rect(g, 5, 4, 2, 3, 'c'); put(g, 6, 8, 'D');
+  defMap('nha', 'Nhà của con', g, { outdoor:false, incense:{x:9 * T + 8, y:1 * T} });
+
+  // 5. Đạo tràng
+  g = room(20, 14);
+  put(g, 9, 1, 'A'); put(g, 10, 1, 'A'); put(g, 9, 3, 'I'); put(g, 10, 3, 'I');
+  rect(g, 9, 4, 2, 9, 'c');
+  [[5,6],[7,6],[12,6],[14,6],[5,9],[7,9],[12,9],[14,9]].forEach(([x, y]) => put(g, x, y, 'C'));
+  [[1,1],[2,1],[17,1],[18,1]].forEach(([x, y]) => put(g, x, y, 'L'));
+  [[3,3],[16,3],[3,11],[16,11]].forEach(([x, y]) => put(g, x, y, 'Q'));
+  put(g, 9, 13, 'D'); put(g, 10, 13, 'D');
+  defMap('daoTrang', 'Đạo tràng', g, { outdoor:false, buddha:{x:10 * T, y:1 * T + 6, scale:1}, incense:{x:10 * T, y:3 * T} });
+
+  // 6. Vườn sen bốn màu
+  g = G(40, 28, ','); border(g, 'T', 2);
+  rect(g, 14, 2, 12, 2, 'R'); rect(g, 14, 4, 12, 4, 'P'); put(g, 19, 7, 'D'); put(g, 20, 7, 'D');
+  rect(g, 19, 8, 2, 4, '='); rect(g, 19, 10, 21, 2, '=');
+  ell(g, 20, 18, 12, 6, '~');
+  rect(g, 19, 12, 2, 13, 'b');
+  scatter(g, 'o', 26, 41, '~', (x, y) => Math.abs(x - 19.5) < 2);
+  const senKeep = (x, y) => near(g, x, y, ['=', 'D', 'b', 'R', 'P'], 1) || (Math.abs(x - 10) <= 1 && Math.abs(y - 13) <= 1) || (Math.abs(x - 31) <= 1 && Math.abs(y - 6) <= 1);
+  scatter(g, '*', 40, 42, ',', senKeep); scatter(g, 'T', 8, 43, ',', senKeep);
+  defMap('vuonSen', 'Vườn sen bốn màu', g);
+
+  // 7. Tàng Kinh Các
+  g = room(22, 14);
+  rect(g, 2, 3, 7, 1, 'L'); rect(g, 13, 3, 7, 1, 'L'); rect(g, 2, 7, 7, 1, 'L'); rect(g, 13, 7, 7, 1, 'L'); rect(g, 2, 10, 5, 1, 'L'); rect(g, 15, 10, 5, 1, 'L');
+  rect(g, 10, 1, 2, 12, 'c');
+  put(g, 10, 13, 'D'); put(g, 11, 13, 'D'); put(g, 10, 0, 'D'); put(g, 11, 0, 'D');
+  defMap('tangKinh', 'Tàng Kinh Các', g, { outdoor:false });
+
+  // 8. Hành lang cầu vồng
+  g = G(40, 24, ','); border(g, 'T', 2);
+  for (let x = 4; x <= 35; x += 3) { put(g, x, 8, 'H'); put(g, x, 15, 'H'); }
+  rect(g, 2, 11, 38, 2, '='); rect(g, 19, 13, 2, 11, '=');
+  [[8,9],[16,9],[24,9],[32,9]].forEach(([x, y]) => put(g, x, y, 'l'));
+  const hlKeep = (x, y) => near(g, x, y, ['=', 'H', 'l'], 1) || (y > 7 && y < 16);
+  scatter(g, '*', 40, 51, ',', hlKeep); scatter(g, 'T', 10, 52, ',', hlKeep);
+  defMap('hanhLang', 'Hành lang cầu vồng', g);
+
+  // 9. Ao thất bảo
+  g = G(40, 28, ','); border(g, 'T', 2);
+  ell(g, 22, 15, 13, 8, '~'); ell(g, 22, 15, 4, 2.5, '.');
+  rect(g, 9, 15, 9, 1, 'b');
+  rect(g, 0, 13, 9, 2, '='); rect(g, 8, 13, 1, 3, '=');
+  rect(g, 19, 0, 2, 7, '=');
+  scatter(g, 'o', 20, 61, '~', (x, y) => y === 15 || near(g, x, y, ['.', 'b'], 1));
+  const aoKeep = (x, y) => near(g, x, y, ['=', 'b'], 1) || (Math.abs(x - 34) <= 1 && Math.abs(y - 22) <= 1);
+  scatter(g, '*', 36, 62, ',', aoKeep); scatter(g, 'T', 8, 63, ',', aoKeep);
+  defMap('ao', 'Ao thất bảo', g);
+
+  // 10. Rừng chim báu
+  g = G(40, 28, ','); border(g, 'T', 2);
+  rect(g, 19, 22, 2, 6, '='); rect(g, 8, 21, 13, 2, '='); rect(g, 8, 10, 2, 13, '='); rect(g, 8, 10, 23, 2, '=');
+  rect(g, 29, 3, 2, 9, '='); rect(g, 19, 3, 12, 2, '='); rect(g, 19, 0, 2, 5, '=');
+  rect(g, 12, 14, 5, 4, '*'); rect(g, 30, 16, 5, 4, '*');
+  const chimKeep = (x, y) => near(g, x, y, ['=', '*'], 1) || (Math.abs(x - 11) <= 1 && Math.abs(y - 15) <= 1) || (Math.abs(x - 24) <= 1 && Math.abs(y - 13) <= 1);
+  scatter(g, 'T', 260, 71, ',', chimKeep);
+  defMap('rungChim', 'Rừng chim báu', g);
+
+  // 11. Rừng cây báu (bảy hàng cây)
+  g = G(44, 30, ','); border(g, 'T', 2);
+  [6, 12, 18, 24].forEach(y => rect(g, 2, y, 40, 2, 'T'));
+  rect(g, 4, 24, 2, 2, '='); rect(g, 38, 18, 2, 2, '='); rect(g, 4, 12, 2, 2, '='); rect(g, 38, 6, 2, 2, '=');
+  rect(g, 21, 28, 2, 2, '='); rect(g, 0, 2, 2, 2, '=');
+  const cayKeep = (x, y) => near(g, x, y, ['=', 'T'], 1) || (Math.abs(x - 20) <= 1 && Math.abs(y - 3) <= 1) || (Math.abs(x - 30) <= 1 && Math.abs(y - 15) <= 1);
+  scatter(g, '*', 50, 81, ',', cayKeep);
+  defMap('rungCay', 'Rừng cây báu', g);
+
+  // 12. Đỉnh Mây
+  g = G(36, 24, 'M'); ell(g, 18, 13, 16, 10, 'm'); rect(g, 0, 12, 36, 2, 'm');
+  rect(g, 12, 2, 12, 1, 'R'); rect(g, 12, 3, 12, 4, 'W'); put(g, 17, 6, 'g');
+  put(g, 28, 18, 'V');
+  defMap('dinhMay', 'Đỉnh Mây', g, { cloud:true, glow:{x:17.5 * T, y:4 * T} });
+
+  // 13. Chánh điện A Di Đà
+  g = G(22, 16, 'F'); border(g, 'W', 1);
+  rect(g, 10, 3, 2, 12, 'c'); put(g, 10, 2, 'A'); put(g, 11, 2, 'A');
+  [[4,4],[17,4],[4,9],[17,9],[4,13],[17,13]].forEach(([x, y]) => put(g, x, y, 'Q'));
+  put(g, 10, 15, 'D'); put(g, 11, 15, 'D');
+  defMap('chanhDien', 'Chánh điện A Di Đà', g, { outdoor:false, buddha:{x:11 * T, y:2 * T - 4, scale:1, main:true} });
+
+  // Lối đi nối các vùng
+  link('benGiac', [[17,0],[18,0]], 'lang', [[23,32],[24,32]], 'up');
+  link('lang', [[23,33],[24,33]], 'benGiac', [[17,1],[18,1]], 'down');
+  link('lang', [[0,16],[0,17]], 'vuonSen', [[38,10],[38,11]], 'left');
+  link('vuonSen', [[39,10],[39,11]], 'lang', [[1,16],[1,17]], 'right');
+  link('lang', [[47,16],[47,17]], 'ao', [[1,13],[1,14]], 'right');
+  link('ao', [[0,13],[0,14]], 'lang', [[46,16],[46,17]], 'left');
+  link('lang', [[23,9],[24,9]], 'daoTrang', [[9,12],[10,12]], 'up');
+  link('daoTrang', [[9,13],[10,13]], 'lang', [[23,10],[24,10]], 'down');
+  link('lang', [[7,25]], 'nha', [[6,7]], 'up');
+  link('nha', [[6,8]], 'lang', [[7,26]], 'down');
+  link('vuonSen', [[19,7],[20,7]], 'tangKinh', [[10,12],[11,12]], 'up');
+  link('tangKinh', [[10,13],[11,13]], 'vuonSen', [[19,8],[20,8]], 'down');
+  link('tangKinh', [[10,0],[11,0]], 'hanhLang', [[19,22],[20,22]], 'up');
+  link('hanhLang', [[19,23],[20,23]], 'tangKinh', [[10,1],[11,1]], 'down');
+  link('hanhLang', [[39,11],[39,12]], 'dinhMay', [[1,12],[1,13]], 'right');
+  link('dinhMay', [[0,12],[0,13]], 'hanhLang', [[38,11],[38,12]], 'left');
+  link('ao', [[19,0],[20,0]], 'rungChim', [[19,26],[20,26]], 'up');
+  link('rungChim', [[19,27],[20,27]], 'ao', [[19,1],[20,1]], 'down');
+  link('rungChim', [[19,0],[20,0]], 'rungCay', [[21,28],[22,28]], 'up');
+  link('rungCay', [[21,29],[22,29]], 'rungChim', [[19,1],[20,1]], 'down');
+  link('rungCay', [[0,2],[0,3]], 'dinhMay', [[34,12],[34,13]], 'left');
+  link('dinhMay', [[35,12],[35,13]], 'rungCay', [[1,2],[1,3]], 'right');
+  link('dinhMay', [[17,6]], 'chanhDien', [[10,14]], 'up');
+  link('chanhDien', [[10,15],[11,15]], 'dinhMay', [[17,7],[17,7]], 'down');
+}
+buildWorld();
+
+// =====================================================================
+// LƯU TIẾN TRÌNH
+// =====================================================================
+const SAVE_KEY = 'cuc-lac-save-v2';
+const fresh = () => ({ map:'song', player:{x:4, y:15}, flags:{}, gateOpen:false, ended:false, pos:{}, birds:{}, seeds:0, plots:[], lit:{}, memories:{} });
+let save = fresh();
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.flags) save = Object.assign(fresh(), s); } catch (e) {}
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const LOTUS_KEYS = ['nghephap','quanam','thechi','vanthu','dilac','phohien'];
+const lotusCount = () => LOTUS_KEYS.filter(k => save.flags[k]).length;
+const NEED = 5;
+
+let curMap = MAPS[save.map] || MAPS.song;
+const tileAt = (x, y) => (x < 0 || y < 0 || x >= curMap.w || y >= curMap.h) ? (curMap.cloud ? 'M' : '#') : curMap.g[y][x];
+
+// =====================================================================
+// MÀU VÀ Ô GẠCH
+// =====================================================================
+const C = {
+  ink:'#2b1d2e', gold:'#e8b84a', goldL:'#f7dc8a', goldD:'#b8862b', jade:'#5fae7a', jadeD:'#3f8a5c', jadeL:'#86c995',
+  water:'#5cc6c9', waterD:'#3a9fae', waterL:'#b4f0ea', red:'#b8423a', redD:'#7d2a28', wood:'#8a5a3b', woodD:'#5e3b26',
+  stone:'#e3d8bf', stoneD:'#bfae8c', roof:'#3d6b6e', roofL:'#5d8f8f', paper:'#fff7ea', pink:'#f2a2b8'
+};
+const JEWELS = ['#e8b84a','#d7e2f0','#7fd0c8','#e07a8a','#a58ae6','#f4f4f4','#6fc28a'];
+const LOTUS_COLORS = ['#7fb2f0','#f3d36b','#e8706a','#fff7ea'];
 const mapCanvas = document.createElement('canvas');
-mapCanvas.width = MW * T; mapCanvas.height = MH * T;
 const mc = mapCanvas.getContext('2d');
+
 function grass(c, X, Y, h) {
   px(c, X, Y, T, T, C.jade);
   for (let i = 0; i < 5; i++) { const r = hash(h, i); px(c, X + (r % 15), Y + ((r >> 4) % 15), 1, 2, C.jadeD); }
   for (let i = 0; i < 3; i++) { const r = hash(i, h); px(c, X + (r % 15), Y + ((r >> 5) % 15), 1, 1, C.jadeL); }
   if (h % 9 === 0) { const fx = X + 4 + (h >> 3) % 8, fy = Y + 4 + (h >> 6) % 8; const fc = h % 2 ? C.pink : C.paper;
     px(c, fx - 1, fy, 3, 1, fc); px(c, fx, fy - 1, 1, 3, fc); px(c, fx, fy, 1, 1, C.goldL); }
+}
+function flowers(c, X, Y, h) {
+  grass(c, X, Y, h);
+  const cols = ['#f2a2b8','#fff7ea','#f3d36b','#a58ae6','#7fb2f0'];
+  for (let i = 0; i < 4; i++) { const r = hash(h, i + 40), fx = X + 2 + r % 11, fy = Y + 2 + (r >> 5) % 11, fc = cols[(r >> 9) % 5];
+    px(c, fx, fy + 1, 1, 2, C.jadeD); px(c, fx - 1, fy, 3, 1, fc); px(c, fx, fy - 1, 1, 1, fc); px(c, fx, fy, 1, 1, C.goldL); }
 }
 function goldGround(c, X, Y, h) {
   px(c, X, Y, T, T, C.gold);
@@ -328,8 +484,7 @@ function floor(c, X, Y) {
 function path(c, X, Y, h) {
   grass(c, X, Y, h);
   px(c, X + 1, Y + 1, 14, 14, C.stone);
-  px(c, X + 1, Y + 14, 14, 1, C.stoneD); px(c, X + 14, Y + 1, 1, 14, C.stoneD);
-  px(c, X + 1, Y + 7, 14, 1, C.stoneD);
+  px(c, X + 1, Y + 14, 14, 1, C.stoneD); px(c, X + 14, Y + 1, 1, 14, C.stoneD); px(c, X + 1, Y + 7, 14, 1, C.stoneD);
   px(c, X + 4 + (h % 6), Y + 3, 2, 2, JEWELS[h % JEWELS.length]); px(c, X + 4 + ((h >> 3) % 6), Y + 10, 2, 2, JEWELS[(h >> 5) % JEWELS.length]);
 }
 function water(c, X, Y, h) {
@@ -337,10 +492,14 @@ function water(c, X, Y, h) {
   for (let i = 0; i < 3; i++) { const r = hash(h, i + 3); px(c, X + (r % 10), Y + 2 + i * 5, 4 + (r >> 6) % 4, 1, C.waterL); }
   px(c, X, Y + 15, T, 1, C.waterD);
 }
-function lotusPad(c, X, Y, h) {
+function lotusPad(c, X, Y, h) { water(c, X, Y, h); pxEllipse(c, X + 8, Y + 10, 6, 4, C.jadeD); px(c, X + 8, Y + 7, 1, 4, C.water); }
+function sand(c, X, Y, h) { px(c, X, Y, T, T, '#ead9a8'); for (let i = 0; i < 6; i++) { const r = hash(h, i + 70); px(c, X + r % 15, Y + (r >> 4) % 15, 1, 1, '#cdb680'); } }
+function dock(c, X, Y, h) { water(c, X, Y, h); px(c, X + 1, Y, 14, T, '#9a6a44'); for (let k = 0; k < 4; k++) px(c, X + 1, Y + k * 4 + 3, 14, 1, '#6e4a2e'); px(c, X + 1, Y, 1, T, '#6e4a2e'); px(c, X + 14, Y, 1, T, '#6e4a2e'); }
+function bridge(c, X, Y, h, x, y) {
   water(c, X, Y, h);
-  pxEllipse(c, X + 8, Y + 10, 6, 4, C.jadeD);
-  px(c, X + 8, Y + 7, 1, 4, C.water);
+  const vert = tileAt(x, y - 1) === 'b' || tileAt(x, y + 1) === 'b';
+  if (vert) { px(c, X, Y, T, T, '#b07a4a'); for (let k = 0; k < 4; k++) px(c, X, Y + k * 4 + 3, T, 1, '#7a5030'); if (tileAt(x - 1, y) !== 'b') px(c, X, Y, 2, T, C.red); if (tileAt(x + 1, y) !== 'b') px(c, X + 14, Y, 2, T, C.red); }
+  else { px(c, X, Y + 1, T, 14, '#b07a4a'); for (let k = 0; k < 4; k++) px(c, X + k * 4 + 3, Y + 1, 1, 14, '#7a5030'); px(c, X, Y + 1, T, 2, C.red); px(c, X, Y + 13, T, 2, C.red); }
 }
 function tree(c, X, Y, h) {
   grass(c, X, Y, h);
@@ -351,77 +510,117 @@ function tree(c, X, Y, h) {
   px(c, X + 5, Y + 3, 2, 2, 'rgba(255,255,255,.55)'); px(c, X + 9, Y + 6, 1, 1, 'rgba(255,255,255,.55)');
   px(c, X + 4, Y + 8, 1, 1, JEWELS[(h >> 4) % 7]); px(c, X + 11, Y + 5, 1, 1, JEWELS[(h >> 7) % 7]);
 }
+function deadTree(c, X, Y, h) {
+  grass(c, X, Y, h);
+  pxEllipse(c, X + 8, Y + 15, 5, 1.5, 'rgba(0,0,0,.18)');
+  px(c, X + 7, Y + 4, 2, 11, '#6a6058'); px(c, X + 4, Y + 5, 3, 1, '#6a6058'); px(c, X + 3, Y + 3, 1, 2, '#6a6058'); px(c, X + 9, Y + 3, 3, 1, '#6a6058'); px(c, X + 12, Y + 1, 1, 2, '#6a6058'); px(c, X + 9, Y + 8, 3, 1, '#6a6058');
+}
+function rock(c, X, Y, h) { grass(c, X, Y, h); pxEllipse(c, X + 8, Y + 11, 6, 3.5, '#8a8478'); pxEllipse(c, X + 7, Y + 9, 4.5, 3, '#aaa396'); px(c, X + 5, Y + 8, 2, 1, '#c8c2b6'); }
 function outerWall(c, X, Y) {
-  px(c, X, Y, T, T, C.redD);
-  px(c, X, Y, T, 3, C.gold); px(c, X, Y + 3, T, 1, C.goldD);
+  px(c, X, Y, T, T, C.redD); px(c, X, Y, T, 3, C.gold); px(c, X, Y + 3, T, 1, C.goldD);
   for (let r = 0; r < 3; r++) { const off = r % 2 ? 4 : 0; for (let k = 0; k < 2; k++) px(c, X + off + k * 8, Y + 6 + r * 4, 1, 3, '#5a1d1c'); px(c, X, Y + 9 + r * 4, T, 1, '#5a1d1c'); }
 }
 function palaceWall(c, X, Y) {
-  px(c, X, Y, T, T, C.red);
-  px(c, X, Y, T, 4, C.roof); px(c, X, Y + 1, T, 1, C.roofL); px(c, X, Y + 4, T, 1, C.gold);
-  px(c, X + 2, Y + 5, 3, 11, C.redD); px(c, X + 11, Y + 5, 3, 11, C.redD);
-  px(c, X + 6, Y + 8, 4, 4, C.goldL); px(c, X + 7, Y + 9, 2, 2, C.red);
+  px(c, X, Y, T, T, C.red); px(c, X, Y, T, 4, C.roof); px(c, X, Y + 1, T, 1, C.roofL); px(c, X, Y + 4, T, 1, C.gold);
+  px(c, X + 2, Y + 5, 3, 11, C.redD); px(c, X + 11, Y + 5, 3, 11, C.redD); px(c, X + 6, Y + 8, 4, 4, C.goldL); px(c, X + 7, Y + 9, 2, 2, C.red);
 }
 function gate(c, X, Y, open) {
-  if (open) { floor(c, X, Y); return; }
+  if (open) { floor(c, X, Y); px(c, X, Y, 2, T, C.redD); px(c, X + 14, Y, 2, T, C.redD); return; }
   px(c, X, Y, T, T, C.redD); px(c, X, Y, T, 4, C.roof); px(c, X, Y + 1, T, 1, C.roofL);
   px(c, X + 1, Y + 4, 14, 12, C.red); px(c, X + 7, Y + 4, 2, 12, C.redD);
-  for (let r = 0; r < 3; r++) { px(c, X + 3, Y + 6 + r * 3, 1, 1, C.goldL); px(c, X + 5, Y + 6 + r * 3, 1, 1, C.goldL); px(c, X + 10, Y + 6 + r * 3, 1, 1, C.goldL); px(c, X + 12, Y + 6 + r * 3, 1, 1, C.goldL); }
+  for (let r = 0; r < 3; r++) for (const ox of [3, 5, 10, 12]) px(c, X + ox, Y + 6 + r * 3, 1, 1, C.goldL);
   px(c, X + 6, Y + 10, 1, 2, C.gold); px(c, X + 9, Y + 10, 1, 2, C.gold);
 }
 function hallWall(c, X, Y) {
-  px(c, X, Y, T, T, C.wood);
-  px(c, X, Y, T, 5, C.roof); px(c, X, Y + 1, T, 1, C.roofL); px(c, X, Y + 4, T, 1, C.ink);
-  for (let k = 0; k < 4; k++) px(c, X + k * 4, Y + 5, 1, 11, C.woodD);
-  px(c, X + 5, Y + 8, 6, 4, '#f6e3b8'); px(c, X + 8, Y + 8, 1, 4, C.woodD); px(c, X + 5, Y + 10, 6, 1, C.woodD);
+  px(c, X, Y, T, T, C.wood); px(c, X, Y, T, 2, C.ink);
+  for (let k = 0; k < 4; k++) px(c, X + k * 4, Y + 2, 1, 14, C.woodD);
+  px(c, X + 5, Y + 6, 6, 5, '#f6e3b8'); px(c, X + 8, Y + 6, 1, 5, C.woodD); px(c, X + 5, Y + 8, 6, 1, C.woodD);
 }
+function roofTile(c, X, Y, h, x, y) {
+  px(c, X, Y, T, T, C.roof);
+  for (let k = 0; k < 4; k++) { px(c, X, Y + k * 4 + 3, T, 1, '#2e5658'); for (let i = 0; i < 4; i++) px(c, X + i * 4 + (k % 2) * 2, Y + k * 4, 1, 3, '#2e5658'); }
+  if (tileAt(x, y - 1) !== 'R') { px(c, X, Y, T, 2, C.roofL); px(c, X, Y, T, 1, C.gold); }
+  if (tileAt(x - 1, y) !== 'R') { px(c, X, Y, 2, T, '#2e5658'); if (tileAt(x, y - 1) !== 'R') px(c, X - 1, Y - 1, 3, 2, C.gold); }
+  if (tileAt(x + 1, y) !== 'R') { px(c, X + 14, Y, 2, T, '#2e5658'); if (tileAt(x, y - 1) !== 'R') px(c, X + 14, Y - 1, 3, 2, C.gold); }
+}
+function houseWall(c, X, Y, h) {
+  px(c, X, Y, T, T, '#f3e6c8'); px(c, X, Y, T, 2, C.woodD); px(c, X, Y + 14, T, 2, C.woodD); px(c, X, Y, 2, T, C.wood);
+  if (h % 3 === 0) { px(c, X + 4, Y + 4, 8, 7, C.woodD); px(c, X + 5, Y + 5, 6, 5, '#9fd0d8'); px(c, X + 8, Y + 5, 1, 5, C.woodD); px(c, X + 5, Y + 7, 6, 1, C.woodD); }
+}
+function door(c, X, Y) { px(c, X, Y, T, T, C.woodD); px(c, X + 2, Y + 1, 12, 15, '#2a1a14'); px(c, X + 2, Y + 1, 12, 2, C.wood); px(c, X + 7, Y + 3, 2, 13, '#3a2418'); px(c, X + 3, Y + 13, 10, 3, C.gold); px(c, X + 3, Y + 13, 10, 1, C.goldL); }
+function wallIn(c, X, Y, h) { px(c, X, Y, T, T, '#6e4a34'); px(c, X, Y, T, 5, '#4a2e20'); px(c, X, Y + 13, T, 3, '#8a6044'); for (let k = 0; k < 4; k++) px(c, X + k * 4, Y + 5, 1, 8, '#5a3a28'); }
+function woodFloor(c, X, Y, h) { px(c, X, Y, T, T, '#c99a64'); for (let k = 0; k < 4; k++) px(c, X, Y + k * 4 + 3, T, 1, '#a87a48'); px(c, X + ((h >> 2) % 12), Y + (h % 4) * 4, 1, 3, '#a87a48'); }
+function carpet(c, X, Y, h) { px(c, X, Y, T, T, '#a83a34'); px(c, X + 2, Y, 1, T, '#c9563c'); px(c, X + 13, Y, 1, T, '#c9563c'); px(c, X + 7, Y + 6, 2, 2, C.gold); px(c, X + 6, Y + 7, 4, 1, C.goldD); }
+function bed(c, X, Y, h, x, y) { woodFloor(c, X, Y, h); px(c, X, Y + 2, T, 12, C.wood); px(c, X, Y + 3, T, 10, '#f6eedc'); if (tileAt(x - 1, y) !== 'E') px(c, X + 2, Y + 4, 5, 8, '#fff'); else px(c, X, Y + 3, T, 10, '#e8a0a0'); }
+function plot(c, X, Y, h) { grass(c, X, Y, h); px(c, X + 1, Y + 1, 14, 14, '#7a5235'); for (let k = 0; k < 3; k++) px(c, X + 2, Y + 3 + k * 4, 12, 1, '#5e3e26'); px(c, X + 1, Y + 1, 14, 1, '#9a6a44'); }
+function fence(c, X, Y, h) { grass(c, X, Y, h); px(c, X, Y + 6, T, 2, '#d8b47a'); px(c, X, Y + 11, T, 1, '#d8b47a'); px(c, X + 2, Y + 4, 2, 10, '#a07a48'); px(c, X + 12, Y + 4, 2, 10, '#a07a48'); }
+function board(c, X, Y, h) { grass(c, X, Y, h); px(c, X + 3, Y + 9, 2, 6, C.woodD); px(c, X + 11, Y + 9, 2, 6, C.woodD); px(c, X + 1, Y + 2, 14, 9, C.wood); px(c, X + 2, Y + 3, 12, 7, '#d8b47a'); px(c, X + 3, Y + 4, 4, 3, C.paper); px(c, X + 8, Y + 4, 5, 2, C.paper); px(c, X + 8, Y + 7, 4, 2, '#f2a2b8'); px(c, X + 1, Y + 1, 14, 1, C.roof); }
+function lanternPost(c, X, Y, h) { grass(c, X, Y, h); pxEllipse(c, X + 8, Y + 15, 4, 1.2, 'rgba(0,0,0,.2)'); px(c, X + 7, Y + 7, 2, 8, C.woodD); px(c, X + 5, Y + 1, 6, 1, C.woodD); px(c, X + 5, Y + 2, 6, 5, '#b8423a'); px(c, X + 5, Y + 3, 6, 1, '#7d2a28'); px(c, X + 5, Y + 5, 6, 1, '#7d2a28'); px(c, X + 7, Y + 7, 2, 1, C.gold); }
+function pillarIn(c, X, Y) { floor(c, X, Y); pxEllipse(c, X + 8, Y + 15, 5, 1.5, 'rgba(0,0,0,.2)'); px(c, X + 5, Y, 6, 15, C.red); px(c, X + 5, Y, 2, 15, '#d0584e'); px(c, X + 4, Y + 13, 8, 2, C.goldD); }
+function cloudFloor(c, X, Y, h) { px(c, X, Y, T, T, '#eef3fa'); for (let i = 0; i < 5; i++) { const r = hash(h, i + 90); px(c, X + r % 14, Y + (r >> 4) % 14, 3, 1, '#dbe6f4'); } if (h % 11 === 0) px(c, X + 7, Y + 7, 1, 1, C.goldL); }
+function cloudVoid(c, X, Y, h) { px(c, X, Y, T, T, '#a9c8ea'); if (h % 3 === 0) pxEllipse(c, X + 8, Y + 9, 7, 3, '#c6dcf3'); if (h % 5 === 0) pxEllipse(c, X + 4, Y + 4, 4, 2, '#d8e7f7'); }
+function viewpoint(c, X, Y, h) { cloudFloor(c, X, Y, h); px(c, X + 1, Y + 9, 14, 3, '#bfae8c'); px(c, X + 2, Y + 4, 2, 6, '#bfae8c'); px(c, X + 12, Y + 4, 2, 6, '#bfae8c'); px(c, X + 1, Y + 3, 14, 2, '#d8cdb4'); }
 function cushion(c, X, Y, h) {
-  goldGround(c, X, Y, h);
-  pxEllipse(c, X + 8, Y + 11, 7, 3.5, 'rgba(0,0,0,.2)');
-  pxEllipse(c, X + 8, Y + 9, 7, 4.5, '#c0582f');
-  pxEllipse(c, X + 8, Y + 8, 5, 2.5, '#e07a4a');
-  px(c, X + 7, Y + 8, 2, 1, C.goldL);
+  woodFloor(c, X, Y, h);
+  pxEllipse(c, X + 8, Y + 11, 7, 3.5, 'rgba(0,0,0,.2)'); pxEllipse(c, X + 8, Y + 9, 7, 4.5, '#c0582f'); pxEllipse(c, X + 8, Y + 8, 5, 2.5, '#e07a4a'); px(c, X + 7, Y + 8, 2, 1, C.goldL);
 }
 function altar(c, X, Y, h) {
-  goldGround(c, X, Y, h);
+  woodFloor(c, X, Y, h);
   pxEllipse(c, X + 8, Y + 14, 7, 2, 'rgba(0,0,0,.2)');
   px(c, X + 1, Y + 8, 14, 3, C.red); px(c, X + 1, Y + 8, 14, 1, '#d0584e'); px(c, X + 2, Y + 11, 2, 4, C.redD); px(c, X + 12, Y + 11, 2, 4, C.redD);
   pxEllipse(c, X + 8, Y + 7, 3, 2, '#8a6a3a'); px(c, X + 5, Y + 5, 6, 2, '#a07a40');
-  px(c, X + 7, Y + 1, 1, 5, '#c0582f'); px(c, X + 9, Y + 2, 1, 4, '#c0582f');
-  px(c, X + 2, Y + 5, 2, 3, C.paper); px(c, X + 12, Y + 5, 2, 3, C.paper);
+  px(c, X + 7, Y + 1, 1, 5, '#c0582f'); px(c, X + 9, Y + 2, 1, 4, '#c0582f'); px(c, X + 2, Y + 5, 2, 3, C.paper); px(c, X + 12, Y + 5, 2, 3, C.paper);
 }
 function shelf(c, X, Y, h) {
   px(c, X, Y, T, T, C.woodD); px(c, X + 1, Y + 1, 14, 14, C.wood);
-  for (let r = 0; r < 3; r++) {
-    px(c, X + 1, Y + 5 + r * 5, 14, 1, C.woodD);
-    for (let k = 0; k < 4; k++) px(c, X + 2 + k * 3, Y + 2 + r * 5, 2, 3, ['#f6e3b8','#e8b84a','#c0582f','#7fb2f0'][(h + k + r) % 4]);
-  }
+  for (let r = 0; r < 3; r++) { px(c, X + 1, Y + 5 + r * 5, 14, 1, C.woodD); for (let k = 0; k < 4; k++) px(c, X + 2 + k * 3, Y + 2 + r * 5, 2, 3, ['#f6e3b8','#e8b84a','#c0582f','#7fb2f0'][(h + k + r) % 4]); }
 }
 function pillar(c, X, Y, h) {
-  grass(c, X, Y, h);
-  pxEllipse(c, X + 8, Y + 15, 5, 1.5, 'rgba(0,0,0,.2)');
-  px(c, X + 5, Y + 2, 6, 13, C.red); px(c, X + 5, Y + 2, 2, 13, '#d0584e'); px(c, X + 4, Y + 1, 8, 2, C.gold); px(c, X + 4, Y + 13, 8, 2, C.goldD);
-  const rc = ['#e8706a','#f3d36b','#86c995','#7fb2f0','#a58ae6'][h % 5]; px(c, X, Y + 6, 5, 1, rc); px(c, X + 11, Y + 6, 5, 1, rc);
+  grass(c, X, Y, h); pxEllipse(c, X + 8, Y + 15, 5, 1.5, 'rgba(0,0,0,.2)');
+  const rc = ['#e8706a','#f3d36b','#86c995','#7fb2f0','#a58ae6','#f2a2b8'][(h >> 3) % 6];
+  px(c, X + 5, Y + 2, 6, 13, rc); px(c, X + 5, Y + 2, 2, 13, 'rgba(255,255,255,.3)'); px(c, X + 4, Y + 1, 8, 2, C.gold); px(c, X + 4, Y + 13, 8, 2, C.goldD);
 }
 function lantern(c, X, Y, h) {
-  path(c, X, Y, h);
-  px(c, X + 5, Y + 12, 6, 3, C.stoneD); px(c, X + 6, Y + 7, 4, 5, '#d0c4a8');
-  px(c, X + 4, Y + 4, 8, 3, C.stoneD); px(c, X + 6, Y + 8, 4, 2, C.goldL); px(c, X + 7, Y + 2, 2, 2, C.stoneD);
+  const base = curMap.g.some(r => r.includes('.')) && tileAt(Math.floor(X / T), Math.floor(Y / T) + 1) === '.' ? goldGround : path;
+  base(c, X, Y, h);
+  px(c, X + 5, Y + 12, 6, 3, C.stoneD); px(c, X + 6, Y + 7, 4, 5, '#d0c4a8'); px(c, X + 4, Y + 4, 8, 3, C.stoneD); px(c, X + 6, Y + 8, 4, 2, C.goldL); px(c, X + 7, Y + 2, 2, 2, C.stoneD);
 }
 function paintTile(x, y) {
-  const ch = MAP[y][x], X = x * T, Y = y * T, h = hash(x, y);
+  const ch = curMap.g[y][x], X = x * T, Y = y * T, h = hash(x + curMap.w * 7, y + curMap.h * 3);
   switch (ch) {
     case ',': grass(mc, X, Y, h); break;
+    case '*': flowers(mc, X, Y, h); break;
     case '.': goldGround(mc, X, Y, h); break;
     case '=': path(mc, X, Y, h); break;
     case '~': water(mc, X, Y, h); break;
     case 'o': lotusPad(mc, X, Y, h); break;
+    case 'n': sand(mc, X, Y, h); break;
+    case 'k': dock(mc, X, Y, h); break;
+    case 'b': bridge(mc, X, Y, h, x, y); break;
     case 'T': tree(mc, X, Y, h); break;
+    case 'Z': deadTree(mc, X, Y, h); break;
+    case 'r': rock(mc, X, Y, h); break;
     case '#': outerWall(mc, X, Y); break;
     case 'W': palaceWall(mc, X, Y); break;
-    case 'F': case 'A': floor(mc, X, Y); break;
+    case 'F': floor(mc, X, Y); break;
+    case 'A': curMap.outdoor ? floor(mc, X, Y) : (curMap.id === 'chanhDien' ? floor(mc, X, Y) : woodFloor(mc, X, Y, h)); break;
     case 'g': gate(mc, X, Y, save.gateOpen); break;
     case 'P': hallWall(mc, X, Y); break;
+    case 'R': roofTile(mc, X, Y, h, x, y); break;
+    case 'Y': houseWall(mc, X, Y, h); break;
+    case 'D': door(mc, X, Y); break;
+    case 'X': wallIn(mc, X, Y, h); break;
+    case 'w': woodFloor(mc, X, Y, h); break;
+    case 'c': carpet(mc, X, Y, h); break;
+    case 'E': bed(mc, X, Y, h, x, y); break;
+    case 'p': plot(mc, X, Y, h); break;
+    case 'f': fence(mc, X, Y, h); break;
+    case 'B': board(mc, X, Y, h); break;
+    case 'l': lanternPost(mc, X, Y, h); break;
+    case 'Q': pillarIn(mc, X, Y); break;
+    case 'm': cloudFloor(mc, X, Y, h); break;
+    case 'M': cloudVoid(mc, X, Y, h); break;
+    case 'V': viewpoint(mc, X, Y, h); break;
     case 'C': cushion(mc, X, Y, h); break;
     case 'I': altar(mc, X, Y, h); break;
     case 'L': shelf(mc, X, Y, h); break;
@@ -430,42 +629,20 @@ function paintTile(x, y) {
     default: goldGround(mc, X, Y, h);
   }
 }
-function paintMap() { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) paintTile(x, y); }
+function paintMap() {
+  mapCanvas.width = curMap.w * T; mapCanvas.height = curMap.h * T;
+  for (let y = 0; y < curMap.h; y++) for (let x = 0; x < curMap.w; x++) paintTile(x, y);
+}
 
-// ---------- Character sprites (16 x 24) ----------
+// =====================================================================
+// NHÂN VẬT 16 x 24
+// =====================================================================
 const BASE = [
-"................",
-"......kkkk......",
-"....kkhhhhkk....",
-"...khhhhhhhhk...",
-"..khhhhhhhhhhk..",
-"..khhhhhhhhhhk..",
-"..khsssssssshk..",
-"..kssssssssssk..",
-"..kssessssessk..",
-"..kssessssessk..",
-"..ksbssmmssbsk..",
-"...kssssssssk...",
-"...krrrssrrrk...",
-"..krrrrRRrrrrk..",
-".krrrrrRRrrrrrk.",
-".ksrrrrRRrrrrsk.",
-".ksrrrrRRrrrrsk.",
-"..krrrrRRrrrrk..",
-"..krrrrRRrrrrk..",
-"..kRrrrRRrrrRk..",
-"..kRRrrRRrrRRk..",
-"...kkkkkkkkkk...",
-"....kk....kk....",
-"................"];
-const SEAT = [
-"...krrrssrrrk...",
-"..krrrrRRrrrrk..",
-".krrrrrRRrrrrrk.",
-".krrrssRRssrrrk.",
-"krrrrrrrrrrrrrrk",
-"kRRrrrrrrrrrrRRk",
-".kkkkkkkkkkkkkk."];
+"................","......kkkk......","....kkhhhhkk....","...khhhhhhhhk...","..khhhhhhhhhhk..","..khhhhhhhhhhk..",
+"..khsssssssshk..","..kssssssssssk..","..kssessssessk..","..kssessssessk..","..ksbssmmssbsk..","...kssssssssk...",
+"...krrrssrrrk...","..krrrrRRrrrrk..",".krrrrrRRrrrrrk.",".ksrrrrRRrrrrsk.",".ksrrrrRRrrrrsk.","..krrrrRRrrrrk..",
+"..krrrrRRrrrrk..","..kRrrrRRrrrRk..","..kRRrrRRrrRRk..","...kkkkkkkkkk...","....kk....kk....","................"];
+const SEAT = ["...krrrssrrrk...","..krrrrRRrrrrk..",".krrrrrRRrrrrrk.",".krrrssRRssrrrk.","krrrrrrrrrrrrrrk","kRRrrrrrrrrrrRRk",".kkkkkkkkkkkkkk."];
 function variant(dir, frame) {
   const r = BASE.slice();
   if (dir === 'up') { for (let i = 6; i <= 10; i++) r[i] = "..khhhhhhhhhhk.."; r[11] = "...khhhhhhhhk..."; }
@@ -475,61 +652,72 @@ function variant(dir, frame) {
   if (frame === 2) r[22] = ".....kk..kk.....";
   return r;
 }
-function seated() { const r = BASE.slice(0, 12).concat(SEAT); while (r.length < 24) r.push('................'); return r; }
-const BIRD = [
-"................","................","................","................","................","................",
-"..........kkk...",
-".........kwwbk..",
-"..kkk...kwwwwko.",
-"..kwwkkkwwwwwk..",
-"...kwwwwwwwwk...",
-"....kwwwwwwk....",
-".....kkkkkk.....",
-".......o..o.....",
-"................","................"];
-function makeSprite(rows, pal, extra, h) {
-  const cv = document.createElement('canvas'); cv.width = 16; cv.height = h || rows.length; const c = cv.getContext('2d');
+const BIRD = ["................","................","................","................","................","................",
+"..........kkk...",".........kwwbk..","..kkk...kwwwwko.","..kwwkkkwwwwwk..","...kwwwwwwwwk...","....kwwwwwwk....",".....kkkkkk.....",".......o..o.....","................","................"];
+function makeSprite(rows, pal, extra) {
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = rows.length; const c = cv.getContext('2d');
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < 16; x++) { const ch = rows[y][x]; if (ch !== '.' && pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1); } }
   if (extra) extra(c);
   return cv;
 }
+const mk = (s, h, r, R) => ({k:C.ink, s, e:C.ink, b:'#f0a8a0', m:'#c0605a', h, r, R});
 const PALS = {
-  player:  {k:C.ink, s:'#f1c9a0', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#3a2a2a', r:'#6a8fc7', R:'#4c6ea3'},
-  diatang: {k:C.ink, s:'#efc49a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#e2b48a', r:'#b8423a', R:'#8e2f2a'},
-  quanam:  {k:C.ink, s:'#f6d6b6', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#fff7ea', r:'#fff7ea', R:'#d9d2c4'},
-  thechi:  {k:C.ink, s:'#efc49a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#ece6da', r:'#e8b84a', R:'#b8862b'},
-  vanthu:  {k:C.ink, s:'#f1c9a0', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#e8bd94', r:'#c98a4a', R:'#9a6634'},
-  dilac:   {k:C.ink, s:'#f0c29a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#e8b890', r:'#f0a640', R:'#c47a22'},
-  phohien: {k:C.ink, s:'#efc49a', e:C.ink, b:'#f0a8a0', m:'#c0605a', h:'#3a2a2a', r:'#8a9d78', R:'#647654'},
+  player: mk('#f1c9a0','#3a2a2a','#6a8fc7','#4c6ea3'), diatang: mk('#efc49a','#e2b48a','#b8423a','#8e2f2a'),
+  quanam: mk('#f6d6b6','#fff7ea','#fff7ea','#d9d2c4'), thechi: mk('#efc49a','#ece6da','#e8b84a','#b8862b'),
+  vanthu: mk('#f1c9a0','#e8bd94','#c98a4a','#9a6634'), dilac: mk('#f0c29a','#e8b890','#f0a640','#c47a22'),
+  phohien: mk('#efc49a','#3a2a2a','#8a9d78','#647654'), boatman: mk('#d8a880','#6b6b6b','#7a7a7a','#5a5a5a'),
+  cu: mk('#efc49a','#ece6da','#8a6a4a','#6a4e34'), be: mk('#f6d0a8','#3a2a2a','#e8706a','#b8504a'),
+  tho: mk('#e0b088','#5a3a2a','#5f7f9a','#46607a'), hai: mk('#f4cfae','#f2a2b8','#f2a2b8','#d07a90'),
 };
 const EXTRAS = {
   diatang: c => { px(c, 14, 4, 1, 19, C.goldD); px(c, 13, 2, 3, 3, C.gold); px(c, 14, 3, 1, 1, C.goldL); },
   quanam:  c => { px(c, 12, 15, 2, 3, C.paper); px(c, 12, 18, 2, 1, '#d9d2c4'); px(c, 12, 12, 1, 3, C.jadeD); px(c, 11, 12, 1, 1, C.jadeL); },
   thechi:  c => { px(c, 6, 11, 4, 2, '#ece6da'); px(c, 7, 13, 2, 2, '#ece6da'); px(c, 12, 13, 3, 2, C.pink); px(c, 13, 15, 1, 4, C.jadeD); },
   vanthu:  c => { px(c, 11, 15, 4, 2, '#f6e3b8'); px(c, 11, 15, 1, 2, C.goldD); },
-  dilac:   c => { pxEllipse(c, 8, 17, 4, 3, '#f6c070'); for (let x = 4; x <= 11; x += 2) px(c, x, 12 + (x === 4 || x === 11 ? 0 : 1), 1, 1, '#6b3a1f'); },
+  dilac:   c => { pxEllipse(c, 8, 17, 4, 3, '#f6c070'); for (let x = 4; x <= 11; x += 2) px(c, x, 12 + (x === 4 ? 0 : 1), 1, 1, '#6b3a1f'); },
   phohien: c => { px(c, 14, 8, 1, 12, C.woodD); px(c, 13, 19, 3, 4, '#d9b46a'); },
+  boatman: c => { px(c, 6, 0, 4, 1, '#e3cf9a'); px(c, 4, 1, 8, 1, '#e3cf9a'); px(c, 2, 2, 12, 1, '#e3cf9a'); px(c, 1, 3, 14, 1, '#c9b37e'); px(c, 14, 6, 1, 17, C.woodD); },
+  cu:      c => { px(c, 6, 1, 4, 2, '#ece6da'); px(c, 2, 13, 1, 9, C.woodD); },
+  be:      c => { px(c, 7, 0, 2, 2, '#3a2a2a'); },
+  tho:     c => { px(c, 12, 14, 1, 6, C.woodD); px(c, 11, 13, 3, 2, '#9a9a9a'); },
+  hai:     c => { px(c, 11, 15, 4, 3, '#d8b47a'); px(c, 12, 14, 2, 1, C.pink); },
 };
+const BIRD_KINDS = [
+  { id:'bachhac', name:'Chim Bạch hạc', w:'#ffffff', o:'#e8706a', line:'Ngũ căn: tín, tấn, niệm, định, tuệ. Năm cái rễ của cây đạo.' },
+  { id:'khongtuoc', name:'Chim Khổng tước', w:'#3fa7b5', o:'#f3d36b', line:'Ngũ lực: rễ đã sâu thì thành sức, gió nào cũng không lay được.' },
+  { id:'anhvu', name:'Chim Anh vũ', w:'#6fc28a', o:'#e8706a', line:'Thất bồ đề phần: niệm, trạch pháp, tinh tấn, hỷ, khinh an, định, xả.' },
+  { id:'xaloi', name:'Chim Xá lợi', w:'#f3d36b', o:'#b8423a', line:'Bát thánh đạo: thấy đúng, nghĩ đúng, nói đúng, làm đúng, sống đúng...' },
+  { id:'calang', name:'Chim Ca lăng tần già', w:'#f7dc8a', o:'#f0a640', line:'Nghe tiếng chim mà tự nhiên niệm Phật, niệm Pháp, niệm Tăng.' },
+  { id:'congmang', name:'Chim Cộng mạng', w:'#a58ae6', o:'#f0a640', line:'Hai đầu chung một thân. Ta với người vốn chẳng phải hai.' },
+];
 const sprites = {};
 function buildSprites() {
   for (const name of Object.keys(PALS)) {
     sprites[name] = {};
-    for (const d of ['down','up','left','right']) sprites[name][d] = [0,1,2].map(f => makeSprite(variant(d, f), PALS[name], d === 'up' ? null : EXTRAS[name]));
+    for (const d of ['down','up','left','right']) sprites[name][d] = [0,1,2].map(f => makeSprite(variant(d, f), PALS[name], d === 'up' && name !== 'boatman' ? null : EXTRAS[name]));
   }
-  sprites.playerSeat = makeSprite(seated(), PALS.player, null, 24);
-  sprites.bird = [ ['#fff7ea','#f0a640'], ['#5fc4b4','#f0a640'], ['#f3d36b','#e8706a'] ].map(([w, o]) => makeSprite(BIRD, {k:C.ink, w, b:C.ink, o}, null, 16));
+  const seat = BASE.slice(0, 12).concat(SEAT); while (seat.length < 24) seat.push('................');
+  sprites.playerSeat = makeSprite(seat, PALS.player, null);
+  sprites.bird = BIRD_KINDS.map(b => makeSprite(BIRD, {k:C.ink, w:b.w, b:C.ink, o:b.o}, null));
 }
 
-// ---------- Portraits (48 x 48) ----------
+// =====================================================================
+// CHÂN DUNG 48 x 48
+// =====================================================================
 const PORTRAIT = {
   player:  {skin:'#f1c9a0', hair:'cap',   hc:'#3a2a2a', robe:'#6a8fc7', robeD:'#4c6ea3', eyes:'open',  bg:'#3a5d7a'},
   diatang: {skin:'#efc49a', hair:'bald',  hc:'#e2b48a', robe:'#b8423a', robeD:'#8e2f2a', eyes:'calm',  bg:'#5a2d3a', sash:true},
   quanam:  {skin:'#f6d6b6', hair:'hood',  hc:'#fff7ea', robe:'#fff7ea', robeD:'#d9d2c4', eyes:'calm',  bg:'#3d6b6e'},
-  thechi:  {skin:'#efc49a', hair:'elder', hc:'#ece6da', robe:'#e8b84a', robeD:'#b8862b', eyes:'calm',  bg:'#2f5a6a'},
+  thechi:  {skin:'#efc49a', hair:'elder', hc:'#ece6da', robe:'#e8b84a', robeD:'#b8862b', eyes:'calm',  bg:'#2f5a6a', beard:true},
   vanthu:  {skin:'#f1c9a0', hair:'bald',  hc:'#e8bd94', robe:'#c98a4a', robeD:'#9a6634', eyes:'open',  bg:'#4a3a5e', young:true},
   dilac:   {skin:'#f0c29a', hair:'bald',  hc:'#e8b890', robe:'#f0a640', robeD:'#c47a22', eyes:'smile', bg:'#3f6a4a', round:true},
   phohien: {skin:'#efc49a', hair:'bun',   hc:'#3a2a2a', robe:'#8a9d78', robeD:'#647654', eyes:'calm',  bg:'#4a4a3a'},
   amida:   {skin:'#f0c674', hair:'curls', hc:'#2f3f73', robe:'#c9563c', robeD:'#a8432f', eyes:'calm',  bg:'#a8792a', sash:true},
+  boatman: {skin:'#d8a880', hair:'nonla', hc:'#e3cf9a', robe:'#7a7a7a', robeD:'#5a5a5a', eyes:'calm',  bg:'#5a5a66'},
+  cu:      {skin:'#efc49a', hair:'bun',   hc:'#ece6da', robe:'#8a6a4a', robeD:'#6a4e34', eyes:'smile', bg:'#6a4e3a'},
+  be:      {skin:'#f6d0a8', hair:'cap',   hc:'#3a2a2a', robe:'#e8706a', robeD:'#b8504a', eyes:'open',  bg:'#5a3a5a', young:true},
+  tho:     {skin:'#e0b088', hair:'cap',   hc:'#5a3a2a', robe:'#5f7f9a', robeD:'#46607a', eyes:'calm',  bg:'#3a4a5a', beard:true},
+  hai:     {skin:'#f4cfae', hair:'hood',  hc:'#f2a2b8', robe:'#f2a2b8', robeD:'#d07a90', eyes:'open',  bg:'#3d6b6e', young:true},
 };
 const portraitCache = {};
 function makePortrait(id, rev) {
@@ -542,56 +730,41 @@ function makePortrait(id, rev) {
   }
   const P = PORTRAIT[id]; const shine = rev || id === 'diatang' || id === 'amida';
   const g = c.createRadialGradient(24, 18, 2, 24, 24, 36);
-  if (shine) { g.addColorStop(0, '#fff4d6'); g.addColorStop(.55, '#f0c25a'); g.addColorStop(1, '#a8792a'); }
-  else { g.addColorStop(0, '#f6e3b8'); g.addColorStop(1, P.bg); }
+  if (shine) { g.addColorStop(0, '#fff4d6'); g.addColorStop(.55, '#f0c25a'); g.addColorStop(1, '#a8792a'); } else { g.addColorStop(0, '#f6e3b8'); g.addColorStop(1, P.bg); }
   c.fillStyle = g; c.fillRect(0, 0, 48, 48);
   if (shine) { pxEllipse(c, 24, 20, 20, 20, 'rgba(255,244,214,.75)'); pxEllipse(c, 24, 20, 17.5, 17.5, 'rgba(247,220,138,.85)'); }
-  // robe and shoulders
-  pxEllipse(c, 24, 52, 23, 17, P.robe);
-  pxEllipse(c, 31, 54, 14, 12, P.robeD);
+  pxEllipse(c, 24, 52, 23, 17, P.robe); pxEllipse(c, 31, 54, 14, 12, P.robeD);
   for (let y = 36; y <= 45; y++) { const w = Math.max(0, (45 - y) / 2); px(c, 24 - w, y, w * 2, 1, P.skin); }
   if (P.sash) for (let i = 0; i < 18; i++) px(c, 12 + i, 39 + Math.floor(i * 0.6), 3, 1, P.robeD);
-  px(c, 20, 30, 8, 8, P.skin);
-  px(c, 20, 35, 8, 1, 'rgba(0,0,0,.12)');
-  // hood back
+  px(c, 20, 30, 8, 8, P.skin); px(c, 20, 35, 8, 1, 'rgba(0,0,0,.12)');
   if (P.hair === 'hood') pxEllipse(c, 24, 25, 15, 18, P.hc);
   if (P.hair === 'elder') { px(c, 12, 16, 4, 18, P.hc); px(c, 32, 16, 4, 18, P.hc); }
-  // ears
   if (P.hair !== 'hood') { const el = id === 'amida' || id === 'dilac' ? 7 : 4; px(c, 13, 22, 2, el, P.skin); px(c, 33, 22, 2, el, P.skin); px(c, 13, 23, 1, 2, 'rgba(0,0,0,.12)'); px(c, 34, 23, 1, 2, 'rgba(0,0,0,.12)'); }
-  // face
-  const rx = P.round ? 12 : 10, ry = P.round ? 12 : 12;
-  pxEllipse(c, 24, 23, rx, ry, P.skin);
-  pxEllipse(c, 28, 26, rx - 4, ry - 4, 'rgba(0,0,0,.05)');
-  // hair
+  const rx = P.round ? 12 : 10; pxEllipse(c, 24, 23, rx, 12, P.skin); pxEllipse(c, 28, 26, rx - 4, 8, 'rgba(0,0,0,.05)');
   if (P.hair === 'bald') { pxEllipse(c, 24, 16, 10, 6, P.hc); px(c, 19, 13, 4, 2, 'rgba(255,255,255,.35)'); }
   if (P.hair === 'cap' || P.hair === 'bun') { pxEllipse(c, 24, 15, 11, 7, P.hc); px(c, 14, 15, 20, 4, P.hc); px(c, 13, 17, 3, 7, P.hc); px(c, 32, 17, 3, 7, P.hc); px(c, 20, 19, 3, 1, P.hc); }
   if (P.hair === 'bun') pxEllipse(c, 24, 7, 4.5, 4, P.hc);
   if (P.hair === 'elder') { pxEllipse(c, 24, 15, 11, 7, P.hc); px(c, 14, 15, 20, 3, P.hc); }
   if (P.hair === 'hood') { pxEllipse(c, 24, 13, 12, 6, P.hc); px(c, 13, 14, 22, 4, P.hc); px(c, 14, 18, 2, 6, P.hc); px(c, 32, 18, 2, 6, P.hc); }
+  if (P.hair === 'nonla') { pxEllipse(c, 24, 16, 10, 5, '#5a4a40'); for (let y = 2; y <= 16; y++) { const w = (y - 2) * 1.45; px(c, 24 - w, y, w * 2, 1, y % 3 ? P.hc : '#c9b37e'); } px(c, 6, 16, 36, 2, '#b8a06a'); }
   if (P.hair === 'curls') {
     pxEllipse(c, 24, 15, 11, 7, P.hc); px(c, 14, 15, 20, 3, P.hc); pxEllipse(c, 24, 7, 5, 4.5, P.hc);
     for (let y = 9; y <= 17; y += 3) for (let x = 15 + (y % 2); x <= 32; x += 3) px(c, x, y, 1, 1, '#4a5c96');
     px(c, 23, 2, 2, 2, '#e8706a');
   }
-  // brows
-  const bc = P.hair === 'elder' ? '#ffffff' : (P.hair === 'hood' || P.hair === 'bald' || P.hair === 'curls' ? '#6b4a2a' : P.hc);
+  const bc = P.hair === 'elder' ? '#ffffff' : (['hood','bald','curls','nonla'].includes(P.hair) ? '#6b4a2a' : P.hc);
   px(c, 18, 21, 4, 1, bc); px(c, 26, 21, 4, 1, bc);
-  // eyes
   if (P.eyes === 'calm') { px(c, 18, 24, 4, 1, C.ink); px(c, 26, 24, 4, 1, C.ink); px(c, 19, 25, 2, 1, 'rgba(43,29,46,.35)'); px(c, 27, 25, 2, 1, 'rgba(43,29,46,.35)'); }
-  if (P.eyes === 'open') { px(c, 19, 23, 3, 3, C.ink); px(c, 27, 23, 3, 3, C.ink); px(c, 20, 23, 1, 1, '#ffffff'); px(c, 28, 23, 1, 1, '#ffffff'); }
+  if (P.eyes === 'open') { px(c, 19, 23, 3, 3, C.ink); px(c, 27, 23, 3, 3, C.ink); px(c, 20, 23, 1, 1, '#fff'); px(c, 28, 23, 1, 1, '#fff'); }
   if (P.eyes === 'smile') { for (const ox of [17, 26]) { px(c, ox, 25, 1, 1, C.ink); px(c, ox + 1, 24, 3, 1, C.ink); px(c, ox + 4, 25, 1, 1, C.ink); } }
-  // nose, mouth, cheeks
   px(c, 24, 27, 1, 2, 'rgba(120,70,40,.35)');
   if (P.eyes === 'smile') { px(c, 19, 30, 1, 1, '#9a4a40'); px(c, 20, 31, 1, 1, '#9a4a40'); px(c, 21, 32, 6, 1, '#9a4a40'); px(c, 27, 31, 1, 1, '#9a4a40'); px(c, 28, 30, 1, 1, '#9a4a40'); px(c, 21, 31, 6, 1, '#e8706a'); }
-  else if (P.young || id === 'player') px(c, 23, 31, 3, 1, '#c0605a');
-  else px(c, 22, 31, 4, 1, '#c0605a');
+  else if (P.young || id === 'player') px(c, 23, 31, 3, 1, '#c0605a'); else px(c, 22, 31, 4, 1, '#c0605a');
   px(c, 16, 28, 3, 1, 'rgba(240,140,140,.55)'); px(c, 29, 28, 3, 1, 'rgba(240,140,140,.55)');
-  if (P.hair === 'elder') { pxEllipse(c, 24, 36, 6, 7, P.hc); px(c, 20, 30, 8, 1, P.hc); px(c, 22, 31, 4, 1, '#c0605a'); }
-  // revealed ornaments
+  if (P.beard) { pxEllipse(c, 24, 36, 6, 7, P.hair === 'elder' ? P.hc : P.hc); px(c, 20, 30, 8, 1, P.hc); px(c, 22, 31, 4, 1, '#c0605a'); }
   if (shine) px(c, 24, 19, 1, 1, '#e8706a');
   if (rev && ['quanam','thechi','vanthu','phohien'].includes(id)) {
-    px(c, 14, 11, 20, 3, C.gold); px(c, 14, 11, 20, 1, C.goldL);
-    px(c, 23, 7, 2, 4, C.gold); px(c, 17, 8, 2, 3, C.gold); px(c, 29, 8, 2, 3, C.gold);
+    px(c, 14, 11, 20, 3, C.gold); px(c, 14, 11, 20, 1, C.goldL); px(c, 23, 7, 2, 4, C.gold); px(c, 17, 8, 2, 3, C.gold); px(c, 29, 8, 2, 3, C.gold);
     px(c, 18, 12, 1, 1, '#7fb2f0'); px(c, 24, 12, 1, 1, '#e8706a'); px(c, 30, 12, 1, 1, '#7fd0c8');
     for (let x = 15; x <= 33; x += 3) px(c, x, 41 + Math.round(Math.abs(24 - x) / -6), 1, 1, C.goldL);
   }
@@ -601,17 +774,23 @@ function makePortrait(id, rev) {
   if (id === 'thechi') { pxEllipse(c, 8, 40, 4, 3, C.pink); px(c, 8, 37, 1, 2, C.pink); px(c, 8, 43, 1, 5, C.jadeD); }
   if (id === 'vanthu') { px(c, 5, 38, 9, 4, '#f6e3b8'); px(c, 5, 38, 2, 4, C.goldD); px(c, 12, 38, 2, 4, C.goldD); }
   if (id === 'phohien' && !rev) { for (let i = 0; i < 16; i++) px(c, 34 + Math.floor(i / 3), 30 + i, 1, 1, C.woodD); px(c, 37, 44, 5, 4, '#d9b46a'); }
+  if (id === 'boatman') { px(c, 40, 10, 2, 38, C.woodD); }
+  if (id === 'hai') { pxEllipse(c, 9, 41, 6, 4, '#d8b47a'); pxEllipse(c, 9, 38, 3, 2, C.pink); }
   return portraitCache[key] = cv;
 }
 const SPEAKER = {
   'Địa Tạng Bồ Tát':['diatang',true], 'Người mẹ hiền':['quanam',false], 'Quán Thế Âm Bồ Tát':['quanam',true],
   'Vị lão trượng':['thechi',false], 'Đại Thế Chí Bồ Tát':['thechi',true], 'Chú tiểu':['vanthu',false], 'Văn Thù Bồ Tát':['vanthu',true],
   'Ông bụng to':['dilac',false], 'Di Lặc Bồ Tát':['dilac',true], 'Người quét lá':['phohien',false], 'Phổ Hiền Bồ Tát':['phohien',true],
-  'Đức Phật A Di Đà':['amida',true], 'Chim Ca lăng tần già':['bird0',false], 'Chim Khổng tước':['bird1',false], 'Chim Anh vũ':['bird2',false],
+  'Đức Phật A Di Đà':['amida',true], 'Người lái đò':['boatman',false], 'Bà cụ Liên':['cu',false], 'Bé Tí':['be',false],
+  'Bác thợ mộc':['tho',false], 'Cô hái sen':['hai',false],
 };
+BIRD_KINDS.forEach((b, i) => { SPEAKER[b.name] = ['bird' + i, false]; });
 
-// ---------- Entities ----------
-const player = { x:16, y:20, fx:16, fy:20, dir:'up', moving:false, prog:0, sx:16, sy:20, step:0 };
+// =====================================================================
+// NHÂN VẬT TRONG CÁC VÙNG
+// =====================================================================
+const player = { x:save.player.x, y:save.player.y, fx:save.player.x, fy:save.player.y, dir:'up', moving:false, prog:0, sx:0, sy:0, step:0 };
 const say = (s, t) => ({s, t});
 const reveal = (id, t) => ({s:'', t, p:[id, true], flash:true});
 const choose = (s, t, opts) => ({s, t, opts});
@@ -624,26 +803,60 @@ function award(key, label) {
     chime(880, .12); setTimeout(() => chime(1174.7, .1), 180);
   });
 }
+function giveSeeds(n, why) { return act(() => { save.seeds += n; persist(); updateHud(); toast('+' + n + ' hạt sen · ' + why); chime(784, .08); }); }
+
 const NPCS = [
-  { id:'diatang', name:'Địa Tạng Bồ Tát', x:14, y:18, dir:'down', shine:() => true, talk() {
-      const n = lotusCount();
-      if (save.flags.metDiaTang) return [ say(this.name, n >= NEED ? 'Đủ năm đóa sen rồi. Cổng Chánh điện phía bắc đang đợi con.' : 'Con đã có ' + n + ' trên ' + NEED + ' đóa sen. Cứ thong thả, không ai hối con cả.'),
-        say(this.name, 'Đạo tràng ở ngay phía bắc. Vườn sen bên trái, ao thất bảo bên phải, thư viện kinh và vườn cây báu ở xa hơn nữa. Bấm Q để xem sổ sen.') ];
-      return [
-        say(this.name, 'A Di Đà Phật. Chào mừng con đến cõi Cực Lạc.'),
-        say(this.name, 'Ta là người giữ cổng. Ở đây không có gì để thắng, cũng không có gì để thua.'),
-        say(this.name, 'Đi bằng phím mũi tên. Nói chuyện bằng phím Space. Trên điện thoại thì dùng nút A.'),
-        say(this.name, 'Hãy vào Đạo tràng ở giữa để nghe pháp, rồi đi gặp các vị ở bốn phía. Mỗi lần tâm con sáng ra một chút, một đóa sen sẽ nở.'),
-        say(this.name, 'Đủ năm đóa sen, cổng Chánh điện phía bắc sẽ mở. Những điều con học được sẽ ghi trong sổ sen.'),
-        act(() => { save.flags.metDiaTang = true; persist(); })
-      ];
+  { id:'boatman', map:'song', name:'Người lái đò', x:28, y:8, dir:'left', shine:() => false, talk() {
+      const n = Object.keys(save.memories).length;
+      if (n < 3) return [ say(this.name, 'Sông Mê rộng lắm. Người qua sông thường để quên vài thứ trên bờ.'),
+        say(this.name, 'Con đi một vòng, nhặt lại những gì của mình đã. Còn ' + (3 - n) + ' thứ đang chờ con, chỗ có ánh sáng le lói.') ];
+      return [ say(this.name, 'Ba thứ ấy con mang theo cũng được, đặt xuống cũng được. Thuyền Bát Nhã chở được tất cả.'),
+        choose(this.name, 'Lên thuyền chứ?', [
+          {label:'Lên thuyền', then:[ act(() => boatTrip()) ]},
+          {label:'Đợi chút đã', then:[ say(this.name, 'Cứ thong thả. Sông không đi đâu cả.') ]},
+        ]) ];
   }},
-  { id:'quanam', name:'Người mẹ hiền', x:4, y:12, dir:'down', shine:() => !!save.flags.quanam, talk() {
+  { id:'diatang', map:'benGiac', name:'Địa Tạng Bồ Tát', x:15, y:14, dir:'down', shine:() => true, talk() {
+      const n = lotusCount();
+      if (save.flags.metDiaTang) return [ say(this.name, n >= NEED ? 'Đủ năm đóa sen rồi. Lên Đỉnh Mây đi, cổng Chánh điện đang đợi con.' : 'Con đã có ' + n + ' trên ' + NEED + ' đóa sen. Cứ thong thả, không ai hối con cả.'),
+        say(this.name, 'Đi thẳng lên phía bắc là Làng Liên Hoa. Từ làng có lối sang Vườn sen phía tây và Ao thất bảo phía đông.') ];
+      return [ say(this.name, 'A Di Đà Phật. Con đã qua được sông Mê. Đây là Bến Giác, bờ bên này của cõi Cực Lạc.'),
+        say(this.name, 'Ta giữ bến này. Ở đây không có gì để thắng, cũng không có gì để thua.'),
+        say(this.name, 'Đi thẳng lên phía bắc là Làng Liên Hoa, nơi con sẽ ở. Trong làng có Đạo tràng để nghe pháp.'),
+        say(this.name, 'Các vị hoá thân ở rải rác khắp cõi này. Gặp được ai, tâm con sáng ra một chút, một đóa sen sẽ nở.'),
+        say(this.name, 'Đủ năm đóa sen, cổng Chánh điện trên Đỉnh Mây sẽ mở. Cuốn sổ này ghi lại những gì con học được. Bấm Q để mở.'),
+        act(() => { save.flags.metDiaTang = true; persist(); }) ];
+  }},
+  { id:'cu', map:'lang', name:'Bà cụ Liên', x:20, y:18, dir:'down', shine:() => false, talk() {
+      if (!save.flags.cuSeed) return [ say(this.name, 'Con mới tới hả? Bà ở Làng Liên Hoa này lâu lắm rồi.'),
+        say(this.name, 'Nhà con ở góc tây nam làng, cạnh Vườn Tâm có hàng rào. Bà cho con hai hạt sen, ra vườn mà gieo.'),
+        giveSeeds(2, 'quà của bà cụ Liên'), act(() => { save.flags.cuSeed = true; persist(); }) ];
+      return [ say(this.name, 'Nghe pháp ở Đạo tràng thì được thêm hạt. Gieo nhiều, vườn đẹp, lòng cũng nhẹ.') ];
+  }},
+  { id:'be', map:'lang', name:'Bé Tí', x:30, y:19, dir:'down', shine:() => false, talk() {
+      if (save.flags.tiDone) return [ say(this.name, 'Cháu đang tập ngồi yên, thở chậm. Khó ghê, mà vui!') ];
+      return [ say(this.name, 'Cháu mới tới hôm qua. Ở đây đẹp quá, mà sao cháu vẫn thấy sợ.'),
+        choose(this.name, 'Con làm gì?', [
+          {label:'Ngồi xuống cạnh bé', then:[ say('', 'Con ngồi xuống cạnh bé. Không nói gì, chỉ cùng thở chậm.'),
+            say(this.name, 'Tự nhiên cháu hết sợ rồi. Cái sợ nó đi đâu mất vậy ta?'), say(this.name, 'Cháu cho hạt sen này nè.'),
+            giveSeeds(1, 'quà của bé Tí'), act(() => { save.flags.tiDone = true; persist(); }) ]},
+          {label:'Bảo bé đừng sợ', then:[ say(this.name, 'Dạ... nhưng nghe vậy cháu vẫn sợ.') ]},
+        ]) ];
+  }},
+  { id:'tho', map:'lang', name:'Bác thợ mộc', x:14, y:12, dir:'down', shine:() => false, talk() {
+      return [ say(this.name, 'Bác dựng nhà ở đây không cần một cây đinh. Gỗ tự khớp vào nhau, như tâm khi không cưỡng ép.'),
+        say(this.name, 'Đạo tràng ở ngay phía bắc làng. Muốn nghe pháp thì vào đó, ngồi lên bồ đoàn.') ];
+  }},
+  { id:'hai', map:'lang', name:'Cô hái sen', x:36, y:13, dir:'down', shine:() => false, talk() {
+      return [ say(this.name, 'Chị đi hái sen mà chẳng bao giờ hái hết. Hái một bông, hai bông khác nở.'),
+        say(this.name, 'Sáu loài chim trong kinh A Di Đà sống quanh đây: bạch hạc, khổng tước, anh vũ, xá lợi, ca lăng tần già, cộng mạng.'),
+        say(this.name, 'Mỗi loài hót một câu pháp. Gặp con nào thì nghe cho kỹ, sổ của em sẽ tự ghi lại.') ];
+  }},
+  { id:'quanam', map:'vuonSen', name:'Người mẹ hiền', x:10, y:13, dir:'right', shine:() => !!save.flags.quanam, talk() {
       const end = [ say(this.name, 'Tiếng thì đến rồi đi. Nhưng cái đang nghe thì không đến, cũng không đi.'),
         say(this.name, 'Quay lại nghe chính cái nghe ấy. Đó là cửa ta đã đi vào.'),
         say(this.name, 'Khi lòng ai đang đau, con chỉ cần lắng nghe trọn vẹn như vậy. Lắng nghe trọn vẹn đã là từ bi.'),
-        reveal('quanam', 'Thoáng chốc, người mẹ hiền hiện hào quang trắng. Đó là Quán Thế Âm Bồ Tát.'),
-        award('quanam', 'Lắng nghe') ];
+        reveal('quanam', 'Thoáng chốc, người mẹ hiền hiện hào quang trắng. Đó là Quán Thế Âm Bồ Tát.'), award('quanam', 'Lắng nghe') ];
       if (save.flags.quanam) return [ say('Quán Thế Âm Bồ Tát', 'Nghe tiếng nước kia. Nghe luôn cả cái im lặng giữa hai tiếng sóng.') ];
       return [ say(this.name, 'Ngồi xuống bên hồ sen với ta một chút. Con nghe thấy gì không?'),
         choose(this.name, 'Con nghe thấy gì?', [
@@ -652,94 +865,101 @@ const NPCS = [
           {label:'Không nghe gì cả', then:[ say(this.name, 'Không nghe gì, mà con vẫn biết là không nghe gì. Cái biết ấy là gì vậy?'), ...end ]},
         ]) ];
   }},
-  { id:'thechi', name:'Vị lão trượng', x:27, y:12, dir:'down', shine:() => !!save.flags.thechi, talk() {
-      if (save.flags.thechi) return [ say('Đại Thế Chí Bồ Tát', 'Niệm khởi thì biết. Biết rồi thì thôi. Vậy thôi.') ];
-      return [ say(this.name, 'Nước trong ao này có tám công đức: trong, mát, ngọt, nhẹ, mềm, lặng, trừ đói khát, nuôi thân tâm.'),
-        say(this.name, 'Nhưng nước chỉ trong khi không ai khuấy. Ngồi xuống thở cùng ta.'),
-        say(this.name, 'Hít vào... biết mình đang hít vào.'),
-        say(this.name, 'Thở ra... biết mình đang thở ra.'),
-        say(this.name, 'Niệm khởi lên, đừng chạy theo. Niệm lặng xuống, đừng đi tìm.'),
-        say(this.name, 'Gom sáu căn về một, niệm niệm nối nhau trong sáng. Đó là con đường ta đã đi.'),
-        reveal('thechi', 'Hào quang vàng hiện quanh vị lão trượng. Đó là Đại Thế Chí Bồ Tát.'),
-        award('thechi', 'Nhiếp tâm') ];
-  }},
-  { id:'vanthu', name:'Chú tiểu', x:6, y:3, dir:'down', shine:() => !!save.flags.vanthu, talk() {
+  { id:'vanthu', map:'tangKinh', name:'Chú tiểu', x:6, y:5, dir:'down', shine:() => !!save.flags.vanthu, talk() {
       if (save.flags.vanthu) return [ say('Văn Thù Bồ Tát', 'Câu hỏi "Phật ở đâu" con còn giữ chứ? Đừng vội trả lời bằng chữ.') ];
       const end = [ say(this.name, 'Hì hì. Thật ra ta đùa con thôi.'),
         say(this.name, 'Kinh là ngón tay chỉ mặt trăng. Đừng mải đếm ngón tay, hãy nhìn mặt trăng.'),
         say(this.name, 'Câu hỏi "Phật ở đâu" con cứ mang theo. Đừng vội trả lời bằng chữ.'),
-        reveal('vanthu', 'Chú tiểu mỉm cười, sau lưng hiện hào quang. Đó là Văn Thù Bồ Tát, vị Bồ Tát của trí tuệ.'),
-        award('vanthu', 'Trí tuệ') ];
-      return [ say(this.name, 'Con đọc hết kinh trong thư viện này rồi mà vẫn chưa thấy Phật.'),
+        reveal('vanthu', 'Chú tiểu mỉm cười, sau lưng hiện hào quang. Đó là Văn Thù Bồ Tát, vị Bồ Tát của trí tuệ.'), award('vanthu', 'Trí tuệ') ];
+      return [ say(this.name, 'Con đọc hết kinh trong Tàng Kinh Các này rồi mà vẫn chưa thấy Phật.'),
         choose(this.name, 'Phật ở đâu vậy?', [
-          {label:'Ở trên Chánh điện', then:[ say(this.name, 'Vậy khi cổng Chánh điện còn đóng thì Phật ở đâu?'), ...end ]},
+          {label:'Ở trong Chánh điện', then:[ say(this.name, 'Vậy khi cổng Chánh điện còn đóng thì Phật ở đâu?'), ...end ]},
           {label:'Ở trong tâm', then:[ say(this.name, 'Tâm ở đâu? Chỉ cho con xem với!'), ...end ]},
           {label:'Không biết', then:[ say(this.name, 'Hay quá! Chỗ không biết ấy sáng rỡ mà chẳng có tên.'), ...end ]},
         ]) ];
   }},
-  { id:'dilac', name:'Ông bụng to', x:27, y:3, dir:'down', shine:() => !!save.flags.dilac, talk() {
+  { id:'phohien', map:'hanhLang', name:'Người quét lá', x:6, y:13, dir:'right', shine:() => !!save.flags.phohien, talk() {
+      if (save.flags.phohien) return [ say('Phổ Hiền Bồ Tát', 'Lá lại rơi rồi. Tốt. Lại có việc để tu.') ];
+      const lit = Object.keys(save.lit).length;
+      if (!save.flags.metPH) return [ say(this.name, 'Lá rơi thì quét. Quét xong, lá lại rơi.'),
+        say(this.name, 'Người ta hỏi ta tu ở đâu. Ta tu ngay chỗ cây chổi này.'),
+        say(this.name, 'Hành lang có bốn ngọn đèn lồng chưa thắp. Con thắp giúp ta nhé. Đến gần đèn, bấm Space.'),
+        act(() => { save.flags.metPH = true; persist(); }) ];
+      if (lit < 4) return [ say(this.name, 'Còn ' + (4 - lit) + ' ngọn đèn chưa sáng. Không vội, cứ từng ngọn một.') ];
+      return [ say(this.name, 'Bốn ngọn đèn sáng cả rồi. Con thấy không, việc nhỏ làm trọn vẹn thì hành lang cũng ấm lên.'),
+        say(this.name, 'Ăn cơm biết ăn cơm, thắp đèn biết thắp đèn. Hạnh nguyện lớn làm từ những việc nhỏ như vậy.'),
+        reveal('phohien', 'Người quét lá đứng thẳng lên, hào quang hiện quanh đầu. Đó là Phổ Hiền Bồ Tát.'), award('phohien', 'Hạnh nguyện') ];
+  }},
+  { id:'thechi', map:'ao', name:'Vị lão trượng', x:22, y:15, dir:'left', shine:() => !!save.flags.thechi, talk() {
+      if (save.flags.thechi) return [ say('Đại Thế Chí Bồ Tát', 'Niệm khởi thì biết. Biết rồi thì thôi. Vậy thôi.') ];
+      return [ say(this.name, 'Nước trong ao này có tám công đức: trong, mát, ngọt, nhẹ, mềm, lặng, trừ đói khát, nuôi thân tâm.'),
+        say(this.name, 'Nhưng nước chỉ trong khi không ai khuấy. Ngồi xuống thở cùng ta.'),
+        say(this.name, 'Hít vào... biết mình đang hít vào.'), say(this.name, 'Thở ra... biết mình đang thở ra.'),
+        say(this.name, 'Niệm khởi lên, đừng chạy theo. Niệm lặng xuống, đừng đi tìm.'),
+        say(this.name, 'Gom sáu căn về một, niệm niệm nối nhau trong sáng. Đó là con đường ta đã đi.'),
+        reveal('thechi', 'Hào quang vàng hiện quanh vị lão trượng. Đó là Đại Thế Chí Bồ Tát.'), award('thechi', 'Nhiếp tâm') ];
+  }},
+  { id:'dilac', map:'rungCay', name:'Ông bụng to', x:20, y:3, dir:'down', shine:() => !!save.flags.dilac, talk() {
       if (save.flags.dilac) return [ say('Di Lặc Bồ Tát', 'Ha ha ha! Đi nhẹ chưa? Bụng to chứa được hết, nên không có gì phải mang.') ];
-      return [ say(this.name, 'Ha ha! Con mang gì trên vai mà nặng thế?'),
+      return [ say(this.name, 'Ha ha! Đi qua bảy hàng cây mệt không? Con mang gì trên vai mà nặng thế?'),
         say(this.name, 'Lo âu, giận hờn, tiếc nuối... Ai đến đây cũng mang theo một gánh.'),
         choose(this.name, 'Đặt xuống nhé?', [
           {label:'Đặt gánh xuống', then:[ say(this.name, 'Nhẹ chưa? Gánh ấy vốn không có thật, chỉ là con cứ nắm chặt.'),
             say(this.name, 'Buông xuống rồi vẫn đi được, mà đi nhẹ hơn. Ha ha ha!'),
-            reveal('dilac', 'Tiếng cười vang khắp vườn cây báu. Đó là Di Lặc Bồ Tát.'),
-            award('dilac', 'Buông xả') ]},
+            reveal('dilac', 'Tiếng cười vang khắp rừng cây báu. Đó là Di Lặc Bồ Tát.'), award('dilac', 'Buông xả') ]},
           {label:'Giữ lại, con còn cần', then:[ say(this.name, 'Ha ha, cứ giữ. Khi nào mỏi tay, tự khắc buông. Ta ngồi đây đợi.') ]},
         ]) ];
   }},
-  { id:'phohien', name:'Người quét lá', x:4, y:16, dir:'down', shine:() => !!save.flags.phohien, talk() {
-      if (save.flags.phohien) return [ say('Phổ Hiền Bồ Tát', 'Lá lại rơi rồi. Tốt. Lại có việc để tu.') ];
-      return [ say(this.name, 'Lá rơi thì quét. Quét xong, lá lại rơi.'),
-        say(this.name, 'Người ta hỏi ta tu ở đâu. Ta tu ngay chỗ cây chổi này.'),
-        say(this.name, 'Ăn cơm biết ăn cơm, quét lá biết quét lá. Hạnh nguyện lớn làm từ những việc nhỏ như vậy.'),
-        choose(this.name, 'Con có muốn quét cùng ta không?', [
-          {label:'Con quét giúp ngài', then:[ say('', 'Con quét một lượt hành lang. Mỗi nhát chổi, chỉ biết một nhát chổi.'),
-            say(this.name, 'Lối đi sạch rồi, tâm cũng sạch theo.'),
-            reveal('phohien', 'Người quét lá đứng thẳng lên, hào quang hiện quanh đầu. Đó là Phổ Hiền Bồ Tát.'),
-            award('phohien', 'Hạnh nguyện') ]},
-          {label:'Con đi tiếp', then:[ say(this.name, 'Đi cũng là tu. Đi đi!') ]},
-        ]) ];
-  }},
 ];
-const LESSONS = [
-  {key:'nghephap', p:'player', who:'Đạo tràng', title:'Nghe pháp', quote:'Ngồi yên mà nghe. Pháp không ở đâu xa.'},
-  {key:'quanam', p:'quanam', who:'Quán Thế Âm Bồ Tát · Vườn sen', title:'Lắng nghe', quote:'Quay lại nghe chính cái nghe. Lắng nghe trọn vẹn đã là từ bi.'},
-  {key:'thechi', p:'thechi', who:'Đại Thế Chí Bồ Tát · Ao thất bảo', title:'Nhiếp tâm', quote:'Gom sáu căn về một, niệm niệm nối nhau trong sáng.'},
-  {key:'vanthu', p:'vanthu', who:'Văn Thù Bồ Tát · Thư viện kinh', title:'Trí tuệ', quote:'Kinh là ngón tay chỉ mặt trăng. Hãy nhìn mặt trăng.'},
-  {key:'dilac', p:'dilac', who:'Di Lặc Bồ Tát · Vườn cây báu', title:'Buông xả', quote:'Gánh ấy vốn không có thật, chỉ là con cứ nắm chặt.'},
-  {key:'phohien', p:'phohien', who:'Phổ Hiền Bồ Tát · Hành lang', title:'Hạnh nguyện', quote:'Quét lá biết quét lá. Hạnh nguyện lớn làm từ việc nhỏ.'},
+const BIRDS = [
+  { kind:0, map:'benGiac', x:8, y:16 }, { kind:2, map:'vuonSen', x:31, y:6 }, { kind:3, map:'ao', x:34, y:22 },
+  { kind:4, map:'rungChim', x:11, y:15 }, { kind:1, map:'rungChim', x:24, y:13 }, { kind:5, map:'rungCay', x:30, y:15 },
 ];
-const BIRD_LINES = ['Ngũ căn, ngũ lực, thất bồ đề phần...', 'Vô thường... vô thường...', 'Niệm Phật, niệm Pháp, niệm Tăng.', 'Ưng vô sở trụ nhi sanh kỳ tâm.', 'Bổn lai vô nhất vật...'];
-const BIRDS = [ {id:'bird1', x:28, y:17, kind:0, name:'Chim Ca lăng tần già'}, {id:'bird2', x:20, y:16, kind:1, name:'Chim Khổng tước'}, {id:'bird3', x:8, y:9, kind:2, name:'Chim Anh vũ'} ];
-let birdLine = 0;
-const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y) || BIRDS.find(b => b.x === x && b.y === y);
+const MEMORIES = [
+  { id:'m1', map:'song', x:8, y:12, lines:['Một chiếc điện thoại cũ. Những cuộc gọi vội, những ngày bận rộn không kịp ngẩng mặt lên.', 'Con nhặt nó lên. Lạ thay, không còn thấy nặng.'] },
+  { id:'m2', map:'song', x:16, y:19, lines:['Một lá thư chưa gửi. Lời xin lỗi con định nói từ lâu.', 'Con gấp lá thư lại, cất vào ngực áo.'] },
+  { id:'m3', map:'song', x:31, y:13, lines:['Một tấm ảnh đã mờ. Gương mặt người thân đã đi xa.', 'Con ngồi lặng một lúc. Rồi đứng dậy, đi tiếp.'] },
+];
+function entities() {
+  const list = [];
+  NPCS.forEach(n => { if (n.map === curMap.id) list.push(n); });
+  BIRDS.forEach(b => { if (b.map === curMap.id) list.push(b); });
+  MEMORIES.forEach(m => { if (m.map === curMap.id && !save.memories[m.id]) list.push(m); });
+  return list;
+}
+const npcAt = (x, y) => entities().find(e => e.x === x && e.y === y);
+const exitAt = (x, y) => curMap.exits.find(e => e.x === x && e.y === y);
 function passable(x, y) {
   const ch = tileAt(x, y);
   if (ch === 'g') return save.gateOpen;
-  if (!',.=F'.includes(ch)) return false;
+  if (ch === 'D') return !!exitAt(x, y);
+  if (!',.=F*nkbmwc'.includes(ch)) return false;
   return !npcAt(x, y);
 }
 
-// ---------- DOM ----------
+// =====================================================================
+// DOM, HUD
+// =====================================================================
 const $ = id => document.getElementById(id);
 const cv = $('game'), ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
-const ui = { dialog:$('dialog'), who:$('who'), text:$('text'), choices:$('choices'), more:$('more'), portrait:$('portrait'), hall:$('hall'), mirror:$('mirror'), title:$('title'), book:$('book') };
+const ui = { dialog:$('dialog'), who:$('who'), text:$('text'), choices:$('choices'), more:$('more'), portrait:$('portrait'), hall:$('hall'), mirror:$('mirror'), title:$('title'), book:$('book'), fade:$('fade') };
 const pctx = ui.portrait.getContext('2d'); pctx.imageSmoothingEnabled = false;
-function updateHud() { $('lotusCount').textContent = lotusCount() + '/' + NEED; }
+function updateHud() { $('lotusCount').textContent = lotusCount() + '/' + NEED; $('seedCount').textContent = save.seeds; }
 let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2600); }
-let zoneTimer = 0, currentZone = '';
-function showZone(name) { if (!name || name === currentZone) return; currentZone = name; const z = $('zone'); z.textContent = name; z.style.opacity = 1; clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.style.opacity = 0, 2000); }
+let zoneTimer = 0;
+function showZone(name) { const z = $('zone'); z.textContent = name; z.style.opacity = 1; clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.style.opacity = 0, 2200); }
 
-// ---------- Dialog ----------
+// =====================================================================
+// HỘI THOẠI
+// =====================================================================
 const dlg = { open:false, queue:[], cur:null, shown:0, full:'', sel:0, onEnd:null };
 function runDialog(steps, onEnd) { dlg.queue = steps.slice(); dlg.onEnd = onEnd || null; dlg.open = true; ui.dialog.hidden = false; nextStep(); }
 function setPortrait(step) {
   const p = step.p || SPEAKER[step.s];
   ui.dialog.classList.toggle('noport', !p);
+  ui.portrait.hidden = !p;
   if (!p) return;
   pctx.clearRect(0, 0, 48, 48); pctx.drawImage(makePortrait(p[0], p[1]), 0, 0);
   ui.portrait.classList.remove('flash');
@@ -747,6 +967,7 @@ function setPortrait(step) {
 }
 function nextStep() {
   while (dlg.queue.length && dlg.queue[0].fn) dlg.queue.shift().fn();
+  if (!dlg.open) return;
   if (!dlg.queue.length) { closeDialog(); return; }
   dlg.cur = dlg.queue.shift(); dlg.full = dlg.cur.t; dlg.shown = 0; dlg.sel = 0;
   ui.who.textContent = dlg.cur.s || ''; ui.text.textContent = ''; ui.choices.innerHTML = ''; ui.more.hidden = true;
@@ -774,17 +995,65 @@ function dialogTick(dt) {
 }
 ui.dialog.addEventListener('click', () => dialogAdvance());
 
-// ---------- Interactions ----------
+// =====================================================================
+// CHUYỂN VÙNG
+// =====================================================================
+let transitioning = false;
+const fish = [];
+function enterMap(id, x, y, dir, opts) {
+  curMap = MAPS[id];
+  player.x = player.fx = player.sx = x; player.y = player.fy = player.sy = y; player.moving = false; player.prog = 0;
+  if (dir) player.dir = dir;
+  save.map = id; save.player = { x, y }; persist();
+  paintMap(); spawnFish();
+  if (!opts || !opts.silent) showZone(curMap.name);
+}
+function warp(id, x, y, dir, lines, after) {
+  if (transitioning) return;
+  transitioning = true; held.clear();
+  ui.fade.innerHTML = ''; (lines || []).forEach(l => { const p = document.createElement('div'); p.textContent = l; ui.fade.appendChild(p); });
+  ui.fade.classList.add('on');
+  const hold = lines && lines.length ? 1800 + lines.length * 900 : 320;
+  setTimeout(() => {
+    enterMap(id, x, y, dir);
+    setTimeout(() => { ui.fade.classList.remove('on'); transitioning = false; if (after) after(); }, hold - 300 > 0 ? hold - 300 : 20);
+  }, 320);
+}
+function boatTrip() {
+  save.flags.crossed = true; persist();
+  chime(392, .1, 4);
+  warp('benGiac', 17, 16, 'up', ['Thuyền Bát Nhã lướt qua sông Mê...', 'Sương tan dần. Bờ bên kia ánh lên màu vàng.'], () => {
+    bell();
+    if (!save.flags.metDiaTang) runDialog([ say('', 'Thuyền cập Bến Giác. Đất vàng ròng, mưa hoa nhè nhẹ, gió mang tiếng chuông xa.'), say('', 'Có một vị sư cầm tích trượng đứng bên đường. Hãy đến gần và bấm Space.') ]);
+  });
+}
+function checkExit() {
+  const ex = exitAt(player.x, player.y);
+  if (!ex) return;
+  if (tileAt(player.x, player.y) === 'D' || tileAt(player.x, player.y) === 'g') chime(523.3, .05);
+  warp(ex.to, ex.tx, ex.ty, ex.dir);
+}
+
+// =====================================================================
+// TƯƠNG TÁC
+// =====================================================================
 const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
 const OPP = { up:'down', down:'up', left:'right', right:'left' };
 let sit = null;
+const plotStage = p => Math.min(3, Math.floor((Date.now() - p.t) / 120000));
 function interact() {
   if (dlg.open) { dialogAdvance(); return; }
-  if (anyPanel()) return;
+  if (anyPanel() || transitioning) return;
   const [dx, dy] = DIRS[player.dir], tx = player.x + dx, ty = player.y + dy;
-  const npc = npcAt(tx, ty);
-  if (npc && npc.talk) { npc.dir = OPP[player.dir]; runDialog(npc.talk()); return; }
-  if (npc) { runDialog([ say(npc.name, BIRD_LINES[birdLine++ % BIRD_LINES.length]) ]); chime(1318.5, .05); return; }
+  const e = npcAt(tx, ty);
+  if (e && e.talk) { e.dir = OPP[player.dir]; runDialog(e.talk()); return; }
+  if (e && e.kind !== undefined) {
+    const b = BIRD_KINDS[e.kind], isNew = !save.birds[b.id];
+    save.birds[b.id] = true; persist();
+    runDialog([ say(b.name, b.line), ...(isNew ? [ act(() => toast('Ghi vào Sổ chim · ' + Object.keys(save.birds).length + '/6')) ] : []) ]);
+    chime(1318.5, .05); setTimeout(() => chime(1568, .04), 140); return;
+  }
+  if (e && e.lines) { runDialog([ say('', e.lines[0]), say('', e.lines[1]), act(() => { save.memories[e.id] = true; persist(); chime(659.3, .08); toast('Nhặt lại ký ức · ' + Object.keys(save.memories).length + '/3'); }) ]); return; }
   const ch = tileAt(tx, ty);
   if (ch === 'C') { openHall(tx, ty); return; }
   if (ch === 'I') { runDialog([ say('', 'Hương trầm toả nhẹ. Hai ngọn nến đứng yên, không gió nào lay.') ]); return; }
@@ -794,22 +1063,48 @@ function interact() {
     else runDialog([ say('', 'Cổng Chánh điện còn đóng. Bên trong có ánh sáng rất dịu.'), say('', 'Con đang có ' + n + ' trên ' + NEED + ' đóa sen.') ]);
     return;
   }
-  if (ch === 'A') { talkAmitabha(); return; }
-  if (ch === 'L') { runDialog([ say('', ['Một cuốn kinh mở sẵn: "Tùy kỳ tâm tịnh, tức Phật độ tịnh."', 'Một cuốn kinh mở sẵn: "Ưng vô sở trụ nhi sanh kỳ tâm."', 'Một cuốn kinh mở sẵn: "Bổn lai vô nhất vật, hà xứ nhạ trần ai."'][(tx + ty) % 3]) ]); return; }
-  if (ch === '~' || ch === 'o') { runDialog([ say('', 'Nước tám công đức trong vắt. Mấy chú cá vàng bơi qua, mặt nước soi rõ gương mặt con.') ]); return; }
+  if (ch === 'A' && curMap.buddha && curMap.buddha.main) { talkAmitabha(); return; }
+  if (ch === 'A') { runDialog([ say('', 'Tượng Phật ngồi trên toà sen, mắt khép hờ. Nhìn lâu, tự nhiên thấy lòng lắng xuống.') ]); return; }
+  if (ch === 'L') { runDialog([ say('', ['Một cuốn kinh mở sẵn: "Tùy kỳ tâm tịnh, tức Phật độ tịnh."', 'Một cuốn kinh mở sẵn: "Ưng vô sở trụ nhi sanh kỳ tâm."', 'Một cuốn kinh mở sẵn: "Bổn lai vô nhất vật, hà xứ nhạ trần ai."', 'Một cuốn kinh mở sẵn: "Phàm sở hữu tướng giai thị hư vọng."'][(tx + ty) % 4]) ]); return; }
+  if (ch === '~' || ch === 'o') { runDialog([ say('', curMap.gray ? 'Nước sông Mê đục ngầu, không nhìn thấy đáy, cũng không thấy bờ bên kia.' : 'Nước tám công đức trong vắt. Mấy chú cá vàng bơi qua, mặt nước soi rõ gương mặt con.') ]); return; }
   if (ch === 'T') { runDialog([ say('', 'Hàng cây báu đung đưa. Gió qua lưới báu vang lên như trăm ngàn nhạc khí cùng tấu.') ]); return; }
+  if (ch === 'Z') { runDialog([ say('', 'Cây khô trụi lá. Ở bờ này, mọi thứ đều nhuốm một màu xám.') ]); return; }
+  if (ch === 'B') { runDialog([ say('', 'Bảng tin Làng Liên Hoa.'), say('', 'Đạo tràng đang giảng Vấn Đáp Thiền Tông, tập 21 và 22. Các tập khác có tại thehaothientong.com.'), say('', 'Vườn Tâm: nghe pháp mỗi hai phút được một hạt sen. Gieo ở vườn sau nhà.') ]); return; }
+  if (ch === 'V') { runDialog([ say('', 'Từ Đỉnh Mây nhìn xuống: Làng Liên Hoa, ao thất bảo, rừng cây báu, tất cả nhỏ như lòng bàn tay.'), say('', 'Thấy được hết như vậy, mà cái đang thấy thì không có hình dáng.') ]); return; }
+  if (ch === 'M') { runDialog([ say('', 'Biển mây trắng trải dài vô tận.') ]); return; }
+  if (ch === 'E') { runDialog([ say('', 'Chiếc giường tre. Ở cõi này không cần ngủ, nhưng nằm xuống nghe tiếng chuông cũng thấy an.') ]); return; }
+  if (ch === 'D' && !exitAt(tx, ty)) { runDialog([ say('', 'Nhà của cư dân, cửa khép hờ. Bên trong vọng ra tiếng niệm Phật khe khẽ.') ]); return; }
+  if (ch === 'l') {
+    const k = tx + '_' + ty;
+    if (save.lit[k]) { runDialog([ say('', 'Đèn lồng đang cháy, ánh sáng ấm áp.') ]); return; }
+    save.lit[k] = 1; persist(); chime(880, .07);
+    toast('Thắp đèn · ' + Object.keys(save.lit).length + '/4'); return;
+  }
+  if (ch === 'p') { plotInteract(tx, ty); return; }
+}
+function plotInteract(tx, ty) {
+  const i = curMap.plots.findIndex(([x, y]) => x === tx && y === ty), p = save.plots[i];
+  if (!p) {
+    if (save.seeds > 0) runDialog([ choose('', 'Ô đất trống. Gieo một hạt sen?', [
+      {label:'Gieo hạt sen', then:[ act(() => { save.seeds--; save.plots[i] = { t:Date.now(), c:Math.floor(Math.random() * 4) }; persist(); updateHud(); chime(523.3, .06); toast('Đã gieo một hạt sen'); }) ]},
+      {label:'Để sau', then:[]} ]) ]);
+    else runDialog([ say('', 'Ô đất trống. Con chưa có hạt sen. Nghe pháp ở Đạo tràng hoặc hỏi cư dân trong làng.') ]);
+    return;
+  }
+  const s = plotStage(p);
+  runDialog([ say('', ['Hạt sen vừa gieo, đất còn ẩm.', 'Một mầm xanh nhú lên khỏi mặt đất.', 'Nụ sen đã nhô cao, sắp nở.', 'Sen nở rồi. Hương thơm lan khắp Vườn Tâm.'][s] + (s < 3 ? ' Trong bản demo, sen lớn lên sau vài phút.' : '')) ]);
 }
 function talkAmitabha() {
   const name = 'Đức Phật A Di Đà';
   if (save.ended) { runDialog([ say(name, 'Ánh sáng này chưa từng rời con. Đi đâu cũng là về.') ]); return; }
-  runDialog([ say(name, 'Con đã đi trọn một vòng cõi Cực Lạc.'),
+  runDialog([ say(name, 'Con đã đi trọn một vòng cõi Cực Lạc, từ bờ sông Mê tới tận đây.'),
     say(name, 'Ánh sáng nơi đây không đến từ ta. Nó vẫn luôn chiếu ra từ chỗ con đang thấy, đang nghe.'),
     say(name, 'Hãy nhìn vào tấm gương này.') ], () => openMirror());
 }
 function openMirror() {
   const m = $('mirrorCanvas'), c = m.getContext('2d'); c.imageSmoothingEnabled = false;
   c.drawImage(makePortrait('player', false), 0, 0);
-  const g = c.createRadialGradient(24, 20, 4, 24, 24, 30); g.addColorStop(0, 'rgba(255,244,214,.0)'); g.addColorStop(1, 'rgba(255,244,214,.45)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48);
+  const g = c.createRadialGradient(24, 20, 4, 24, 24, 30); g.addColorStop(0, 'rgba(255,244,214,0)'); g.addColorStop(1, 'rgba(255,244,214,.45)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48);
   px(c, 24, 19, 1, 1, '#e8706a');
   ui.mirror.hidden = false; save.ended = true; persist(); petalBoost = 3;
   [523.3, 659.3, 784, 1046.5].forEach((f, i) => setTimeout(() => chime(f, .09), i * 600));
@@ -817,36 +1112,57 @@ function openMirror() {
 $('mirrorClose').addEventListener('click', () => { ui.mirror.hidden = true; toast('Cảm ơn con đã ghé thăm'); });
 const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden || !ui.book.hidden;
 
-// ---------- Book ----------
-function openBook() {
-  if (dlg.open || !ui.title.hidden) return;
-  const grid = $('bookGrid'); grid.innerHTML = '';
-  for (const L of LESSONS) {
-    const got = !!save.flags[L.key];
-    const e = document.createElement('div'); e.className = 'entry' + (got ? '' : ' locked');
-    const cnv = document.createElement('canvas'); cnv.width = cnv.height = 48; cnv.className = 'px';
-    const c = cnv.getContext('2d'); c.imageSmoothingEnabled = false;
-    if (got) c.drawImage(makePortrait(L.p, L.p !== 'player'), 0, 0);
-    else { c.fillStyle = '#2a1d33'; c.fillRect(0, 0, 48, 48); pxEllipse(c, 24, 22, 10, 12, '#4a3656'); pxEllipse(c, 24, 50, 22, 16, '#4a3656'); }
-    const d = document.createElement('div');
-    d.innerHTML = '<div class="t"></div><div class="w"></div><div class="q"></div>';
-    d.querySelector('.t').textContent = got ? L.title : 'Chưa nở';
-    d.querySelector('.w').textContent = got ? L.who : 'Hãy đi gặp các vị hoá thân';
-    d.querySelector('.q').textContent = got ? '"' + L.quote + '"' : '';
-    e.append(cnv, d); grid.appendChild(e);
-  }
-  ui.book.hidden = false; chime(587.3, .05);
+// =====================================================================
+// SỔ SEN, SỔ CHIM
+// =====================================================================
+const LESSONS = [
+  {key:'nghephap', p:'player', who:'Đạo tràng · Làng Liên Hoa', title:'Nghe pháp', quote:'Ngồi yên mà nghe. Pháp không ở đâu xa.'},
+  {key:'quanam', p:'quanam', who:'Quán Thế Âm Bồ Tát · Vườn sen', title:'Lắng nghe', quote:'Quay lại nghe chính cái nghe. Lắng nghe trọn vẹn đã là từ bi.'},
+  {key:'thechi', p:'thechi', who:'Đại Thế Chí Bồ Tát · Ao thất bảo', title:'Nhiếp tâm', quote:'Gom sáu căn về một, niệm niệm nối nhau trong sáng.'},
+  {key:'vanthu', p:'vanthu', who:'Văn Thù Bồ Tát · Tàng Kinh Các', title:'Trí tuệ', quote:'Kinh là ngón tay chỉ mặt trăng. Hãy nhìn mặt trăng.'},
+  {key:'dilac', p:'dilac', who:'Di Lặc Bồ Tát · Rừng cây báu', title:'Buông xả', quote:'Gánh ấy vốn không có thật, chỉ là con cứ nắm chặt.'},
+  {key:'phohien', p:'phohien', who:'Phổ Hiền Bồ Tát · Hành lang cầu vồng', title:'Hạnh nguyện', quote:'Thắp đèn biết thắp đèn. Hạnh nguyện lớn làm từ việc nhỏ.'},
+];
+let bookTab = 'lotus';
+function entryEl(got, portrait, title, who, quote, lockedTitle, lockedWho) {
+  const e = document.createElement('div'); e.className = 'entry' + (got ? '' : ' locked');
+  const cnv = document.createElement('canvas'); cnv.width = cnv.height = 48; cnv.className = 'px';
+  const c = cnv.getContext('2d'); c.imageSmoothingEnabled = false;
+  if (got) c.drawImage(portrait, 0, 0);
+  else { c.fillStyle = '#2a1d33'; c.fillRect(0, 0, 48, 48); pxEllipse(c, 24, 22, 10, 12, '#4a3656'); pxEllipse(c, 24, 50, 22, 16, '#4a3656'); }
+  const d = document.createElement('div'); d.innerHTML = '<div class="t"></div><div class="w"></div><div class="q"></div>';
+  d.querySelector('.t').textContent = got ? title : lockedTitle; d.querySelector('.w').textContent = got ? who : lockedWho; d.querySelector('.q').textContent = got ? '"' + quote + '"' : '';
+  e.append(cnv, d); return e;
 }
+function renderBook() {
+  const grid = $('bookGrid'); grid.innerHTML = '';
+  $('tabLotus').setAttribute('aria-pressed', bookTab === 'lotus'); $('tabBird').setAttribute('aria-pressed', bookTab === 'bird');
+  $('bookTitle').textContent = bookTab === 'lotus' ? 'Sổ sen' : 'Sổ chim';
+  if (bookTab === 'lotus') {
+    $('bookCount').textContent = lotusCount() + ' / 6 đóa sen đã nở · cần 5 đóa để mở Chánh điện · ' + save.seeds + ' hạt sen trong túi';
+    LESSONS.forEach(L => grid.appendChild(entryEl(!!save.flags[L.key], makePortrait(L.p, L.p !== 'player'), L.title, L.who, L.quote, 'Chưa nở', 'Hãy đi gặp các vị hoá thân')));
+  } else {
+    $('bookCount').textContent = Object.keys(save.birds).length + ' / 6 loài chim trong Kinh A Di Đà';
+    const where = { benGiac:'Bến Giác', vuonSen:'Vườn sen', ao:'Ao thất bảo', rungChim:'Rừng chim báu', rungCay:'Rừng cây báu' };
+    BIRDS.slice().sort((a, b) => a.kind - b.kind).forEach(b => { const k = BIRD_KINDS[b.kind];
+      grid.appendChild(entryEl(!!save.birds[k.id], makePortrait('bird' + b.kind, false), k.name.replace('Chim ', ''), 'Gặp ở ' + where[b.map], k.line, 'Chưa gặp', 'Nghe kỹ tiếng chim trong các vùng')); });
+  }
+}
+function openBook() { if (dlg.open || !ui.title.hidden) return; renderBook(); ui.book.hidden = false; chime(587.3, .05); }
 $('bookBtn').addEventListener('click', () => ui.book.hidden ? openBook() : (ui.book.hidden = true));
 $('closeBook').addEventListener('click', () => { ui.book.hidden = true; });
+$('tabLotus').addEventListener('click', () => { bookTab = 'lotus'; renderBook(); });
+$('tabBird').addEventListener('click', () => { bookTab = 'bird'; renderBook(); });
 
-// ---------- Meditation hall ----------
+// =====================================================================
+// THIỀN ĐƯỜNG, NGHE PHÁP
+// =====================================================================
 const TRACKS = [
   { id:'vd21', title:'Vấn Đáp Thiền Tông · Tập 21', short:'Tập 21', src:'audio/van-dap-21.mp3' },
   { id:'vd22', title:'Vấn Đáp Thiền Tông · Tập 22', short:'Tập 22', src:'audio/van-dap-22.mp3' },
 ];
 const audio = new Audio(); audio.preload = 'none';
-let curTrack = null, listened = 0, lastT = 0, medit = 0;
+let curTrack = null, listened = 0, lastT = 0, medit = 0, seedAcc = 0;
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function renderTracks() {
   const box = $('tracks'); box.innerHTML = '';
@@ -869,12 +1185,13 @@ function selectTrack(t, play) {
 }
 audio.addEventListener('timeupdate', () => {
   const t = audio.currentTime;
-  if (!audio.paused && t > lastT && t - lastT < 2) listened += t - lastT;
+  if (!audio.paused && t > lastT && t - lastT < 2) { listened += t - lastT; seedAcc += t - lastT; }
   lastT = t;
   if (curTrack) save.pos[curTrack.id] = t;
   $('seek').max = Math.floor(audio.duration || 1200); $('seek').value = Math.floor(t);
   $('time').textContent = fmt(t) + ' / ' + fmt(audio.duration || 1200);
   if (listened >= 60 && !save.flags.nghephap) { save.flags.nghephap = true; persist(); updateHud(); toast('Một đóa sen nở · Nghe pháp'); burst = 1; }
+  if (seedAcc >= 120) { seedAcc -= 120; save.seeds++; persist(); updateHud(); toast('+1 hạt sen · nghe pháp'); }
 });
 setInterval(() => { if (curTrack && !audio.paused) persist(); }, 5000);
 audio.addEventListener('play', () => { $('playBtn').textContent = 'Tạm dừng'; duck(true); });
@@ -896,10 +1213,8 @@ function drawBloom(time) {
   pxEllipse(c, 24, 38, 16, 4, '#3f8a5c'); pxEllipse(c, 24, 37, 14, 3, '#5fae7a');
   const open = Math.round(p * 8), sway = Math.sin(time / 900) * 0.6;
   for (let i = 0; i < 8; i++) {
-    const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), opened = i < open;
-    const ang = opened ? (0.35 + k * 0.33) : 0.12;
-    const x = 24 + side * Math.sin(ang) * 9 + sway, y = 31 - Math.cos(ang) * 8 + k * 0.5;
-    pxEllipse(c, x, y, opened ? 3.5 : 2.5, 6, i < open ? (k === 3 ? '#e07a8a' : '#f2a2b8') : '#e895a8');
+    const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), opened = i < open, ang = opened ? (0.35 + k * 0.33) : 0.12;
+    pxEllipse(c, 24 + side * Math.sin(ang) * 9 + sway, 31 - Math.cos(ang) * 8 + k * 0.5, opened ? 3.5 : 2.5, 6, opened ? (k === 3 ? '#e07a8a' : '#f2a2b8') : '#e895a8');
   }
   pxEllipse(c, 24 + sway, 26, 3, 6, open >= 8 ? '#fff0f4' : '#f2a2b8');
   if (open >= 6) pxEllipse(c, 24 + sway, 31, 2.5, 1.5, '#f7dc8a');
@@ -907,7 +1222,9 @@ function drawBloom(time) {
 let breathPhase = 0;
 setInterval(() => { breathPhase ^= 1; $('breathTxt').textContent = breathPhase ? 'Thở ra' : 'Thở vào'; }, 4000);
 
-// ---------- Ambient sound ----------
+// =====================================================================
+// ÂM THANH NỀN
+// =====================================================================
 let actx = null, master = null, musicOn = true, nextChime = 0;
 function initAudio() { if (actx) return; try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .9; master.connect(actx.destination); } catch (e) { actx = null; } }
 function chime(freq, vol, len) {
@@ -922,13 +1239,19 @@ function chime(freq, vol, len) {
 function bell() { chime(196, .22, 6); chime(392.5, .08, 5); chime(587, .04, 4); }
 function duck(on) { if (master) master.gain.setTargetAtTime(on ? .15 : .9, actx.currentTime, .4); }
 const PENTA = [392, 440, 523.3, 587.3, 659.3, 784, 880];
+const PENTA_LOW = [196, 220, 261.6, 293.7, 329.6];
 function ambientTick(now) {
   if (!actx || !musicOn || !audio.paused) return;
-  if (now > nextChime) { chime(PENTA[Math.floor(Math.random() * PENTA.length)], .035); nextChime = now + 2600 + Math.random() * 3800; }
+  if (now > nextChime) {
+    if (curMap.gray) { chime(PENTA_LOW[Math.floor(Math.random() * PENTA_LOW.length)], .03, 4); nextChime = now + 4500 + Math.random() * 4000; }
+    else { chime(PENTA[Math.floor(Math.random() * PENTA.length)], curMap.outdoor ? .035 : .025); nextChime = now + 2600 + Math.random() * 3800; }
+  }
 }
 $('musicBtn').addEventListener('click', () => { musicOn = !musicOn; $('musicBtn').textContent = 'Nhạc: ' + (musicOn ? 'bật' : 'tắt'); });
 
-// ---------- Input ----------
+// =====================================================================
+// PHÍM BẤM
+// =====================================================================
 const held = new Set();
 const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
 let lastDir = null;
@@ -958,16 +1281,18 @@ $('aBtn').addEventListener('click', () => { if (!ui.title.hidden) startGame(); e
 $('bBtn').addEventListener('click', () => { if (anyPanel()) closeTop(); else if (dlg.open) dialogAdvance(); });
 function heldDir() { if (lastDir && held.has(lastDir)) return lastDir; for (const d of held) return d; return null; }
 
-// ---------- Update ----------
+// =====================================================================
+// CẬP NHẬT
+// =====================================================================
 const SPEED = 5.5;
 function update(dt) {
   dialogTick(dt);
   if (player.moving) {
     player.prog += dt * SPEED;
-    if (player.prog >= 1) { player.moving = false; player.prog = 0; player.fx = player.x; player.fy = player.y; player.step++; showZone(zoneAt(player.x, player.y)); }
+    if (player.prog >= 1) { player.moving = false; player.prog = 0; player.fx = player.x; player.fy = player.y; player.step++; checkExit(); }
     else { player.fx = player.sx + (player.x - player.sx) * player.prog; player.fy = player.sy + (player.y - player.sy) * player.prog; }
   }
-  if (!player.moving && !dlg.open && !anyPanel()) {
+  if (!player.moving && !dlg.open && !anyPanel() && !transitioning) {
     const d = heldDir();
     if (d) {
       player.dir = d; const [dx, dy] = DIRS[d];
@@ -976,27 +1301,28 @@ function update(dt) {
   }
   medit += ((sit ? 1 : 0) - medit) * Math.min(1, dt * 2.5);
   burst = Math.max(0, burst - dt * 0.8);
-}
-
-// ---------- Ambient life ----------
-const petals = Array.from({length:22}, (_, i) => ({ x:Math.random() * 240, y:Math.random() * 160, v:6 + Math.random() * 8, s:Math.random() * 6.28, c:i % 3 === 0 ? '#fff7ea' : (i % 3 === 1 ? '#f2a2b8' : '#f7dc8a') }));
-const motes = Array.from({length:16}, () => ({ x:Math.random() * 240, y:Math.random() * 160, v:2 + Math.random() * 4, s:Math.random() * 6.28 }));
-let petalBoost = save.ended ? 2 : 1, burst = 0;
-const PONDS = [ {x0:2, y0:7, x1:7, y1:11}, {x0:24, y0:7, x1:29, y1:11} ];
-const fish = [];
-PONDS.forEach(p => { for (let i = 0; i < 4; i++) fish.push({ x:(p.x0 + 0.5 + Math.random() * (p.x1 - p.x0)) * T, y:(p.y0 + 0.5 + Math.random() * (p.y1 - p.y0)) * T, a:Math.random() * 6.28, p, c:i % 2 ? '#f08a3c' : '#fff1e0' }); });
-function updateFish(dt) {
   for (const f of fish) {
     f.a += (Math.random() - 0.5) * dt * 2;
-    let nx = f.x + Math.cos(f.a) * dt * 9, ny = f.y + Math.sin(f.a) * dt * 9;
-    const ch = tileAt(Math.floor(nx / T), Math.floor(ny / T));
+    const nx = f.x + Math.cos(f.a) * dt * 9, ny = f.y + Math.sin(f.a) * dt * 9, ch = tileAt(Math.floor(nx / T), Math.floor(ny / T));
     if (ch !== '~' && ch !== 'o') { f.a += Math.PI * (0.6 + Math.random() * 0.8); continue; }
     f.x = nx; f.y = ny;
   }
 }
-let flyer = null, nextFlyer = 6000;
+function spawnFish() {
+  fish.length = 0;
+  if (curMap.gray) return;
+  const water = [];
+  for (let y = 0; y < curMap.h; y++) for (let x = 0; x < curMap.w; x++) if (curMap.g[y][x] === '~') water.push([x, y]);
+  const n = Math.min(10, Math.floor(water.length / 12));
+  for (let i = 0; i < n; i++) { const [x, y] = water[hash(i, curMap.w) % water.length]; fish.push({ x:x * T + 8, y:y * T + 8, a:Math.random() * 6.28, c:i % 2 ? '#f08a3c' : '#fff1e0' }); }
+}
 
-// ---------- Draw ----------
+// =====================================================================
+// VẼ
+// =====================================================================
+const petals = Array.from({length:22}, (_, i) => ({ x:Math.random() * 240, y:Math.random() * 160, v:6 + Math.random() * 8, s:Math.random() * 6.28, c:i % 3 === 0 ? '#fff7ea' : (i % 3 === 1 ? '#f2a2b8' : '#f7dc8a') }));
+const motes = Array.from({length:16}, () => ({ x:Math.random() * 240, y:Math.random() * 160, v:2 + Math.random() * 4, s:Math.random() * 6.28 }));
+let petalBoost = save.ended ? 2 : 1, burst = 0, flyer = null, nextFlyer = 6000;
 let camX = 0, camY = 0;
 const toScreen = (wx, wy) => [Math.round(wx - camX), Math.round(wy - camY)];
 function drawHalo(cx, cy, r, time, a) {
@@ -1004,7 +1330,7 @@ function drawHalo(cx, cy, r, time, a) {
   const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, r); g.addColorStop(0, 'rgba(255,248,224,' + (0.85 * pulse * a) + ')'); g.addColorStop(0.6, 'rgba(247,220,138,' + (0.45 * pulse * a) + ')'); g.addColorStop(1, 'rgba(247,220,138,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
 }
-function drawLotusFlowers(time) {
+function drawWaterLife(time) {
   const x0 = Math.floor(camX / T), y0 = Math.floor(camY / T);
   for (let y = y0; y <= y0 + VH; y++) for (let x = x0; x <= x0 + VW; x++) {
     const ch = tileAt(x, y); if (ch !== '~' && ch !== 'o') continue;
@@ -1015,121 +1341,144 @@ function drawLotusFlowers(time) {
     ctx.fillStyle = 'rgba(180,240,234,.55)'; ctx.fillRect(sx + wave, sy + 4 + (h % 3) * 4, 3, 1);
     if (ch === 'o') {
       const col = LOTUS_COLORS[h % 4], sw = Math.round(Math.sin(time / 800 + h) * 0.8);
-      px(ctx, sx + 6 + sw, sy + 4, 4, 5, col); px(ctx, sx + 4 + sw, sy + 6, 2, 3, col); px(ctx, sx + 10 + sw, sy + 6, 2, 3, col); px(ctx, sx + 7 + sw, sy + 3, 2, 1, col);
-      px(ctx, sx + 7 + sw, sy + 6, 2, 2, C.goldL);
+      px(ctx, sx + 6 + sw, sy + 4, 4, 5, col); px(ctx, sx + 4 + sw, sy + 6, 2, 3, col); px(ctx, sx + 10 + sw, sy + 6, 2, 3, col); px(ctx, sx + 7 + sw, sy + 3, 2, 1, col); px(ctx, sx + 7 + sw, sy + 6, 2, 2, C.goldL);
     }
   }
+  for (const f of fish) { const [sx, sy] = toScreen(f.x, f.y); if (sx < -4 || sy < -4 || sx > 244 || sy > 164) continue; ctx.fillStyle = f.c; ctx.fillRect(sx, sy, 2, 1); ctx.fillRect(sx - Math.round(Math.cos(f.a) * 2), sy - Math.round(Math.sin(f.a)), 1, 1); }
 }
-function drawAmitabha(time) {
-  const [cx, cy0] = toScreen(17 * T, 2 * T); const cy = cy0 - 4;
+function drawBuddha(b, time) {
+  const [cx, cy] = toScreen(b.x, b.y);
   const pulse = 0.5 + 0.15 * Math.sin(time / 700);
   const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 30); g.addColorStop(0, 'rgba(255,247,220,' + (pulse + .3) + ')'); g.addColorStop(1, 'rgba(247,220,138,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill();
-  if (!save.gateOpen) return;
-  pxEllipse(ctx, cx, cy - 6, 11, 11, 'rgba(247,220,138,.8)');
-  pxEllipse(ctx, cx, cy + 10, 11, 13, '#c9563c');
+  pxEllipse(ctx, cx, cy - 6, 11, 11, 'rgba(247,220,138,.8)'); pxEllipse(ctx, cx, cy + 10, 11, 13, '#c9563c');
   px(ctx, cx - 1, cy, 2, 12, '#a8432f'); px(ctx, cx - 3, cy + 6, 6, 3, '#f0c674');
-  pxEllipse(ctx, cx, cy + 15, 13, 4, '#f2a2b8');
-  for (let i = -2; i <= 2; i++) pxEllipse(ctx, cx + i * 5, cy + 13, 3, 4, '#e07a8a');
-  pxEllipse(ctx, cx, cy - 7, 5, 5, '#f0c674');
-  pxEllipse(ctx, cx, cy - 10, 5, 3, '#2f3f73'); px(ctx, cx - 5, cy - 10, 10, 1, '#2f3f73'); pxEllipse(ctx, cx, cy - 13, 2.5, 2.5, '#2f3f73');
+  pxEllipse(ctx, cx, cy + 15, 13, 4, '#f2a2b8'); for (let i = -2; i <= 2; i++) pxEllipse(ctx, cx + i * 5, cy + 13, 3, 4, '#e07a8a');
+  pxEllipse(ctx, cx, cy - 7, 5, 5, '#f0c674'); pxEllipse(ctx, cx, cy - 10, 5, 3, '#2f3f73'); px(ctx, cx - 5, cy - 10, 10, 1, '#2f3f73'); pxEllipse(ctx, cx, cy - 13, 2.5, 2.5, '#2f3f73');
   px(ctx, cx - 3, cy - 7, 2, 1, '#6b4a2a'); px(ctx, cx + 1, cy - 7, 2, 1, '#6b4a2a'); px(ctx, cx, cy - 9, 1, 1, '#e8706a');
 }
+function drawSmoke(time, anchor, strong) {
+  const [ax, ay] = toScreen(anchor.x, anchor.y);
+  for (let i = 0; i < (strong ? 10 : 5); i++) {
+    const t = ((time / 2600) + i / (strong ? 10 : 5)) % 1, x = ax + Math.sin(t * 6 + i) * (2 + t * 5), y = ay + 2 - t * 26;
+    ctx.fillStyle = 'rgba(240,235,230,' + (0.45 * (1 - t)) + ')'; ctx.fillRect(Math.round(x), Math.round(y), t > .5 ? 2 : 1, 1);
+  }
+  const fl = 0.7 + 0.3 * Math.sin(time / 90) * Math.sin(time / 37);
+  for (const ox of [3, 13]) { drawHalo(ax - 8 + ox, ay + 6, strong ? 9 : 5, time, fl * (strong ? 1 : 0.6)); px(ctx, ax - 8 + ox, ay + 5, 1, 2, '#ffd27a'); }
+}
+function drawBoat(b, time) {
+  const [sx, sy0] = toScreen(b.x * T, b.y * T), sy = sy0 + Math.round(Math.sin(time / 700));
+  pxEllipse(ctx, sx + 16, sy + 12, 15, 4, '#6e4a2e'); pxEllipse(ctx, sx + 16, sy + 10, 14, 3, '#9a6a44'); px(ctx, sx + 4, sy + 9, 24, 1, '#c9a06a');
+  px(ctx, sx + 15, sy - 10, 1, 20, C.woodD); ctx.fillStyle = '#f3e6c8'; ctx.beginPath(); ctx.moveTo(sx + 16, sy - 9); ctx.lineTo(sx + 26, sy + 6); ctx.lineTo(sx + 16, sy + 6); ctx.closePath(); ctx.fill();
+}
+function drawPlots(time) {
+  if (!curMap.plots) return;
+  curMap.plots.forEach(([x, y], i) => {
+    const p = save.plots[i]; if (!p) return;
+    const s = plotStage(p), [sx, sy] = toScreen(x * T, y * T);
+    if (s === 0) { px(ctx, sx + 7, sy + 7, 2, 2, '#c9a06a'); }
+    if (s >= 1) { px(ctx, sx + 7, sy + 4, 2, 6, C.jadeD); pxEllipse(ctx, sx + 5, sy + 8, 3, 2, C.jade); pxEllipse(ctx, sx + 11, sy + 7, 3, 2, C.jadeL); }
+    if (s === 2) pxEllipse(ctx, sx + 8, sy + 3, 2, 3, LOTUS_COLORS[p.c]);
+    if (s === 3) { const col = LOTUS_COLORS[p.c]; px(ctx, sx + 6, sy, 4, 5, col); px(ctx, sx + 4, sy + 2, 2, 3, col); px(ctx, sx + 10, sy + 2, 2, 3, col); px(ctx, sx + 7, sy + 2, 2, 2, C.goldL);
+      if ((time / 400 + i) % 3 < 1) px(ctx, sx + 3 + (i * 5) % 10, sy - 2, 1, 1, '#fff'); }
+  });
+}
+function drawLanterns(time) {
+  for (let y = 0; y < curMap.h; y++) for (let x = 0; x < curMap.w; x++) {
+    if (curMap.g[y][x] !== 'l' || !save.lit[x + '_' + y]) continue;
+    const [sx, sy] = toScreen(x * T, y * T);
+    drawHalo(sx + 8, sy + 4, 12, time, 0.9); px(ctx, sx + 5, sy + 2, 6, 5, '#ffd27a'); px(ctx, sx + 6, sy + 3, 4, 3, '#fff2c0');
+  }
+}
+function drawMemory(m, time) {
+  const [sx, sy] = toScreen(m.x * T, m.y * T), bob = Math.sin(time / 500 + m.x) * 2;
+  drawHalo(sx + 8, sy + 6 + bob, 10, time, 1); px(ctx, sx + 7, sy + 5 + Math.round(bob), 3, 3, '#fffbe8');
+}
 function dayTint() {
+  if (curMap.gray) return 'rgba(60,60,80,0.25)';
+  if (!curMap.outdoor) return 'rgba(255,214,160,0.08)';
   if (save.ended || save.gateOpen) return 'rgba(236,140,170,0.16)';
   const n = lotusCount();
   return n >= 4 ? 'rgba(255,160,100,0.16)' : n >= 2 ? 'rgba(255,200,130,0.12)' : 'rgba(255,240,200,0.07)';
 }
 function drawLight(time) {
-  // god rays
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
-    const x = ((time / 90 + i * 110) % 380) - 120;
-    const g = ctx.createLinearGradient(x, 0, x + 60, 160); g.addColorStop(0, 'rgba(255,236,190,0.10)'); g.addColorStop(1, 'rgba(255,236,190,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 26 + i * 6, 0); ctx.lineTo(x + 96 + i * 6, 160); ctx.lineTo(x + 60, 160); ctx.closePath(); ctx.fill();
+  if (curMap.outdoor && !curMap.gray && !curMap.cloud) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const x = ((time / 90 + i * 110) % 380) - 120, g = ctx.createLinearGradient(x, 0, x + 60, 160); g.addColorStop(0, 'rgba(255,236,190,0.10)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 26 + i * 6, 0); ctx.lineTo(x + 96 + i * 6, 160); ctx.lineTo(x + 60, 160); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
   }
-  ctx.restore();
+  if (curMap.gray) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = 0.85; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, 240, 160); ctx.restore(); }
   ctx.fillStyle = dayTint(); ctx.fillRect(0, 0, 240, 160);
-  // motes
   for (const m of motes) {
-    const y = (m.y - time / 1000 * m.v + 1600) % 165 - 3, x = m.x + Math.sin(time / 1300 + m.s) * 5;
-    const a = 0.35 + 0.35 * Math.sin(time / 400 + m.s);
-    ctx.fillStyle = 'rgba(255,240,190,' + a + ')'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    const y = (m.y - time / 1000 * m.v + 1600) % 165 - 3, x = m.x + Math.sin(time / 1300 + m.s) * 5, a = 0.35 + 0.35 * Math.sin(time / 400 + m.s);
+    ctx.fillStyle = curMap.gray ? 'rgba(220,220,230,' + a * 0.6 + ')' : 'rgba(255,240,190,' + a + ')'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
   }
-  // vignette
-  const v = ctx.createRadialGradient(120, 80, 60, 120, 80, 150); v.addColorStop(0, 'rgba(27,19,34,0)'); v.addColorStop(1, 'rgba(27,19,34,0.35)');
+  const v = ctx.createRadialGradient(120, 80, 60, 120, 80, 150); v.addColorStop(0, 'rgba(27,19,34,0)'); v.addColorStop(1, curMap.gray ? 'rgba(20,20,30,0.55)' : 'rgba(27,19,34,0.35)');
   ctx.fillStyle = v; ctx.fillRect(0, 0, 240, 160);
 }
-function drawSmoke(time, strong) {
-  const [ax, ay] = toScreen(16 * T + 8, 9 * T);
-  for (let i = 0; i < (strong ? 10 : 5); i++) {
-    const t = ((time / 2600) + i / (strong ? 10 : 5)) % 1;
-    const x = ax + Math.sin(t * 6 + i) * (2 + t * 5), y = ay + 2 - t * 26;
-    ctx.fillStyle = 'rgba(240,235,230,' + (0.45 * (1 - t)) + ')'; ctx.fillRect(Math.round(x), Math.round(y), t > .5 ? 2 : 1, 1);
-  }
-  const fl = 0.7 + 0.3 * Math.sin(time / 90) * Math.sin(time / 37);
-  for (const ox of [3, 13]) { drawHalo(ax - 8 + ox, ay + 4, strong ? 9 : 5, time, fl * (strong ? 1 : 0.6)); px(ctx, ax - 8 + ox, ay + 3, 1, 2, '#ffd27a'); }
-}
 function draw(time) {
-  const ppx = player.fx * T, ppy = player.fy * T;
-  camX = Math.round(Math.max(0, Math.min(MW * T - VW * T, ppx + 8 - VW * T / 2)));
-  camY = Math.round(Math.max(0, Math.min(MH * T - VH * T, ppy + 8 - VH * T / 2)));
-  ctx.drawImage(mapCanvas, camX, camY, VW * T, VH * T, 0, 0, VW * T, VH * T);
-  drawLotusFlowers(time);
-  for (const f of fish) { const [sx, sy] = toScreen(f.x, f.y); if (sx < -4 || sy < -4 || sx > 244 || sy > 164) continue; ctx.fillStyle = f.c; ctx.fillRect(sx, sy, 2, 1); ctx.fillRect(sx - Math.round(Math.cos(f.a) * 2), sy - Math.round(Math.sin(f.a) * 1), 1, 1); }
-  drawAmitabha(time);
-  drawSmoke(time, medit > 0.3);
+  const ppx = player.fx * T, ppy = player.fy * T, mw = curMap.w * T, mh = curMap.h * T;
+  camX = mw <= VW * T ? Math.round((mw - VW * T) / 2) : Math.round(Math.max(0, Math.min(mw - VW * T, ppx + 8 - VW * T / 2)));
+  camY = mh <= VH * T ? Math.round((mh - VH * T) / 2) : Math.round(Math.max(0, Math.min(mh - VH * T, ppy + 8 - VH * T / 2)));
+  ctx.fillStyle = curMap.cloud ? '#a9c8ea' : '#120a1a'; ctx.fillRect(0, 0, 240, 160);
+  ctx.drawImage(mapCanvas, -camX, -camY);
+  drawWaterLife(time);
+  if (curMap.boat && !(curMap.id === 'song' && save.flags.crossed)) drawBoat(curMap.boat, time);
+  if (curMap.glow) { const [gx, gy] = toScreen(curMap.glow.x, curMap.glow.y); drawHalo(gx, gy, save.gateOpen ? 34 : 22, time, save.gateOpen ? 1 : 0.6); }
+  if (curMap.buddha) drawBuddha(curMap.buddha, time);
+  if (curMap.incense) drawSmoke(time, curMap.incense, medit > 0.3);
+  drawPlots(time); drawLanterns(time);
   const list = [];
-  NPCS.forEach(n => {
-    const bob = Math.round(Math.sin(time / 600 + n.x) * 0.6 + 0.4);
-    list.push({ y:n.y * T, f:() => {
-      const [sx, sy] = toScreen(n.x * T, n.y * T);
-      pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.18)');
-      if (n.shine()) drawHalo(sx + 8, sy - 3 - bob, 11, time, 1);
-      ctx.drawImage(sprites[n.id][n.dir][0], sx, sy - 9 - bob);
-    }});
+  entities().forEach(e => {
+    if (e.talk) {
+      const bob = Math.round(Math.sin(time / 600 + e.x) * 0.6 + 0.4);
+      list.push({ y:e.y * T, f:() => { const [sx, sy] = toScreen(e.x * T, e.y * T); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.18)'); if (e.shine()) drawHalo(sx + 8, sy - 3 - bob, 11, time, 1); ctx.drawImage(sprites[e.id][e.dir][0], sx, sy - 9 - bob); } });
+    } else if (e.kind !== undefined) {
+      const bob = Math.floor((time / 300 + e.x) % 2);
+      list.push({ y:e.y * T, f:() => { const [sx, sy] = toScreen(e.x * T, e.y * T); ctx.drawImage(sprites.bird[e.kind], sx, sy - 3 - bob); } });
+    } else list.push({ y:e.y * T, f:() => drawMemory(e, time) });
   });
-  BIRDS.forEach((b, i) => { const bob = Math.floor((time / 300 + i) % 2); list.push({ y:b.y * T, f:() => { const [sx, sy] = toScreen(b.x * T, b.y * T); ctx.drawImage(sprites.bird[b.kind], sx, sy - 3 - bob); } }); });
   const frame = player.moving ? (player.prog < .5 ? 1 + (player.step % 2) : 0) : 0;
   list.push({ y:ppy, f:() => {
     if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage(sprites.playerSeat, sx, sy - 9); return; }
-    const [sx, sy] = toScreen(ppx, ppy);
-    pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)');
-    ctx.drawImage(sprites.player[player.dir][frame], sx, sy - 10);
+    const [sx, sy] = toScreen(ppx, ppy); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(sprites.player[player.dir][frame], sx, sy - 10);
   }});
   list.sort((a, b) => a.y - b.y).forEach(e => e.f());
   drawLight(time);
-  // meditation darkness
   if (medit > 0.01 && sit) {
     const [sx, sy] = toScreen(sit.x * T + 8, sit.y * T);
     const g = ctx.createRadialGradient(sx, sy, 12, sx, sy, 100); g.addColorStop(0, 'rgba(18,10,26,0)'); g.addColorStop(1, 'rgba(18,10,26,' + (0.75 * medit) + ')');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 160);
   }
-  // petals
-  for (let i = 0; i < Math.min(60, petals.length * petalBoost + Math.round(burst * 30)); i++) {
+  if (curMap.outdoor && !curMap.gray) for (let i = 0; i < Math.min(60, petals.length * petalBoost + Math.round(burst * 30)); i++) {
     const p = petals[i % petals.length], off = Math.floor(i / petals.length) * 53;
     const x = (p.x + off + Math.sin(time / 1000 + p.s) * 6 + 240) % 240, y = (p.y + off + time / 1000 * p.v) % 170 - 5;
     ctx.fillStyle = p.c; ctx.fillRect(Math.round(x), Math.round(y), 2, 1); ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1);
   }
   if (burst > 0) { ctx.fillStyle = 'rgba(255,244,214,' + (burst * 0.25) + ')'; ctx.fillRect(0, 0, 240, 160); }
-  // flying bird
-  if (flyer) {
-    flyer.x += 0.6; const wing = Math.floor(time / 160) % 2;
-    ctx.fillStyle = 'rgba(43,29,46,.55)'; ctx.fillRect(Math.round(flyer.x), Math.round(flyer.y), 1, 1);
-    ctx.fillRect(Math.round(flyer.x) - 2, Math.round(flyer.y) - wing, 2, 1); ctx.fillRect(Math.round(flyer.x) + 1, Math.round(flyer.y) - wing, 2, 1);
-    if (flyer.x > 250) flyer = null;
-  } else if (time > nextFlyer) { flyer = { x:-6, y:12 + Math.random() * 40 }; nextFlyer = time + 9000 + Math.random() * 9000; }
-  // talk hint
-  if (!dlg.open && !anyPanel() && !player.moving) {
+  if (curMap.outdoor) {
+    if (flyer) {
+      flyer.x += 0.6; const wing = Math.floor(time / 160) % 2;
+      ctx.fillStyle = 'rgba(43,29,46,.55)'; ctx.fillRect(Math.round(flyer.x), Math.round(flyer.y), 1, 1); ctx.fillRect(Math.round(flyer.x) - 2, Math.round(flyer.y) - wing, 2, 1); ctx.fillRect(Math.round(flyer.x) + 1, Math.round(flyer.y) - wing, 2, 1);
+      if (flyer.x > 250) flyer = null;
+    } else if (time > nextFlyer) { flyer = { x:-6, y:12 + Math.random() * 40 }; nextFlyer = time + 9000 + Math.random() * 9000; }
+  }
+  if (!dlg.open && !anyPanel() && !player.moving && !transitioning) {
     const [dx, dy] = DIRS[player.dir], tx = player.x + dx, ty = player.y + dy, ch = tileAt(tx, ty);
-    if (npcAt(tx, ty) || ch === 'C' || ch === 'I' || (ch === 'g' && !save.gateOpen) || ch === 'A') {
-      const [sx, sy] = toScreen(ppx, ppy); const bx = sx + 11, by = sy - 17 + Math.floor((time / 250) % 2);
+    const hint = npcAt(tx, ty) || 'CIABVpE'.includes(ch) || (ch === 'g' && !save.gateOpen) || (ch === 'l' && !save.lit[tx + '_' + ty]) || (ch === 'D' && !exitAt(tx, ty));
+    if (hint) {
+      const [sx, sy] = toScreen(ppx, ppy), bx = sx + 11, by = sy - 17 + Math.floor((time / 250) % 2);
       px(ctx, bx, by, 7, 6, C.paper); px(ctx, bx + 1, by + 2, 1, 1, C.ink); px(ctx, bx + 3, by + 2, 1, 1, C.ink); px(ctx, bx + 5, by + 2, 1, 1, C.ink); px(ctx, bx + 1, by + 6, 2, 1, C.paper);
     }
   }
 }
 
-// ---------- Title scene ----------
+// =====================================================================
+// MÀN MỞ ĐẦU
+// =====================================================================
 const clouds = Array.from({length:6}, (_, i) => ({ x:i * 50 + Math.random() * 30, y:10 + Math.random() * 40, w:18 + Math.random() * 22, v:2 + Math.random() * 3 }));
 function drawTitle(time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 160); sky.addColorStop(0, '#f7d9a8'); sky.addColorStop(0.55, '#f6c49a'); sky.addColorStop(1, '#e9a0a0');
@@ -1139,15 +1488,9 @@ function drawTitle(time) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.28 + Math.sin(time / 3000) * 0.04; ctx.fillStyle = 'rgba(255,240,200,0.07)'; ctx.beginPath(); ctx.moveTo(120, 70); ctx.lineTo(120 + Math.cos(a - .05) * 200, 70 + Math.sin(a - .05) * 200); ctx.lineTo(120 + Math.cos(a + .05) * 200, 70 + Math.sin(a + .05) * 200); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-  // far mountains
   ctx.fillStyle = 'rgba(214,150,160,.55)';
   for (let x = 0; x < 240; x++) { const h = 22 + Math.sin(x / 19) * 7 + Math.sin(x / 7) * 2; ctx.fillRect(x, 100 - h, 1, h); }
-  // clouds
-  for (const c of clouds) {
-    const x = ((c.x + time / 1000 * c.v) % 300) - 40;
-    pxEllipse(ctx, x, c.y, c.w / 2, 4, 'rgba(255,250,240,.9)'); pxEllipse(ctx, x + c.w / 4, c.y - 3, c.w / 4, 4, 'rgba(255,250,240,.9)'); pxEllipse(ctx, x - c.w / 5, c.y + 1, c.w / 5, 3, 'rgba(255,250,240,.9)');
-  }
-  // tam quan gate
+  for (const c of clouds) { const x = ((c.x + time / 1000 * c.v) % 300) - 40; pxEllipse(ctx, x, c.y, c.w / 2, 4, 'rgba(255,250,240,.9)'); pxEllipse(ctx, x + c.w / 4, c.y - 3, c.w / 4, 4, 'rgba(255,250,240,.9)'); pxEllipse(ctx, x - c.w / 5, c.y + 1, c.w / 5, 3, 'rgba(255,250,240,.9)'); }
   const gx = 120, gy = 98;
   const roof = (cx, y, w) => { px(ctx, cx - w / 2, y, w, 4, C.roof); px(ctx, cx - w / 2 - 3, y + 3, w + 6, 2, C.roofL); px(ctx, cx - w / 2 - 4, y + 2, 2, 2, C.gold); px(ctx, cx + w / 2 + 2, y + 2, 2, 2, C.gold); px(ctx, cx - w / 2, y + 5, w, 1, C.gold); };
   px(ctx, gx - 52, gy - 16, 104, 2, C.goldD);
@@ -1159,7 +1502,6 @@ function drawTitle(time) {
     if (ox === 0) { roof(cx, top - 8, w - 8); px(ctx, cx - 6, top + 8, 12, 5, C.goldL); px(ctx, cx - 5, top + 9, 10, 3, C.red); }
   }
   const glowG = ctx.createRadialGradient(gx, gy + 6, 2, gx, gy + 6, 16); glowG.addColorStop(0, 'rgba(255,244,214,.9)'); glowG.addColorStop(1, 'rgba(255,244,214,0)'); ctx.fillStyle = glowG; ctx.fillRect(gx - 16, gy - 10, 32, 32);
-  // pond foreground
   px(ctx, 0, 116, 240, 44, C.water);
   for (let i = 0; i < 18; i++) { const x = (i * 37 + Math.floor(time / 90)) % 260 - 10; px(ctx, x, 120 + (i * 7) % 36, 6, 1, C.waterL); }
   px(ctx, 0, 116, 240, 2, C.waterD); px(ctx, 104, 116, 32, 44, 'rgba(255,244,214,.35)');
@@ -1170,30 +1512,35 @@ function drawTitle(time) {
     const col = LOTUS_COLORS[i % 4]; px(ctx, x - 2 + sw, y - 4, 4, 5, col); px(ctx, x - 4 + sw, y - 2, 2, 3, col); px(ctx, x + 2 + sw, y - 2, 2, 3, col); px(ctx, x - 1 + sw, y - 5, 2, 1, col);
   }
   for (const m of motes) { const y = (m.y - time / 1000 * m.v * 2 + 1600) % 165, x = m.x + Math.sin(time / 1300 + m.s) * 5; ctx.fillStyle = 'rgba(255,250,230,' + (0.5 + 0.4 * Math.sin(time / 300 + m.s)) + ')'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
-  for (let i = 0; i < petals.length; i++) { const p = petals[i]; const x = (p.x + Math.sin(time / 1000 + p.s) * 6 + 240) % 240, y = (p.y + time / 1000 * p.v) % 170 - 5; ctx.fillStyle = p.c; ctx.fillRect(Math.round(x), Math.round(y), 2, 1); }
+  for (const p of petals) { const x = (p.x + Math.sin(time / 1000 + p.s) * 6 + 240) % 240, y = (p.y + time / 1000 * p.v) % 170 - 5; ctx.fillStyle = p.c; ctx.fillRect(Math.round(x), Math.round(y), 2, 1); }
 }
 
-// ---------- Start / loop ----------
+// =====================================================================
+// BẮT ĐẦU
+// =====================================================================
 function startGame() {
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
-  bell();
   ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud();
-  if (save.player) { player.x = player.fx = save.player.x; player.y = player.fy = save.player.y; }
-  currentZone = ''; showZone(zoneAt(player.x, player.y));
-  if (!save.flags.metDiaTang) setTimeout(() => runDialog([ say('', 'Tiếng chuông ngân xa. Con mở mắt ra, trước mặt là cổng vào cõi Cực Lạc: đất vàng ròng, mưa hoa nhè nhẹ.'), say('', 'Có một vị sư cầm tích trượng đứng bên đường. Hãy đến gần và bấm Space để chào ngài.') ]), 700);
+  enterMap(save.map in MAPS ? save.map : 'song', save.player.x, save.player.y, player.dir);
+  if (curMap.gray) chime(196, .12, 5); else bell();
+  if (!save.flags.started) {
+    save.flags.started = true; persist();
+    setTimeout(() => runDialog([ say('', 'Con đứng bên bờ sông Mê. Trời xám, gió lạnh, mặt nước mênh mông không thấy bờ bên kia.'),
+      say('', 'Hình như con đã đánh rơi vài thứ quanh đây, chỗ có ánh sáng le lói. Hãy nhặt lại, rồi tìm người lái đò ở bến.') ]), 700);
+  }
 }
 $('startBtn').addEventListener('click', startGame);
-$('resetBtn').addEventListener('click', () => { save = fresh(); persist(); paintMap(); petalBoost = 1; $('resetBtn').hidden = true; player.x = player.fx = 16; player.y = player.fy = 20; player.dir = 'up'; startGame(); });
-if (save.flags.metDiaTang) { $('resetBtn').hidden = false; $('startBtn').textContent = 'Tiếp tục hành trình'; }
-setInterval(() => { if (ui.title.hidden) { save.player = { x:player.x, y:player.y }; persist(); } }, 4000);
+$('resetBtn').addEventListener('click', () => { save = fresh(); persist(); petalBoost = 1; $('resetBtn').hidden = true; player.dir = 'up'; startGame(); });
+if (save.flags.started) { $('resetBtn').hidden = false; $('startBtn').textContent = 'Tiếp tục hành trình'; }
+setInterval(() => { if (ui.title.hidden && !transitioning) { save.player = { x:player.x, y:player.y }; save.map = curMap.id; persist(); } }, 4000);
 
 buildSprites(); paintMap(); updateHud();
-window.__cucLac = { player, save:() => save };
+window.__cucLac = { player, save:() => save, maps:MAPS, cur:() => curMap, warp:(id, x, y) => enterMap(id, x, y, 'down'), npcs:NPCS, birds:BIRDS, memories:MEMORIES };
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!ui.title.hidden) drawTitle(now);
-  else { update(dt); updateFish(dt); draw(now); ambientTick(now); if (!ui.hall.hidden) drawBloom(now); }
+  else { update(dt); draw(now); ambientTick(now); if (!ui.hall.hidden) drawBloom(now); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
