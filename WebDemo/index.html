@@ -130,6 +130,25 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 .book .tab[aria-pressed="true"]{background:var(--seal);border-color:var(--seal);color:var(--paper)}
 .book .count{font-size:12px;color:#7a6650}
 .seeds .seed{display:inline-block;width:8px;height:10px;border-radius:50% 50% 45% 45%;background:#c9a06a;box-shadow:inset -2px -2px 0 #8a6a3a}
+.account{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--lacquer-2);border:1px solid var(--gold-deep);border-radius:8px;padding:10px 12px}
+.account img{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold-deep);object-fit:cover;background:var(--lacquer-3)}
+.acct-who{min-width:0}
+.acct-who .n{font-weight:600;color:var(--gold-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-who .note{font-size:12px;color:var(--muted)}
+.reg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.reg label{font-size:12px;color:var(--muted)}
+.reg input{font:inherit;font-size:14px;width:150px;max-width:100%;background:var(--lacquer);color:var(--paper);border:1px solid var(--gold-deep);border-radius:4px;padding:4px 8px}
+.robes{display:flex;gap:4px}
+.robe{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.robe[aria-checked="true"]{border-color:var(--paper);box-shadow:0 0 0 2px var(--gold)}
+.reg .btn{padding:4px 10px}
+@media (max-width:620px){.account{grid-template-columns:auto 1fr}.reg{grid-column:1/-1;justify-content:flex-start}}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag-name{position:absolute;transform:translate(-50%,-100%);font-size:clamp(9px,1.7vw,12px);font-weight:600;color:var(--paper);background:rgba(27,19,34,.72);border-radius:3px;padding:0 5px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+.tag-name.bow::after{content:" · chắp tay";color:var(--gold-soft)}
+.friend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9a9a9a;margin-right:4px;vertical-align:middle}
+.friend .dot.on{background:#5fae7a;box-shadow:0 0 0 2px rgba(95,174,122,.3)}
+.book .robeDot{width:52px;aspect-ratio:1;border-radius:4px;border:2px solid var(--gold-deep)}
 </style>
 
 <div class="wrap">
@@ -137,6 +156,17 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
     <h1>Cõi Tây Phương Cực Lạc</h1>
     <span class="tag">BẢN DEMO · THẾ GIỚI MỞ RỘNG</span>
   </header>
+
+  <section class="account" id="account" aria-label="Tài khoản">
+    <img id="acctAvatar" alt="" hidden>
+    <div class="acct-who"><div class="n" id="acctName">Đang kiểm tra tài khoản...</div><div class="note" id="acctNote">Tiến trình đang lưu trên máy này.</div></div>
+    <form class="reg" id="regForm">
+      <label for="phapDanh" id="regLabel">Pháp danh</label>
+      <input id="phapDanh" maxlength="24" placeholder="Ví dụ: Tâm An" autocomplete="off">
+      <div class="robes" id="robes" role="radiogroup" aria-label="Màu áo"></div>
+      <button class="btn" type="submit" id="regSave">Lưu hồ sơ</button>
+    </form>
+  </section>
 
   <div class="stage" id="stage">
     <canvas id="game" width="240" height="160" aria-label="Màn hình game"></canvas>
@@ -146,8 +176,11 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       <button class="pill" id="bookBtn" type="button">Sổ</button>
     </div>
     <div class="hud-right" id="hudRight" hidden>
+      <span class="pill" id="onlinePill" hidden></span>
+      <button class="pill" id="bowBtn" type="button" hidden>Chắp tay</button>
       <button class="pill" id="musicBtn" type="button">Nhạc: bật</button>
     </div>
+    <div class="tags" id="tags" aria-hidden="true"></div>
     <div class="zone" id="zone" style="opacity:0"></div>
     <div class="toast" id="toast" style="opacity:0"></div>
     <div class="fade" id="fade" aria-live="polite"></div>
@@ -186,7 +219,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
     </div>
 
     <div class="book" id="book" hidden role="dialog" aria-label="Sổ sen và sổ chim">
-      <header><h2 id="bookTitle">Sổ sen</h2><div class="tabs"><button class="tab" id="tabLotus" type="button" aria-pressed="true">Sổ sen</button><button class="tab" id="tabBird" type="button" aria-pressed="false">Sổ chim</button><button class="close" id="closeBook" type="button">Gấp sổ</button></div></header>
+      <header><h2 id="bookTitle">Sổ sen</h2><div class="tabs"><button class="tab" id="tabLotus" type="button" aria-pressed="true">Sổ sen</button><button class="tab" id="tabBird" type="button" aria-pressed="false">Sổ chim</button><button class="tab" id="tabFriend" type="button" aria-pressed="false">Đạo hữu</button><button class="close" id="closeBook" type="button">Gấp sổ</button></div></header>
       <div class="count" id="bookCount"></div>
       <div class="grid" id="bookGrid"></div>
     </div>
@@ -225,7 +258,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
   <section class="info">
     <div>
       <h3>Cách chơi</h3>
-      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ bằng <kbd>Q</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
+      <p>Đi bằng <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Nói chuyện, ngồi bồ đoàn bằng <kbd>Space</kbd>. Mở sổ bằng <kbd>Q</kbd>. Chắp tay chào đạo hữu bằng <kbd>E</kbd>. Đóng bằng <kbd>Esc</kbd>.</p>
     </div>
     <div>
       <h3>Mục tiêu</h3>
@@ -436,7 +469,28 @@ const SAVE_KEY = 'cuc-lac-save-v2';
 const fresh = () => ({ map:'song', player:{x:4, y:15}, flags:{}, gateOpen:false, ended:false, pos:{}, birds:{}, seeds:0, plots:[], lit:{}, memories:{} });
 let save = fresh();
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.flags) save = Object.assign(fresh(), s); } catch (e) {}
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+// Lưu theo tài khoản Claude (khi có), luôn lưu thêm trên máy này
+let cloud = null, lastCloudJson = '', cloudTimer = 0, cloudBusy = false, lastPlayerKey = '';
+const persist = () => {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(flushCloud, 2500); }
+};
+async function flushCloud() {
+  if (!cloud) return;
+  if (cloudBusy) { clearTimeout(cloudTimer); cloudTimer = setTimeout(flushCloud, 1500); return; }
+  cloudBusy = true;
+  try {
+    const j = JSON.stringify(save);
+    if (j !== lastCloudJson) { await cloud.saveRef.set({ json:j, v:2 }); lastCloudJson = j; }
+    if (save.profile) {
+      const summary = { name:save.profile.name, robe:save.profile.robe, lotus:lotusCount(), birds:Object.keys(save.birds).length, zone:curMap.name, ended:!!save.ended };
+      const key = JSON.stringify(summary);
+      if (key !== lastPlayerKey) { await cloud.playerRef.set(Object.assign({ at:Date.now() }, summary)); lastPlayerKey = key; }
+    }
+  } catch (e) {
+    if (e && e.code === 'invalid_argument') { cloud = null; renderAccount(); }
+  } finally { cloudBusy = false; }
+}
 const LOTUS_KEYS = ['nghephap','quanam','thechi','vanthu','dilac','phohien'];
 const lotusCount = () => LOTUS_KEYS.filter(k => save.flags[k]).length;
 const NEED = 5;
@@ -700,6 +754,19 @@ function buildSprites() {
   sprites.playerSeat = makeSprite(seat, PALS.player, null);
   sprites.bird = BIRD_KINDS.map(b => makeSprite(BIRD, {k:C.ink, w:b.w, b:C.ink, o:b.o}, null));
 }
+const ROBES = [['#6a8fc7','#4c6ea3','Lam'],['#8a6a4a','#6a4e34','Nâu'],['#e8b84a','#b8862b','Vàng'],['#e8e2d6','#bdb6a8','Trắng'],['#7a7f8a','#5a5f6a','Xám'],['#b8423a','#8e2f2a','Đỏ']];
+const robeSets = {};
+function playerSet(ri) {
+  ri = (ri >= 0 && ri < ROBES.length) ? ri : 0;
+  if (robeSets[ri]) return robeSets[ri];
+  const pal = Object.assign({}, PALS.player, { r:ROBES[ri][0], R:ROBES[ri][1] }), set = {};
+  for (const d of ['down','up','left','right']) set[d] = [0,1,2].map(f => makeSprite(variant(d, f), pal, null));
+  const seat = BASE.slice(0, 12).concat(SEAT); while (seat.length < 24) seat.push('................');
+  set.seat = makeSprite(seat, pal, null);
+  return robeSets[ri] = set;
+}
+const myRobe = () => (save.profile && save.profile.robe) || 0;
+const mySet = () => playerSet(myRobe());
 
 // =====================================================================
 // CHÂN DUNG 48 x 48
@@ -1103,7 +1170,7 @@ function talkAmitabha() {
 }
 function openMirror() {
   const m = $('mirrorCanvas'), c = m.getContext('2d'); c.imageSmoothingEnabled = false;
-  c.drawImage(makePortrait('player', false), 0, 0);
+  applyRobePortrait(); c.drawImage(makePortrait('player', false), 0, 0);
   const g = c.createRadialGradient(24, 20, 4, 24, 24, 30); g.addColorStop(0, 'rgba(255,244,214,0)'); g.addColorStop(1, 'rgba(255,244,214,.45)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48);
   px(c, 24, 19, 1, 1, '#e8706a');
   ui.mirror.hidden = false; save.ended = true; persist(); petalBoost = 3;
@@ -1136,8 +1203,9 @@ function entryEl(got, portrait, title, who, quote, lockedTitle, lockedWho) {
 }
 function renderBook() {
   const grid = $('bookGrid'); grid.innerHTML = '';
-  $('tabLotus').setAttribute('aria-pressed', bookTab === 'lotus'); $('tabBird').setAttribute('aria-pressed', bookTab === 'bird');
-  $('bookTitle').textContent = bookTab === 'lotus' ? 'Sổ sen' : 'Sổ chim';
+  $('tabLotus').setAttribute('aria-pressed', bookTab === 'lotus'); $('tabBird').setAttribute('aria-pressed', bookTab === 'bird'); $('tabFriend').setAttribute('aria-pressed', bookTab === 'friend');
+  $('bookTitle').textContent = bookTab === 'lotus' ? 'Sổ sen' : bookTab === 'bird' ? 'Sổ chim' : 'Đạo hữu';
+  if (bookTab === 'friend') { renderFriends(grid); return; }
   if (bookTab === 'lotus') {
     $('bookCount').textContent = lotusCount() + ' / 6 đóa sen đã nở · cần 5 đóa để mở Chánh điện · ' + save.seeds + ' hạt sen trong túi';
     LESSONS.forEach(L => grid.appendChild(entryEl(!!save.flags[L.key], makePortrait(L.p, L.p !== 'player'), L.title, L.who, L.quote, 'Chưa nở', 'Hãy đi gặp các vị hoá thân')));
@@ -1153,6 +1221,23 @@ $('bookBtn').addEventListener('click', () => ui.book.hidden ? openBook() : (ui.b
 $('closeBook').addEventListener('click', () => { ui.book.hidden = true; });
 $('tabLotus').addEventListener('click', () => { bookTab = 'lotus'; renderBook(); });
 $('tabBird').addEventListener('click', () => { bookTab = 'bird'; renderBook(); });
+$('tabFriend').addEventListener('click', () => { bookTab = 'friend'; renderBook(); });
+function renderFriends(grid) {
+  const online = new Set(peersList.filter(p => !p.isMe && p.by).map(p => p.by));
+  $('bookCount').textContent = players.length ? players.length + ' đạo hữu đã ghé cõi Cực Lạc · ' + online.size + ' người đang chơi' : (cloud ? 'Chưa có ai lưu hồ sơ. Hãy đặt pháp danh ở thanh tài khoản phía trên.' : 'Đăng nhập Claude để thấy các đạo hữu khác.');
+  players.slice().sort((a, b) => (Number(b.lotus) || 0) - (Number(a.lotus) || 0)).forEach(pl => {
+    const e = document.createElement('div'); e.className = 'entry friend';
+    const cnv = document.createElement('canvas'); cnv.width = cnv.height = 48; cnv.className = 'px';
+    const c = cnv.getContext('2d'); c.imageSmoothingEnabled = false; c.fillStyle = '#f6e3b8'; c.fillRect(0, 0, 48, 48);
+    c.drawImage(playerSet(Number(pl.robe) | 0).down[0], 8, 0, 32, 48);
+    const d = document.createElement('div'); d.innerHTML = '<div class="t"><span class="dot"></span><span class="nm"></span></div><div class="w"></div><div class="q"></div>';
+    if (online.has(pl.id) || pl.id === myId) d.querySelector('.dot').classList.add('on');
+    d.querySelector('.nm').textContent = String(pl.name || 'Đạo hữu').slice(0, 24) + (pl.id === myId ? ' (con)' : '');
+    d.querySelector('.w').textContent = (Number(pl.lotus) || 0) + ' đóa sen · ' + (Number(pl.birds) || 0) + ' loài chim';
+    d.querySelector('.q').textContent = pl.ended ? 'Đã tới Chánh điện A Di Đà' : 'Lần cuối ở ' + String(pl.zone || 'cõi Cực Lạc').slice(0, 40);
+    e.append(cnv, d); grid.appendChild(e);
+  });
+}
 
 // =====================================================================
 // THIỀN ĐƯỜNG, NGHE PHÁP
@@ -1257,7 +1342,9 @@ const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLe
 let lastDir = null;
 function closeTop() { if (!ui.book.hidden) ui.book.hidden = true; else if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
 window.addEventListener('keydown', e => {
-  if (!ui.title.hidden) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startGame(); } return; }
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (!ui.title.hidden) { if ((e.code === 'Enter' || e.code === 'Space') && !$('startBtn').disabled) { e.preventDefault(); startGame(); } return; }
+  if (e.code === 'KeyE' && !dlg.open && !anyPanel()) { bow(); return; }
   const d = KEYMAP[e.code];
   if (dlg.open && dlg.cur && dlg.cur.opts && dlg.shown >= dlg.full.length && (d === 'up' || d === 'down')) {
     e.preventDefault(); const n = dlg.cur.opts.length; dlg.sel = (dlg.sel + (d === 'up' ? n - 1 : 1)) % n; renderChoices(); return;
@@ -1299,6 +1386,7 @@ function update(dt) {
       if (passable(player.x + dx, player.y + dy)) { player.sx = player.x; player.sy = player.y; player.x += dx; player.y += dy; player.moving = true; player.prog = 0; }
     }
   }
+  pushPresence(false);
   medit += ((sit ? 1 : 0) - medit) * Math.min(1, dt * 2.5);
   burst = Math.max(0, burst - dt * 0.8);
   for (const f of fish) {
@@ -1441,12 +1529,30 @@ function draw(time) {
       list.push({ y:e.y * T, f:() => { const [sx, sy] = toScreen(e.x * T, e.y * T); ctx.drawImage(sprites.bird[e.kind], sx, sy - 3 - bob); } });
     } else list.push({ y:e.y * T, f:() => drawMemory(e, time) });
   });
+  tagList.length = 0;
+  const now = Date.now();
+  peersList.forEach(pe => {
+    if (pe.isMe || pe.kind !== 'viewer') return;
+    const pr = pe.presence || {};
+    if (pr.m !== curMap.id || typeof pr.x !== 'number' || typeof pr.y !== 'number') return;
+    let sp = peerPos[pe.peer]; if (!sp || sp.m !== pr.m) sp = peerPos[pe.peer] = { x:pr.x, y:pr.y, m:pr.m };
+    sp.x += (pr.x - sp.x) * 0.25; sp.y += (pr.y - sp.y) * 0.25;
+    const dir = ['up','down','left','right'].includes(pr.d) ? pr.d : 'down', set = playerSet(Number(pr.r) | 0), bowing = pr.b && now - pr.b < 2500;
+    list.push({ y:sp.y * T, f:() => {
+      const [sx, sy] = toScreen(sp.x * T, sp.y * T);
+      if (pr.s) ctx.drawImage(set.seat, sx, sy - 9);
+      else { pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(set[dir][Math.abs(pr.x - sp.x) + Math.abs(pr.y - sp.y) > 0.1 ? 1 + (Math.floor(time / 150) % 2) : 0], sx, sy - 10); }
+      if (bowing) drawHalo(sx + 8, sy - 6, 12, time, 1);
+      tagList.push({ peer:pe.peer, x:sx + 8, y:sy - 11, n:String(pr.n || 'Đạo hữu').slice(0, 24), bow:!!bowing });
+    }});
+  });
   const frame = player.moving ? (player.prog < .5 ? 1 + (player.step % 2) : 0) : 0;
   list.push({ y:ppy, f:() => {
-    if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage(sprites.playerSeat, sx, sy - 9); return; }
-    const [sx, sy] = toScreen(ppx, ppy); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(sprites.player[player.dir][frame], sx, sy - 10);
+    if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage(mySet().seat, sx, sy - 9); return; }
+    const [sx, sy] = toScreen(ppx, ppy); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(mySet()[player.dir][frame], sx, sy - 10);
   }});
   list.sort((a, b) => a.y - b.y).forEach(e => e.f());
+  renderTags();
   drawLight(time);
   if (medit > 0.01 && sit) {
     const [sx, sy] = toScreen(sit.x * T + 8, sit.y * T);
@@ -1516,11 +1622,105 @@ function drawTitle(time) {
 }
 
 // =====================================================================
+// TÀI KHOẢN, ĐẠO HỮU CÙNG CHƠI
+// =====================================================================
+let me = null, roomCap = null, peersList = [], players = [], myId = null, lastPres = '', myBow = 0, pendingRobe = 0;
+const peerPos = {}, tagList = [], tagEls = new Map(), seenBow = {};
+const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej({ code:'timeout' }), ms))]);
+function applyRobePortrait() { PORTRAIT.player.robe = ROBES[myRobe()][0]; PORTRAIT.player.robeD = ROBES[myRobe()][1]; delete portraitCache.player; delete portraitCache['player*']; }
+function renderRobes() {
+  const box = $('robes'); box.innerHTML = '';
+  ROBES.forEach(([c, , name], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'robe'; b.style.background = c;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Áo ' + name.toLowerCase()); b.setAttribute('aria-checked', String(i === pendingRobe));
+    b.addEventListener('click', () => { pendingRobe = i; renderRobes(); }); box.appendChild(b); });
+}
+function renderAccount() {
+  const prof = save.profile;
+  if (prof && document.activeElement !== $('phapDanh')) $('phapDanh').value = prof.name;
+  $('regLabel').textContent = prof ? 'Pháp danh' : 'Đăng ký pháp danh';
+  if (me && me.id) {
+    $('acctAvatar').src = me.avatarUrl; $('acctAvatar').hidden = false;
+    $('acctName').textContent = prof ? prof.name + ' · ' + (me.name || 'tài khoản Claude') : (me.name || 'Tài khoản Claude');
+    $('acctNote').textContent = cloud ? 'Đã đăng nhập. Tiến trình lưu theo tài khoản, đổi máy vẫn chơi tiếp được.' : 'Đã đăng nhập nhưng chưa lưu được lên tài khoản (cần quyền Contributor trở lên). Tiến trình đang lưu trên máy này.';
+  } else {
+    $('acctAvatar').hidden = true;
+    $('acctName').textContent = prof ? prof.name : 'Chưa đăng nhập';
+    $('acctNote').textContent = 'Mở game khi đã đăng nhập Claude để lưu theo tài khoản và gặp đạo hữu. Hiện tiến trình lưu trên máy này.';
+  }
+}
+function saveProfile(name) {
+  save.profile = { name, robe:pendingRobe }; applyRobePortrait(); persist(); renderAccount(); pushPresence(true);
+}
+$('regForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('phapDanh').value.replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!n) { $('phapDanh').focus(); return; }
+  saveProfile(n); toast('Đã lưu hồ sơ: ' + n);
+});
+function updateOnline() {
+  const others = peersList.filter(p => !p.isMe && p.kind === 'viewer');
+  $('onlinePill').hidden = !roomCap; $('bowBtn').hidden = !roomCap;
+  $('onlinePill').textContent = others.length ? others.length + ' đạo hữu đang chơi' : 'Chỉ có con';
+  const now = Date.now();
+  others.forEach(p => { const b = Number(p.presence && p.presence.b) || 0;
+    if (b && b !== seenBow[p.peer]) { const fresh = seenBow[p.peer] !== undefined || now - b < 3000; seenBow[p.peer] = b;
+      if (fresh && p.presence.m === curMap.id && ui.title.hidden) { toast(String(p.presence.n || 'Một đạo hữu').slice(0, 24) + ' chắp tay chào con'); chime(784, .05); } } });
+  if (!ui.book.hidden && bookTab === 'friend') renderBook();
+}
+function pushPresence(force) {
+  if (!roomCap || !ui.title.hidden) return;
+  const pr = { m:curMap.id, x:player.x, y:player.y, d:player.dir, s:sit ? 1 : 0, r:myRobe(), n:(save.profile ? save.profile.name : (me && me.name) || 'Đạo hữu').slice(0, 24), b:myBow };
+  const k = JSON.stringify(pr); if (!force && k === lastPres) return;
+  lastPres = k; roomCap.presence(pr).catch(() => {});
+}
+function bow() { if (!roomCap) return; myBow = Date.now(); pushPresence(true); toast('Con chắp tay chào các đạo hữu'); chime(659.3, .06); }
+$('bowBtn').addEventListener('click', bow);
+function renderTags() {
+  const box = $('tags'), alive = new Set();
+  for (const t of tagList) {
+    alive.add(t.peer);
+    let el = tagEls.get(t.peer); if (!el) { el = document.createElement('div'); el.className = 'tag-name'; box.appendChild(el); tagEls.set(t.peer, el); }
+    if (el.textContent !== t.n) el.textContent = t.n;
+    el.classList.toggle('bow', t.bow);
+    el.style.left = (t.x / 240 * 100) + '%'; el.style.top = (t.y / 160 * 100) + '%';
+  }
+  for (const [k, el] of tagEls) if (!alive.has(k)) { el.remove(); tagEls.delete(k); }
+}
+function refreshTitle() {
+  const st = $('startBtn'); st.disabled = false;
+  st.textContent = save.flags.started ? 'Tiếp tục hành trình' : 'Bước vào cổng';
+  $('resetBtn').hidden = !save.flags.started;
+}
+async function initAccount() {
+  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  try {
+    const [u, db, r] = await Promise.all([window.claude.use('user'), window.claude.use('db'), window.claude.use('room')]);
+    roomCap = r;
+    me = u ? await u.me() : null; myId = me && me.id;
+    if (db && myId && !ui.title.hidden) {
+      cloud = { db, saveRef:db.doc('data/users/' + myId + '/save'), playerRef:db.doc('players/' + myId) };
+      try {
+        const snap = await withTimeout(cloud.saveRef.get(), 8000);
+        if (!ui.title.hidden) {
+          if (snap.exists && snap.data().json) { save = Object.assign(fresh(), JSON.parse(snap.data().json)); lastCloudJson = snap.data().json; petalBoost = save.ended ? 2 : 1; }
+          else if (save.flags.started) persist();
+        } else cloud = null;
+      } catch (e) { cloud = null; }
+      if (cloud) db.collection('players').onSnapshot(sn => { players = sn.docs.map(d => Object.assign({ id:d.id }, d.data())); if (!ui.book.hidden && bookTab === 'friend') renderBook(); }, () => {});
+    }
+    if (roomCap) roomCap.onPeers(ch => { peersList = ch.peers; updateOnline(); }, () => { roomCap = null; peersList = []; updateOnline(); });
+  } catch (e) {}
+  if (!save.profile && me && me.name && !$('phapDanh').value) $('phapDanh').value = me.name.slice(0, 24);
+}
+
+// =====================================================================
 // BẮT ĐẦU
 // =====================================================================
 function startGame() {
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
-  ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud();
+  if (!save.profile) { const n = $('phapDanh').value.replace(/\s+/g, ' ').trim().slice(0, 24) || (me && me.name ? me.name.slice(0, 24) : 'Đạo hữu'); saveProfile(n); }
+  applyRobePortrait();
+  ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud(); updateOnline();
   enterMap(save.map in MAPS ? save.map : 'song', save.player.x, save.player.y, player.dir);
   if (curMap.gray) chime(196, .12, 5); else bell();
   if (!save.flags.started) {
@@ -1530,8 +1730,11 @@ function startGame() {
   }
 }
 $('startBtn').addEventListener('click', startGame);
-$('resetBtn').addEventListener('click', () => { save = fresh(); persist(); petalBoost = 1; $('resetBtn').hidden = true; player.dir = 'up'; startGame(); });
-if (save.flags.started) { $('resetBtn').hidden = false; $('startBtn').textContent = 'Tiếp tục hành trình'; }
+$('resetBtn').addEventListener('click', () => { const prof = save.profile; save = fresh(); save.profile = prof; persist(); petalBoost = 1; $('resetBtn').hidden = true; player.dir = 'up'; startGame(); });
+$('startBtn').disabled = true; $('startBtn').textContent = 'Đang tải hồ sơ...';
+pendingRobe = myRobe(); renderRobes(); renderAccount();
+const acctTimer = setTimeout(refreshTitle, 9000);
+initAccount().finally(() => { clearTimeout(acctTimer); pendingRobe = myRobe(); renderRobes(); applyRobePortrait(); renderAccount(); refreshTitle(); updateOnline(); });
 setInterval(() => { if (ui.title.hidden && !transitioning) { save.player = { x:player.x, y:player.y }; save.map = curMap.id; persist(); } }, 4000);
 
 buildSprites(); paintMap(); updateHud();
