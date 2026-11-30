@@ -150,6 +150,14 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 .friend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9a9a9a;margin-right:4px;vertical-align:middle}
 .friend .dot.on{background:#5fae7a;box-shadow:0 0 0 2px rgba(95,174,122,.3)}
 .book .robeDot{width:52px;aspect-ratio:1;border-radius:4px;border:2px solid var(--gold-deep)}
+.zen{grid-template-columns:auto 1fr}
+.zen .big{font-family:var(--font-pixel);font-size:clamp(20px,4vw,28px);color:var(--gold-soft);line-height:1.1}
+.zen .guide{font-size:13px;color:var(--paper);font-style:italic;min-height:1.3em}
+.zen .warn{color:#f2a2b8}
+.tag-name.thay{background:#b52822;color:#fff}
+.friend .grant{font:inherit;font-size:11px;font-weight:600;margin-top:4px;background:transparent;color:var(--seal);border:1px solid var(--seal);border-radius:4px;padding:1px 6px;cursor:pointer}
+.reg .thay-toggle{background:#b52822;color:#fff}
+.reg .thay-toggle[aria-pressed="true"]{background:#fff7ea;color:#b52822}
 </style>
 
 <div class="wrap">
@@ -166,6 +174,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       <input id="phapDanh" maxlength="24" placeholder="Ví dụ: Tâm An" autocomplete="off">
       <div class="robes" id="robes" role="radiogroup" aria-label="Màu áo"></div>
       <button class="btn" type="submit" id="regSave">Lưu hồ sơ</button>
+      <button class="btn thay-toggle" type="button" id="thayToggle" aria-pressed="false" hidden>Điều khiển Thầy</button>
     </form>
   </section>
 
@@ -177,6 +186,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       <button class="pill" id="bookBtn" type="button">Sổ</button>
     </div>
     <div class="hud-right" id="hudRight" hidden>
+      <span class="pill" id="zenPill" hidden></span>
       <button class="pill" id="nowPill" type="button" hidden></button>
       <span class="pill" id="onlinePill" hidden></span>
       <button class="pill" id="bowBtn" type="button" hidden>Chắp tay</button>
@@ -217,6 +227,20 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       <div class="foot">
         <span>Bản demo có 20 phút đầu mỗi bài. Nghe trọn tại <a href="https://thehaothientong.com/episodes" target="_blank" rel="noopener">thehaothientong.com</a></span>
         <button class="btn ghost" id="closeHall" type="button">Đứng dậy</button>
+      </div>
+    </div>
+
+    <div class="medit zen" id="zen" hidden role="dialog" aria-label="Ngồi thiền">
+      <div class="breath" aria-hidden="true"><span class="ring"></span><span id="zenBreath">Thở vào</span></div>
+      <div class="mid">
+        <div class="mtitle">Thiền đường · Ngồi thiền</div>
+        <div class="big" id="zenTime">Đã ngồi 00:00</div>
+        <div class="now" id="zenStatus"></div>
+        <div class="guide" id="zenGuide"></div>
+      </div>
+      <div class="foot">
+        <span>Giờ tốt nhất để ngồi: 23h đến 1h sáng. Nên tránh 18h đến 21h (giờ Việt Nam).</span>
+        <button class="btn ghost" id="closeZen" type="button">Xả thiền</button>
       </div>
     </div>
 
@@ -369,6 +393,7 @@ function buildWorld() {
 
   // 6. Vườn sen bốn màu
   g = G(40, 28, ','); border(g, 'T', 2);
+  rect(g, 0, 18, 8, 2, '=');
   rect(g, 14, 2, 12, 2, 'R'); rect(g, 14, 4, 12, 4, 'P'); put(g, 19, 7, 'D'); put(g, 20, 7, 'D');
   rect(g, 19, 8, 2, 4, '='); rect(g, 19, 10, 21, 2, '=');
   ell(g, 20, 18, 12, 6, '~');
@@ -377,6 +402,31 @@ function buildWorld() {
   const senKeep = (x, y) => near(g, x, y, ['=', 'D', 'b', 'R', 'P'], 1) || (Math.abs(x - 10) <= 1 && Math.abs(y - 13) <= 1) || (Math.abs(x - 31) <= 1 && Math.abs(y - 6) <= 1);
   scatter(g, '*', 40, 42, ',', senKeep); scatter(g, 'T', 8, 43, ',', senKeep);
   defMap('vuonSen', 'Vườn sen bốn màu', g);
+
+  // 6b. Vườn nhà Thầy (phía tây Vườn sen)
+  g = G(40, 28, ','); border(g, 'T', 2);
+  for (let i = 4; i <= 17; i++) { put(g, i, 2, 'f'); put(g, i, 14, 'f'); }
+  for (let j = 2; j <= 14; j++) { put(g, 4, j, 'f'); put(g, 17, j, 'f'); }
+  rect(g, 6, 3, 10, 2, 'R'); rect(g, 6, 5, 10, 3, 'Y'); put(g, 10, 7, 'D'); put(g, 11, 7, 'D');
+  rect(g, 12, 10, 4, 3, '~'); put(g, 15, 12, 'o'); put(g, 12, 10, 'o'); put(g, 7, 10, 'J');
+  [[5,8],[16,8],[5,13],[16,13]].forEach(([x, y]) => put(g, x, y, 's'));
+  put(g, 10, 14, '='); put(g, 11, 14, '='); rect(g, 10, 15, 2, 3, '=');
+  rect(g, 8, 18, 32, 2, '=');
+  rect(g, 22, 3, 14, 2, 'R'); rect(g, 22, 5, 14, 5, 'P'); put(g, 28, 9, 'D'); put(g, 29, 9, 'D');
+  rect(g, 28, 10, 2, 8, '='); put(g, 31, 11, 'K');
+  const thayKeep = (x, y) => near(g, x, y, ['=', 'D', 'f', 'R', 'Y', 'P', 'K', 'J', 's', '~'], 1) || (x > 4 && x < 17 && y > 2 && y < 14);
+  scatter(g, '*', 44, 101, ',', thayKeep); scatter(g, 'T', 12, 102, ',', thayKeep);
+  [[6,9],[15,9],[6,12],[9,12]].forEach(([x, y]) => put(g, x, y, '*'));
+  defMap('vuonThay', 'Vườn nhà Thầy', g);
+
+  // 6c. Thiền đường
+  g = room(24, 16);
+  put(g, 11, 1, 'A'); put(g, 12, 1, 'A'); put(g, 11, 2, 'I'); put(g, 12, 2, 'I');
+  rect(g, 11, 5, 2, 10, 'c');
+  for (const y of [6, 8, 10, 12]) for (const x of [4, 6, 8, 15, 17, 19]) put(g, x, y, 'C');
+  [[2,3],[21,3],[2,13],[21,13]].forEach(([x, y]) => put(g, x, y, 'Q'));
+  put(g, 6, 0, 'K'); put(g, 11, 15, 'D'); put(g, 12, 15, 'D');
+  defMap('thienDuong', 'Thiền đường', g, { outdoor:false, buddha:{x:12 * T, y:1 * T + 6, scale:1}, incense:{x:12 * T, y:2 * T} });
 
   // 7. Tàng Kinh Các
   g = room(22, 14);
@@ -447,6 +497,10 @@ function buildWorld() {
   link('daoTrang', [[9,13],[10,13]], 'lang', [[23,10],[24,10]], 'down');
   link('lang', [[7,25]], 'nha', [[6,7]], 'up');
   link('nha', [[6,8]], 'lang', [[7,26]], 'down');
+  link('vuonSen', [[0,18],[0,19]], 'vuonThay', [[38,18],[38,19]], 'left');
+  link('vuonThay', [[39,18],[39,19]], 'vuonSen', [[1,18],[1,19]], 'right');
+  link('vuonThay', [[28,9],[29,9]], 'thienDuong', [[11,14],[12,14]], 'up');
+  link('thienDuong', [[11,15],[12,15]], 'vuonThay', [[28,10],[29,10]], 'down');
   link('vuonSen', [[19,7],[20,7]], 'tangKinh', [[10,12],[11,12]], 'up');
   link('tangKinh', [[10,13],[11,13]], 'vuonSen', [[19,8],[20,8]], 'down');
   link('tangKinh', [[10,0],[11,0]], 'hanhLang', [[19,22],[20,22]], 'up');
@@ -641,6 +695,14 @@ function lantern(c, X, Y, h) {
   base(c, X, Y, h);
   px(c, X + 5, Y + 12, 6, 3, C.stoneD); px(c, X + 6, Y + 7, 4, 5, '#d0c4a8'); px(c, X + 4, Y + 4, 8, 3, C.stoneD); px(c, X + 6, Y + 8, 4, 2, C.goldL); px(c, X + 7, Y + 2, 2, 2, C.stoneD);
 }
+function teaTable(c, X, Y, h) {
+  grass(c, X, Y, h); pxEllipse(c, X + 8, Y + 13, 7, 2, 'rgba(0,0,0,.2)');
+  px(c, X + 1, Y + 6, 14, 5, C.wood); px(c, X + 1, Y + 6, 14, 1, '#a8784e'); px(c, X + 2, Y + 11, 2, 3, C.woodD); px(c, X + 12, Y + 11, 2, 3, C.woodD);
+  pxEllipse(c, X + 6, Y + 5, 2.5, 2, '#5a3a28'); px(c, X + 8, Y + 4, 2, 1, '#5a3a28'); px(c, X + 5, Y + 2, 2, 1, '#5a3a28');
+  px(c, X + 10, Y + 4, 2, 2, C.paper); px(c, X + 13, Y + 4, 2, 2, C.paper);
+}
+function clockWall(c, X, Y, h) { wallIn(c, X, Y, h); pxEllipse(c, X + 8, Y + 8, 6, 6, C.gold); pxEllipse(c, X + 8, Y + 8, 4.5, 4.5, C.paper); px(c, X + 8, Y + 4, 1, 4, C.ink); px(c, X + 8, Y + 8, 3, 1, C.ink); px(c, X + 7, Y + 13, 2, 3, C.goldD); }
+function clockBoard(c, X, Y, h) { grass(c, X, Y, h); px(c, X + 7, Y + 10, 2, 5, C.woodD); px(c, X + 1, Y + 1, 14, 10, C.wood); pxEllipse(c, X + 8, Y + 6, 4, 4, C.paper); px(c, X + 8, Y + 3, 1, 3, C.ink); px(c, X + 8, Y + 6, 2, 1, C.ink); px(c, X + 1, Y, 14, 1, C.roof); }
 function paintTile(x, y) {
   const ch = curMap.g[y][x], X = x * T, Y = y * T, h = hash(x + curMap.w * 7, y + curMap.h * 3);
   switch (ch) {
@@ -678,6 +740,8 @@ function paintTile(x, y) {
     case 'M': cloudVoid(mc, X, Y, h); break;
     case 'V': viewpoint(mc, X, Y, h); break;
     case 'C': cushion(mc, X, Y, h); break;
+    case 'J': teaTable(mc, X, Y, h); break;
+    case 'K': curMap.outdoor ? clockBoard(mc, X, Y, h) : clockWall(mc, X, Y, h); break;
     case 'I': altar(mc, X, Y, h); break;
     case 'L': shelf(mc, X, Y, h); break;
     case 'H': pillar(mc, X, Y, h); break;
@@ -723,7 +787,7 @@ const PALS = {
   vanthu: mk('#f1c9a0','#e8bd94','#c98a4a','#9a6634'), dilac: mk('#f0c29a','#e8b890','#f0a640','#c47a22'),
   phohien: mk('#efc49a','#3a2a2a','#8a9d78','#647654'), boatman: mk('#d8a880','#6b6b6b','#7a7a7a','#5a5a5a'),
   cu: mk('#efc49a','#ece6da','#8a6a4a','#6a4e34'), be: mk('#f6d0a8','#3a2a2a','#e8706a','#b8504a'),
-  tho: mk('#e0b088','#5a3a2a','#5f7f9a','#46607a'), hai: mk('#f4cfae','#f2a2b8','#f2a2b8','#d07a90'),
+  tho: mk('#e0b088','#5a3a2a','#5f7f9a','#46607a'), hai: mk('#f4cfae','#f2a2b8','#f2a2b8','#d07a90'), lao: mk('#e8bd94','#f4f4f4','#7a5a3a','#5a4028'),
 };
 const EXTRAS = {
   diatang: c => { px(c, 14, 4, 1, 19, C.goldD); px(c, 13, 2, 3, 3, C.gold); px(c, 14, 3, 1, 1, C.goldL); },
@@ -737,7 +801,27 @@ const EXTRAS = {
   be:      c => { px(c, 7, 0, 2, 2, '#3a2a2a'); },
   tho:     c => { px(c, 12, 14, 1, 6, C.woodD); px(c, 11, 13, 3, 2, '#9a9a9a'); },
   hai:     c => { px(c, 11, 15, 4, 3, '#d8b47a'); px(c, 12, 14, 2, 1, C.pink); },
+  lao:     c => { px(c, 5, 11, 6, 2, '#f4f4f4'); px(c, 6, 13, 4, 2, '#f4f4f4'); px(c, 7, 15, 2, 2, '#f4f4f4'); px(c, 13, 6, 1, 17, C.woodD); },
 };
+const THAY_PAL = { k:C.ink, c:'#d0302a', d:'#8e1c18', w:'#ffffff', s:'#e6b48a', h:'#2a1e1a', e:C.ink, b:'#f0a8a0', m:'#a0504a', t:'#d8332c', T:'#a8241f', p:'#2e3440', o:'#1a1a1a' };
+function thayRows(dir, frame) {
+  const r = variant(dir, 0).slice();
+  r[0] = "................"; r[1] = "....kkkkkkkk...."; r[2] = "...kcccccccck..."; r[3] = "..kcccccccccck..";
+  r[4] = dir === 'up' ? "..kcccccccccck.." : "..kcccccwcccck..";
+  r[5] = dir === 'left' ? "kddddddddddddk.." : dir === 'right' ? "..kddddddddddddk" : dir === 'up' ? "..kdcccccccccdk." : "..kddddddddddk..";
+  r[12] = "...kttttttttk..."; r[13] = "..kttttttttttk.."; r[14] = ".kttttttttttttk."; r[15] = ".kssttttttttssk."; r[16] = ".kskttttttttksk.";
+  r[17] = "..kTTTTTTTTTTk.."; r[18] = "...kppppppppk..."; r[19] = r[20] = r[21] = "...kpppkkpppk...";
+  r[22] = frame === 1 ? "..koook..koook.." : frame === 2 ? "...koook.koook.." : "...koookkoook...";
+  return r;
+}
+function buildThay() {
+  const set = {};
+  for (const d of ['down','up','left','right']) set[d] = [0,1,2].map(f => makeSprite(thayRows(d, f), THAY_PAL, null));
+  const seat = thayRows('down', 0).slice(0, 12).concat(["...kttttttttk...","..kttttttttttk..",".kttttttttttttk.",".kttttssttssttk.","kppppppppppppppk","kppppppppppppppk",".kkkkkkkkkkkkkk."]);
+  while (seat.length < 24) seat.push('................');
+  set.seat = makeSprite(seat, THAY_PAL, null);
+  return set;
+}
 const BIRD_KINDS = [
   { id:'bachhac', name:'Chim Bạch hạc', w:'#ffffff', o:'#e8706a', line:'Ngũ căn: tín, tấn, niệm, định, tuệ. Năm cái rễ của cây đạo.' },
   { id:'khongtuoc', name:'Chim Khổng tước', w:'#3fa7b5', o:'#f3d36b', line:'Ngũ lực: rễ đã sâu thì thành sức, gió nào cũng không lay được.' },
@@ -755,6 +839,7 @@ function buildSprites() {
   const seat = BASE.slice(0, 12).concat(SEAT); while (seat.length < 24) seat.push('................');
   sprites.playerSeat = makeSprite(seat, PALS.player, null);
   sprites.bird = BIRD_KINDS.map(b => makeSprite(BIRD, {k:C.ink, w:b.w, b:C.ink, o:b.o}, null));
+  sprites.thay = buildThay();
 }
 const ROBES = [['#6a8fc7','#4c6ea3','Lam'],['#8a6a4a','#6a4e34','Nâu'],['#e8b84a','#b8862b','Vàng'],['#e8e2d6','#bdb6a8','Trắng'],['#7a7f8a','#5a5f6a','Xám'],['#b8423a','#8e2f2a','Đỏ']];
 const robeSets = {};
@@ -787,7 +872,23 @@ const PORTRAIT = {
   be:      {skin:'#f6d0a8', hair:'cap',   hc:'#3a2a2a', robe:'#e8706a', robeD:'#b8504a', eyes:'open',  bg:'#5a3a5a', young:true},
   tho:     {skin:'#e0b088', hair:'cap',   hc:'#5a3a2a', robe:'#5f7f9a', robeD:'#46607a', eyes:'calm',  bg:'#3a4a5a', beard:true},
   hai:     {skin:'#f4cfae', hair:'hood',  hc:'#f2a2b8', robe:'#f2a2b8', robeD:'#d07a90', eyes:'open',  bg:'#3d6b6e', young:true},
+  lao:     {skin:'#e8bd94', hair:'elder', hc:'#f4f4f4', robe:'#7a5a3a', robeD:'#5a4028', eyes:'calm',  bg:'#4a3a2a', beard:true},
 };
+function thayPortrait(c) {
+  const g = c.createRadialGradient(24, 18, 2, 24, 24, 36); g.addColorStop(0, '#ffe2c4'); g.addColorStop(.6, '#e07a5a'); g.addColorStop(1, '#7a2a24');
+  c.fillStyle = g; c.fillRect(0, 0, 48, 48);
+  pxEllipse(c, 24, 53, 24, 17, '#d8332c'); pxEllipse(c, 32, 55, 14, 12, '#b02a24'); px(c, 4, 44, 6, 4, '#e6b48a'); px(c, 38, 44, 6, 4, '#e6b48a');
+  px(c, 19, 30, 10, 8, '#e6b48a'); pxEllipse(c, 24, 38, 6, 2.5, '#e6b48a'); px(c, 18, 39, 12, 1, '#a8241f'); px(c, 19, 35, 10, 1, 'rgba(0,0,0,.12)');
+  px(c, 13, 21, 2, 5, '#e6b48a'); px(c, 33, 21, 2, 5, '#e6b48a');
+  pxEllipse(c, 24, 23, 10, 12, '#e6b48a'); px(c, 15, 30, 18, 3, 'rgba(120,70,40,.08)');
+  px(c, 14, 17, 3, 7, '#2a1e1a'); px(c, 31, 17, 3, 7, '#2a1e1a');
+  pxEllipse(c, 24, 13, 12, 8, '#d0302a'); px(c, 12, 13, 24, 5, '#d0302a'); px(c, 13, 17, 22, 1, '#8e1c18');
+  px(c, 10, 18, 26, 3, '#8e1c18'); px(c, 11, 18, 24, 1, '#b52822'); px(c, 22, 9, 4, 4, '#fff'); px(c, 23, 10, 2, 2, '#d0302a'); px(c, 23, 5, 2, 1, '#8e1c18');
+  px(c, 17, 22, 5, 2, '#2a1e1a'); px(c, 26, 22, 5, 2, '#2a1e1a'); px(c, 21, 22, 1, 1, '#2a1e1a'); px(c, 26, 21, 1, 1, '#2a1e1a');
+  px(c, 18, 25, 3, 2, C.ink); px(c, 27, 25, 3, 2, C.ink); px(c, 19, 25, 1, 1, '#fff'); px(c, 28, 25, 1, 1, '#fff');
+  px(c, 24, 27, 1, 3, 'rgba(120,70,40,.4)'); px(c, 21, 32, 6, 1, '#a0504a'); px(c, 27, 31, 1, 1, '#a0504a');
+  px(c, 16, 29, 2, 1, 'rgba(200,120,100,.4)'); px(c, 30, 29, 2, 1, 'rgba(200,120,100,.4)'); px(c, 18, 34, 12, 1, 'rgba(0,0,0,.08)');
+}
 const portraitCache = {};
 function makePortrait(id, rev) {
   const key = id + (rev ? '*' : ''); if (portraitCache[key]) return portraitCache[key];
@@ -797,6 +898,7 @@ function makePortrait(id, rev) {
     c.imageSmoothingEnabled = false; c.drawImage(sprites.bird[+id.slice(4)], 0, -6, 48, 48);
     return portraitCache[key] = cv;
   }
+  if (id === 'thay') { thayPortrait(c); return portraitCache[key] = cv; }
   const P = PORTRAIT[id]; const shine = rev || id === 'diatang' || id === 'amida';
   const g = c.createRadialGradient(24, 18, 2, 24, 24, 36);
   if (shine) { g.addColorStop(0, '#fff4d6'); g.addColorStop(.55, '#f0c25a'); g.addColorStop(1, '#a8792a'); } else { g.addColorStop(0, '#f6e3b8'); g.addColorStop(1, P.bg); }
@@ -852,7 +954,7 @@ const SPEAKER = {
   'Vị lão trượng':['thechi',false], 'Đại Thế Chí Bồ Tát':['thechi',true], 'Chú tiểu':['vanthu',false], 'Văn Thù Bồ Tát':['vanthu',true],
   'Ông bụng to':['dilac',false], 'Di Lặc Bồ Tát':['dilac',true], 'Người quét lá':['phohien',false], 'Phổ Hiền Bồ Tát':['phohien',true],
   'Đức Phật A Di Đà':['amida',true], 'Người lái đò':['boatman',false], 'Bà cụ Liên':['cu',false], 'Bé Tí':['be',false],
-  'Bác thợ mộc':['tho',false], 'Cô hái sen':['hai',false],
+  'Bác thợ mộc':['tho',false], 'Cô hái sen':['hai',false], 'Lão thiền sư':['lao',false], 'Thầy':['thay',false],
 };
 BIRD_KINDS.forEach((b, i) => { SPEAKER[b.name] = ['bird' + i, false]; });
 
@@ -980,6 +1082,25 @@ const NPCS = [
         ]) ];
   }},
 ];
+NPCS.push(
+  { id:'lao', map:'thienDuong', name:'Lão thiền sư', x:11, y:4, dir:'down', shine:() => false, talk() {
+      const z = zenInfo();
+      const lines = [];
+      if (z.active) lines.push(say(this.name, 'Giờ thiền đã bắt đầu. Ngồi xuống bồ đoàn đi con. Đừng tìm gì cả, chỉ biết mình đang ngồi.'), say(this.name, 'Còn ' + hms(z.left) + ' nữa là xả thiền.'));
+      else {
+        if (z.bad) lines.push(say(this.name, 'Giờ này bụng còn no, khí còn động, tâm dễ tán loạn. Từ 6 giờ đến 9 giờ tối, con nên tránh ngồi thiền.'));
+        lines.push(say(this.name, 'Giờ tốt nhất để ngồi là từ 11 giờ đêm đến 1 giờ sáng. Trời đất lặng, tâm cũng dễ lặng.'),
+          say(this.name, 'Mỗi đêm đúng 11 giờ, ta dẫn chúng ngồi ở đây. Còn ' + hms(z.left) + ' nữa là tới giờ. Nhớ tới đúng giờ nhé.'));
+      }
+      if (!save.flags.metLao) { lines.push(say(this.name, 'Ngồi thì lưng thẳng, vai buông, mắt khép hờ. Muốn ngồi thì đến bồ đoàn, bấm Space.')); lines.push(act(() => { save.flags.metLao = true; persist(); })); }
+      return lines;
+  }},
+  { id:'thay', map:'vuonThay', name:'Thầy', x:10, y:10, dir:'down', shine:() => false, hidden:() => thayOnline(), talk() {
+      const z = zenInfo();
+      return [ say(this.name, 'Chào con. Vườn nhà Thầy nhỏ thôi, mà ai tới cũng có chỗ ngồi.'),
+        say(this.name, 'Rảnh thì ghé uống trà, nói chuyện tu tập. Tối nay ' + (z.active ? 'giờ thiền đang diễn ra bên Thiền đường, qua ngồi với mọi người đi.' : '11 giờ có giờ thiền bên Thiền đường, còn ' + hms(z.left) + ' nữa.')) ];
+  }},
+);
 const BIRDS = [
   { kind:0, map:'benGiac', x:8, y:16 }, { kind:2, map:'vuonSen', x:31, y:6 }, { kind:3, map:'ao', x:34, y:22 },
   { kind:4, map:'rungChim', x:11, y:15 }, { kind:1, map:'rungChim', x:24, y:13 }, { kind:5, map:'rungCay', x:30, y:15 },
@@ -991,7 +1112,7 @@ const MEMORIES = [
 ];
 function entities() {
   const list = [];
-  NPCS.forEach(n => { if (n.map === curMap.id) list.push(n); });
+  NPCS.forEach(n => { if (n.map === curMap.id && !(n.hidden && n.hidden())) list.push(n); });
   BIRDS.forEach(b => { if (b.map === curMap.id) list.push(b); });
   MEMORIES.forEach(m => { if (m.map === curMap.id && !save.memories[m.id]) list.push(m); });
   return list;
@@ -1127,7 +1248,10 @@ function interact() {
   }
   if (e && e.lines) { runDialog([ say('', e.lines[0]), say('', e.lines[1]), act(() => { save.memories[e.id] = true; persist(); chime(659.3, .08); toast('Nhặt lại ký ức · ' + Object.keys(save.memories).length + '/3'); }) ]); return; }
   const ch = tileAt(tx, ty);
-  if (ch === 'C') { openHall(tx, ty); return; }
+  if (ch === 'C') { if (curMap.id === 'thienDuong') openZen(tx, ty); else openHall(tx, ty); return; }
+  if (ch === 'J') { runDialog([ say('', 'Bộ ấm trà của Thầy. Trà còn ấm, như vừa có người rót.') ]); return; }
+  if (ch === 'K') { const z = zenInfo(); runDialog([ say('', z.active ? 'Đang trong giờ thiền. Còn ' + hms(z.left) + ' nữa là xả thiền.' : 'Giờ thiền mỗi đêm: 23 giờ (giờ Việt Nam). Còn ' + hms(z.left) + ' nữa.'), say('', 'Giờ tốt nhất để ngồi: 23h đến 1h sáng. Nên tránh ngồi từ 18h đến 21h.') ]); return; }
+  if (ch === 'D' && curMap.id === 'vuonThay' && !exitAt(tx, ty)) { runDialog([ say('', 'Nhà của Thầy. Cửa để ngỏ, trong nhà thoang thoảng mùi trà.') ]); return; }
   if (ch === 'I') { runDialog([ say('', 'Hương trầm toả nhẹ. Hai ngọn nến đứng yên, không gió nào lay.') ]); return; }
   if (ch === 'g' && !save.gateOpen) {
     const n = lotusCount();
@@ -1141,7 +1265,7 @@ function interact() {
   if (ch === '~' || ch === 'o') { runDialog([ say('', curMap.gray ? 'Nước sông Mê đục ngầu, không nhìn thấy đáy, cũng không thấy bờ bên kia.' : 'Nước tám công đức trong vắt. Mấy chú cá vàng bơi qua, mặt nước soi rõ gương mặt con.') ]); return; }
   if (ch === 'T') { runDialog([ say('', 'Hàng cây báu đung đưa. Gió qua lưới báu vang lên như trăm ngàn nhạc khí cùng tấu.') ]); return; }
   if (ch === 'Z') { runDialog([ say('', 'Cây khô trụi lá. Ở bờ này, mọi thứ đều nhuốm một màu xám.') ]); return; }
-  if (ch === 'B') { runDialog([ say('', 'Bảng tin Làng Liên Hoa.'), say('', 'Đạo tràng đang giảng Vấn Đáp Thiền Tông, tập 21 và 22. Các tập khác có tại thehaothientong.com.'), say('', 'Vườn Tâm: nghe pháp mỗi hai phút được một hạt sen. Gieo ở vườn sau nhà.') ]); return; }
+  if (ch === 'B') { runDialog([ say('', 'Bảng tin Làng Liên Hoa.'), say('', 'Đạo tràng đang giảng Vấn Đáp Thiền Tông, tập 21 và 22. Các tập khác có tại thehaothientong.com.'), say('', 'Vườn Tâm: nghe pháp mỗi hai phút được một hạt sen. Gieo ở vườn sau nhà.'), say('', 'Giờ thiền chung mỗi đêm lúc 23 giờ tại Thiền đường, trong Vườn nhà Thầy phía tây Vườn sen.') ]); return; }
   if (ch === 'V') { runDialog([ say('', 'Từ Đỉnh Mây nhìn xuống: Làng Liên Hoa, ao thất bảo, rừng cây báu, tất cả nhỏ như lòng bàn tay.'), say('', 'Thấy được hết như vậy, mà cái đang thấy thì không có hình dáng.') ]); return; }
   if (ch === 'M') { runDialog([ say('', 'Biển mây trắng trải dài vô tận.') ]); return; }
   if (ch === 'E') { runDialog([ say('', 'Chiếc giường tre. Ở cõi này không cần ngủ, nhưng nằm xuống nghe tiếng chuông cũng thấy an.') ]); return; }
@@ -1182,7 +1306,7 @@ function openMirror() {
   [523.3, 659.3, 784, 1046.5].forEach((f, i) => setTimeout(() => chime(f, .09), i * 600));
 }
 $('mirrorClose').addEventListener('click', () => { ui.mirror.hidden = true; toast('Cảm ơn con đã ghé thăm'); });
-const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden || !ui.book.hidden;
+const anyPanel = () => !ui.hall.hidden || !ui.mirror.hidden || !ui.title.hidden || !ui.book.hidden || !$('zen').hidden;
 
 // =====================================================================
 // SỔ SEN, SỔ CHIM
@@ -1240,6 +1364,13 @@ function renderFriends(grid) {
     d.querySelector('.nm').textContent = String(pl.name || 'Đạo hữu').slice(0, 24) + (pl.id === myId ? ' (con)' : '');
     d.querySelector('.w').textContent = (Number(pl.lotus) || 0) + ' đóa sen · ' + (Number(pl.birds) || 0) + ' loài chim';
     d.querySelector('.q').textContent = pl.ended ? 'Đã tới Chánh điện A Di Đà' : 'Lần cuối ở ' + String(pl.zone || 'cõi Cực Lạc').slice(0, 40);
+    if (thayIds.includes(pl.id)) d.querySelector('.w').textContent += ' · được điều khiển Thầy';
+    if (amOwner && pl.id !== myId) {
+      const g = document.createElement('button'); g.type = 'button'; g.className = 'grant';
+      const has = thayIds.includes(pl.id); g.textContent = has ? 'Bỏ quyền điều khiển Thầy' : 'Giao quyền điều khiển Thầy';
+      g.addEventListener('click', () => setThayIds(has ? thayIds.filter(x => x !== pl.id) : thayIds.concat([pl.id])));
+      d.appendChild(g);
+    }
     e.append(cnv, d); grid.appendChild(e);
   });
 }
@@ -1349,6 +1480,53 @@ let breathPhase = 0;
 setInterval(() => { breathPhase ^= 1; $('breathTxt').textContent = breathPhase ? 'Thở ra' : 'Thở vào'; }, 4000);
 
 // =====================================================================
+// THIỀN ĐƯỜNG: giờ thiền 23h mỗi đêm (giờ Việt Nam)
+// =====================================================================
+function zenInfo() {
+  const d = new Date(Date.now() + 7 * 3600e3), hr = d.getUTCHours(), sec = hr * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds();
+  const active = hr === 23 || hr === 0;
+  const left = active ? (hr === 23 ? 25 * 3600 : 3600) - sec : (23 * 3600 - sec + 86400) % 86400;
+  return { active, left, bad:hr >= 18 && hr < 21 };
+}
+const hms = t => [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(v => String(v).padStart(2, '0')).join(':');
+const ZEN_GUIDE = ['Lưng thẳng, vai buông, mắt khép hờ.', 'Hít vào, biết mình đang hít vào. Thở ra, biết mình đang thở ra.', 'Niệm khởi lên, đừng theo. Niệm lặng xuống, đừng tìm.',
+  'Không cần làm cho tâm lặng. Chỉ thấy nó đang thế nào.', 'Nghe tiếng chuông, trở về với hơi thở.', 'Cái biết đang biết hơi thở ấy, có hình tướng gì không?',
+  'Đau chân thì biết đau chân. Buồn ngủ thì biết buồn ngủ.', 'Thân ngồi đây, tâm cũng ở đây.'];
+let zenStart = 0, zenSeedAt = 0, zenGuideIdx = -1, lastBellMin = -1, wasActive = null;
+function openZen(tx, ty) {
+  sit = { x:tx, y:ty }; zenStart = Date.now(); zenSeedAt = Date.now(); zenGuideIdx = -1;
+  $('zen').hidden = false; chime(196, .15, 6);
+  const z = zenInfo();
+  toast(z.bad ? 'Giờ này nên tránh ngồi thiền (18h–21h)' : z.active ? 'Đang trong giờ thiền, ngồi cùng mọi người' : 'Con ngồi xuống bồ đoàn');
+  zenTick();
+  setTimeout(() => $('closeZen').focus(), 50);
+}
+function closeZen() { $('zen').hidden = true; sit = null; const mins = Math.floor((Date.now() - zenStart) / 60000); if (mins > 0) toast('Đã ngồi ' + mins + ' phút'); persist(); }
+$('closeZen').addEventListener('click', closeZen);
+function zenTick() {
+  const z = zenInfo(), inZone = curMap.id === 'thienDuong' || curMap.id === 'vuonThay';
+  const pill = $('zenPill'); pill.hidden = !inZone || !ui.title.hidden;
+  if (inZone) pill.textContent = z.active ? 'Đang giờ thiền · còn ' + hms(z.left) : 'Giờ thiền 23:00 · còn ' + hms(z.left);
+  if (wasActive === false && z.active && ui.title.hidden) { bell(); toast('Đã tới giờ thiền 23:00. Mời về Thiền đường.'); }
+  wasActive = z.active;
+  if ($('zen').hidden) return;
+  const el = Math.floor((Date.now() - zenStart) / 1000);
+  $('zenTime').textContent = 'Đã ngồi ' + hms(el).replace(/^00:/, '');
+  const st = $('zenStatus');
+  st.classList.toggle('warn', z.bad);
+  st.textContent = z.active ? 'Đang trong giờ thiền cùng Lão thiền sư · còn ' + hms(z.left) + ' là xả thiền' : z.bad ? 'Giờ này nên tránh ngồi thiền. Giờ tốt nhất là 23h đến 1h sáng.' : 'Chưa tới giờ thiền chung · còn ' + hms(z.left) + ' nữa (23:00)';
+  if (z.active) {
+    const gi = Math.floor(el / 75) % ZEN_GUIDE.length;
+    if (gi !== zenGuideIdx) { zenGuideIdx = gi; $('zenGuide').textContent = 'Lão thiền sư: "' + ZEN_GUIDE[gi] + '"'; }
+    const min = Math.floor(el / 60);
+    if (min > 0 && min % 5 === 0 && min !== lastBellMin) { lastBellMin = min; bell(); }
+    if (Date.now() - zenSeedAt >= 300000) { zenSeedAt = Date.now(); save.seeds++; persist(); updateHud(); toast('+1 hạt sen · ngồi thiền trong giờ thiền'); }
+  } else $('zenGuide').textContent = z.bad ? '' : 'Ngồi tự do. Lão thiền sư sẽ dẫn thiền khi tới 23:00.';
+}
+setInterval(zenTick, 1000);
+setInterval(() => { if (!$('zen').hidden) $('zenBreath').textContent = $('zenBreath').textContent === 'Thở vào' ? 'Thở ra' : 'Thở vào'; }, 4000);
+
+// =====================================================================
 // ÂM THANH NỀN
 // =====================================================================
 let actx = null, master = null, musicOn = true, nextChime = 0;
@@ -1381,7 +1559,7 @@ $('musicBtn').addEventListener('click', () => { musicOn = !musicOn; $('musicBtn'
 const held = new Set();
 const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
 let lastDir = null;
-function closeTop() { if (!ui.book.hidden) ui.book.hidden = true; else if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
+function closeTop() { if (!ui.book.hidden) ui.book.hidden = true; else if (!$('zen').hidden) closeZen(); else if (!ui.hall.hidden) closeHall(); else if (!ui.mirror.hidden) ui.mirror.hidden = true; }
 window.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (!ui.title.hidden) { if ((e.code === 'Enter' || e.code === 'Space') && !$('startBtn').disabled) { e.preventDefault(); startGame(); } return; }
@@ -1391,9 +1569,9 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); const n = dlg.cur.opts.length; dlg.sel = (dlg.sel + (d === 'up' ? n - 1 : 1)) % n; renderChoices(); return;
   }
   if (e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); if (ui.book.hidden) openBook(); else ui.book.hidden = true; return; }
-  if (d) { if (!ui.hall.hidden || !ui.book.hidden) return; e.preventDefault(); held.add(d); lastDir = d; return; }
+  if (d) { if (!ui.hall.hidden || !ui.book.hidden || !$('zen').hidden) return; e.preventDefault(); held.add(d); lastDir = d; return; }
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
-    if ((!ui.hall.hidden || !ui.book.hidden || !ui.mirror.hidden) && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+    if ((!ui.hall.hidden || !ui.book.hidden || !ui.mirror.hidden || !$('zen').hidden) && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
     e.preventDefault(); interact();
   }
   if (e.code === 'Escape' || e.code === 'KeyX') closeTop();
@@ -1559,12 +1737,13 @@ function draw(time) {
   if (curMap.glow) { const [gx, gy] = toScreen(curMap.glow.x, curMap.glow.y); drawHalo(gx, gy, save.gateOpen ? 34 : 22, time, save.gateOpen ? 1 : 0.6); }
   if (curMap.buddha) drawBuddha(curMap.buddha, time);
   if (curMap.incense) drawSmoke(time, curMap.incense, medit > 0.3);
+  if (curMap.id === 'thienDuong' && zenInfo().active) { const [cx, cy] = toScreen(12 * T, 7 * T); drawHalo(cx, cy, 70, time, 0.35); }
   drawPlots(time); drawLanterns(time);
   const list = [];
   entities().forEach(e => {
     if (e.talk) {
       const bob = Math.round(Math.sin(time / 600 + e.x) * 0.6 + 0.4);
-      list.push({ y:e.y * T, f:() => { const [sx, sy] = toScreen(e.x * T, e.y * T); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.18)'); if (e.shine()) drawHalo(sx + 8, sy - 3 - bob, 11, time, 1); ctx.drawImage(sprites[e.id][e.dir][0], sx, sy - 9 - bob); } });
+      list.push({ y:e.y * T, f:() => { const [sx, sy] = toScreen(e.x * T, e.y * T); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.18)'); if (e.shine()) drawHalo(sx + 8, sy - 3 - bob, 11, time, 1); ctx.drawImage(sprites[e.id][e.dir][0], sx, sy - 9 - bob); if (e.id === 'thay') tagList.push({ peer:'npc-thay', x:sx + 8, y:sy - 10 - bob, n:'Thầy', thay:true }); } });
     } else if (e.kind !== undefined) {
       const bob = Math.floor((time / 300 + e.x) % 2);
       list.push({ y:e.y * T, f:() => { const [sx, sy] = toScreen(e.x * T, e.y * T); ctx.drawImage(sprites.bird[e.kind], sx, sy - 3 - bob); } });
@@ -1578,22 +1757,23 @@ function draw(time) {
     if (pr.m !== curMap.id || typeof pr.x !== 'number' || typeof pr.y !== 'number') return;
     let sp = peerPos[pe.peer]; if (!sp || sp.m !== pr.m) sp = peerPos[pe.peer] = { x:pr.x, y:pr.y, m:pr.m };
     sp.x += (pr.x - sp.x) * 0.25; sp.y += (pr.y - sp.y) * 0.25;
-    const dir = ['up','down','left','right'].includes(pr.d) ? pr.d : 'down', set = playerSet(Number(pr.r) | 0), bowing = pr.b && now - pr.b < 2500;
+    const isThay = !!pr.t && !!pe.by && thayIds.includes(pe.by);
+    const dir = ['up','down','left','right'].includes(pr.d) ? pr.d : 'down', set = isThay ? sprites.thay : playerSet(Number(pr.r) | 0), bowing = pr.b && now - pr.b < 2500;
     list.push({ y:sp.y * T, f:() => {
       const [sx, sy] = toScreen(sp.x * T, sp.y * T);
       if (pr.s) ctx.drawImage(set.seat, sx, sy - 9);
       else { pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(set[dir][Math.abs(pr.x - sp.x) + Math.abs(pr.y - sp.y) > 0.1 ? 1 + (Math.floor(time / 150) % 2) : 0], sx, sy - 10); }
       if (bowing) drawHalo(sx + 8, sy - 6, 12, time, 1);
-      tagList.push({ peer:pe.peer, x:sx + 8, y:sy - 11, n:String(pr.n || 'Đạo hữu').slice(0, 24), bow:!!bowing });
+      tagList.push({ peer:pe.peer, x:sx + 8, y:sy - 11, n:isThay ? 'Thầy' : String(pr.n || 'Đạo hữu').slice(0, 24), bow:!!bowing, thay:isThay });
     }});
   });
   const frame = player.moving ? (player.prog < .5 ? 1 + (player.step % 2) : 0) : 0;
   list.push({ y:ppy, f:() => {
-    if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage(mySet().seat, sx, sy - 9); return; }
-    const [sx, sy] = toScreen(ppx, ppy); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(mySet()[player.dir][frame], sx, sy - 10);
+    if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage((playingThay() ? sprites.thay : mySet()).seat, sx, sy - 9); return; }
+    const [sx, sy] = toScreen(ppx, ppy); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage((playingThay() ? sprites.thay : mySet())[player.dir][frame], sx, sy - 10);
   }});
   { const bx = sit ? sit.x * T : ppx, by = sit ? sit.y * T : ppy, [tx, ty] = toScreen(bx, by);
-    tagList.push({ peer:'me', x:tx + 8, y:ty - 11, n:(save.profile ? save.profile.name : 'Con').slice(0, 24), bow:!!(myBow && Date.now() - myBow < 2500), me:true }); }
+    tagList.push({ peer:'me', x:tx + 8, y:ty - 11, n:playingThay() ? 'Thầy' : (save.profile ? save.profile.name : 'Con').slice(0, 24), bow:!!(myBow && Date.now() - myBow < 2500), me:true, thay:playingThay() }); }
   list.sort((a, b) => a.y - b.y).forEach(e => e.f());
   renderTags();
   drawLight(time);
@@ -1617,7 +1797,7 @@ function draw(time) {
   }
   if (!dlg.open && !anyPanel() && !player.moving && !transitioning) {
     const [dx, dy] = DIRS[player.dir], tx = player.x + dx, ty = player.y + dy, ch = tileAt(tx, ty);
-    const hint = npcAt(tx, ty) || 'CIABVpE'.includes(ch) || (ch === 'g' && !save.gateOpen) || (ch === 'l' && !save.lit[tx + '_' + ty]) || (ch === 'D' && !exitAt(tx, ty));
+    const hint = npcAt(tx, ty) || 'CIABVpEJK'.includes(ch) || (ch === 'g' && !save.gateOpen) || (ch === 'l' && !save.lit[tx + '_' + ty]) || (ch === 'D' && !exitAt(tx, ty));
     if (hint) {
       const [sx, sy] = toScreen(ppx, ppy), bx = sx + 11, by = sy - 17 + Math.floor((time / 250) % 2);
       px(ctx, bx, by, 7, 6, C.paper); px(ctx, bx + 1, by + 2, 1, 1, C.ink); px(ctx, bx + 3, by + 2, 1, 1, C.ink); px(ctx, bx + 5, by + 2, 1, 1, C.ink); px(ctx, bx + 1, by + 6, 2, 1, C.paper);
@@ -1668,6 +1848,30 @@ function drawTitle(time) {
 // TÀI KHOẢN, ĐẠO HỮU CÙNG CHƠI
 // =====================================================================
 let me = null, roomCap = null, peersList = [], players = [], myId = null, lastPres = '', myBow = 0, pendingRobe = 0;
+let thayIds = [], amOwner = false, asThay = false, dbCap = null;
+try { asThay = localStorage.getItem('cuc-lac-as-thay') === '1'; } catch (e) {}
+const canThay = () => !!myId && (amOwner || thayIds.includes(myId));
+const playingThay = () => asThay && canThay();
+function thayOnline() {
+  if (playingThay()) return true;
+  return peersList.some(p => !p.isMe && p.presence && p.presence.t && p.by && thayIds.includes(p.by));
+}
+function renderThayToggle() {
+  const b = $('thayToggle'); b.hidden = !canThay();
+  b.setAttribute('aria-pressed', String(playingThay())); b.textContent = playingThay() ? 'Đang điều khiển Thầy' : 'Điều khiển Thầy';
+}
+async function setThayIds(ids) {
+  if (!dbCap || !amOwner) return;
+  try { await dbCap.doc('config/thay').set({ ids:ids.slice(0, 30) }); } catch (e) { toast('Chưa lưu được quyền điều khiển Thầy'); }
+}
+$('thayToggle').addEventListener('click', async () => {
+  if (!canThay()) return;
+  asThay = !asThay;
+  try { localStorage.setItem('cuc-lac-as-thay', asThay ? '1' : '0'); } catch (e) {}
+  if (asThay && amOwner && !thayIds.includes(myId)) await setThayIds(thayIds.concat([myId]));
+  renderThayToggle(); pushPresence(true);
+  toast(asThay ? 'Con đang điều khiển nhân vật Thầy' : 'Đã thôi điều khiển Thầy');
+});
 const peerPos = {}, tagList = [], tagEls = new Map(), seenBow = {};
 const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej({ code:'timeout' }), ms))]);
 function applyRobePortrait() { PORTRAIT.player.robe = ROBES[myRobe()][0]; PORTRAIT.player.robeD = ROBES[myRobe()][1]; delete portraitCache.player; delete portraitCache['player*']; }
@@ -1712,7 +1916,7 @@ function updateOnline() {
 }
 function pushPresence(force) {
   if (!roomCap || !ui.title.hidden) return;
-  const pr = { m:curMap.id, x:player.x, y:player.y, d:player.dir, s:sit ? 1 : 0, r:myRobe(), n:(save.profile ? save.profile.name : (me && me.name) || 'Đạo hữu').slice(0, 24), b:myBow };
+  const pr = { m:curMap.id, x:player.x, y:player.y, d:player.dir, s:sit ? 1 : 0, r:myRobe(), n:(save.profile ? save.profile.name : (me && me.name) || 'Đạo hữu').slice(0, 24), b:myBow, t:playingThay() ? 1 : 0 };
   const k = JSON.stringify(pr); if (!force && k === lastPres) return;
   lastPres = k; roomCap.presence(pr).catch(() => {});
 }
@@ -1724,7 +1928,7 @@ function renderTags() {
     alive.add(t.peer);
     let el = tagEls.get(t.peer); if (!el) { el = document.createElement('div'); el.className = 'tag-name'; box.appendChild(el); tagEls.set(t.peer, el); }
     if (el.textContent !== t.n) el.textContent = t.n;
-    el.classList.toggle('bow', t.bow); el.classList.toggle('me', !!t.me);
+    el.classList.toggle('bow', t.bow); el.classList.toggle('me', !!t.me && !t.thay); el.classList.toggle('thay', !!t.thay);
     el.style.left = (t.x / 240 * 100) + '%'; el.style.top = (t.y / 160 * 100) + '%';
   }
   for (const [k, el] of tagEls) if (!alive.has(k)) { el.remove(); tagEls.delete(k); }
@@ -1739,7 +1943,8 @@ async function initAccount() {
   try {
     const [u, db, r] = await Promise.all([window.claude.use('user'), window.claude.use('db'), window.claude.use('room')]);
     roomCap = r;
-    me = u ? await u.me() : null; myId = me && me.id;
+    me = u ? await u.me() : null; myId = me && me.id; amOwner = u ? await u.isOwner() : false; dbCap = db;
+    if (db) db.doc('config/thay').onSnapshot(sn => { const d = sn.exists ? sn.data() : null; thayIds = d && Array.isArray(d.ids) ? d.ids.filter(x => typeof x === 'string') : []; renderThayToggle(); pushPresence(true); }, () => {});
     if (db && myId && !ui.title.hidden) {
       cloud = { db, saveRef:db.doc('data/users/' + myId + '/save'), playerRef:db.doc('players/' + myId) };
       try {
@@ -1778,7 +1983,7 @@ $('resetBtn').addEventListener('click', () => { const prof = save.profile; save 
 $('startBtn').disabled = true; $('startBtn').textContent = 'Đang tải hồ sơ...';
 pendingRobe = myRobe(); renderRobes(); renderAccount();
 const acctTimer = setTimeout(refreshTitle, 9000);
-initAccount().finally(() => { clearTimeout(acctTimer); pendingRobe = myRobe(); renderRobes(); applyRobePortrait(); renderAccount(); refreshTitle(); updateOnline(); });
+initAccount().finally(() => { clearTimeout(acctTimer); renderThayToggle(); pendingRobe = myRobe(); renderRobes(); applyRobePortrait(); renderAccount(); refreshTitle(); updateOnline(); });
 setInterval(() => { if (ui.title.hidden && !transitioning) { save.player = { x:player.x, y:player.y }; save.map = curMap.id; persist(); } }, 4000);
 
 buildSprites(); paintMap(); updateHud();
