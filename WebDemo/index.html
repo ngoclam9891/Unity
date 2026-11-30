@@ -145,6 +145,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
 @media (max-width:620px){.account{grid-template-columns:auto 1fr}.reg{grid-column:1/-1;justify-content:flex-start}}
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag-name{position:absolute;transform:translate(-50%,-100%);font-size:clamp(9px,1.7vw,12px);font-weight:600;color:var(--paper);background:rgba(27,19,34,.72);border-radius:3px;padding:0 5px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+.tag-name.me{background:rgba(168,121,42,.85);color:#fff7ea}
 .tag-name.bow::after{content:" · chắp tay";color:var(--gold-soft)}
 .friend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9a9a9a;margin-right:4px;vertical-align:middle}
 .friend .dot.on{background:#5fae7a;box-shadow:0 0 0 2px rgba(95,174,122,.3)}
@@ -176,6 +177,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
       <button class="pill" id="bookBtn" type="button">Sổ</button>
     </div>
     <div class="hud-right" id="hudRight" hidden>
+      <button class="pill" id="nowPill" type="button" hidden></button>
       <span class="pill" id="onlinePill" hidden></span>
       <button class="pill" id="bowBtn" type="button" hidden>Chắp tay</button>
       <button class="pill" id="musicBtn" type="button">Nhạc: bật</button>
@@ -266,7 +268,7 @@ kbd{font-family:var(--font-pixel);font-size:17px;background:var(--lacquer-3);col
     </div>
     <div>
       <h3>Pháp âm</h3>
-      <p>Vấn Đáp Thiền Tông, Tập 21 và 22, từ <a href="https://thehaothientong.com" target="_blank" rel="noopener">Thế Hào Thiền Tông</a>.</p>
+      <p>Vào Đạo tràng là pháp âm tự phát. Vấn Đáp Thiền Tông, Tập 21 và 22, từ <a href="https://thehaothientong.com" target="_blank" rel="noopener">Thế Hào Thiền Tông</a>.</p>
     </div>
   </section>
 </div>
@@ -1068,7 +1070,10 @@ ui.dialog.addEventListener('click', () => dialogAdvance());
 let transitioning = false;
 const fish = [];
 function enterMap(id, x, y, dir, opts) {
+  const prevId = curMap && curMap.id;
   curMap = MAPS[id];
+  if (id === 'daoTrang') startDharma();
+  else if (prevId === 'daoTrang' && !audio.paused) { audio.pause(); toast('Ra khỏi Đạo tràng, pháp âm tạm dừng'); }
   player.x = player.fx = player.sx = x; player.y = player.fy = player.sy = y; player.moving = false; player.prog = 0;
   if (dir) player.dir = dir;
   save.map = id; save.player = { x, y }; persist();
@@ -1260,7 +1265,7 @@ function renderTracks() {
 }
 function selectTrack(t, play) {
   if (curTrack !== t) {
-    curTrack = t; audio.src = t.src; audio.preload = 'auto';
+    curTrack = t; save.lastTrack = t.id; audio.src = t.src; audio.preload = 'auto';
     const start = save.pos[t.id] || 0;
     audio.addEventListener('loadedmetadata', () => { if (start < (audio.duration || 1e9) - 5) audio.currentTime = start; }, { once:true });
     $('now').textContent = t.title;
@@ -1279,15 +1284,51 @@ audio.addEventListener('timeupdate', () => {
   if (seedAcc >= 120) { seedAcc -= 120; save.seeds++; persist(); updateHud(); toast('+1 hạt sen · nghe pháp'); }
 });
 setInterval(() => { if (curTrack && !audio.paused) persist(); }, 5000);
-audio.addEventListener('play', () => { $('playBtn').textContent = 'Tạm dừng'; duck(true); });
-audio.addEventListener('pause', () => { $('playBtn').textContent = 'Phát'; duck(false); persist(); renderTracks(); });
-audio.addEventListener('ended', () => { persist(); renderTracks(); });
+audio.addEventListener('play', () => { if (audio.muted) return; $('playBtn').textContent = 'Tạm dừng'; duck(true); setMediaSession(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; updateNowPill(); });
+audio.addEventListener('pause', () => { if (audio.muted) return; $('playBtn').textContent = 'Phát'; duck(false); persist(); renderTracks(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; updateNowPill(); });
+audio.addEventListener('ended', () => {
+  if (curTrack) save.pos[curTrack.id] = 0;
+  const next = TRACKS[(TRACKS.indexOf(curTrack) + 1) % TRACKS.length];
+  persist(); selectTrack(next, true);
+});
+function startDharma() {
+  if (!audio.paused) return;
+  const t = TRACKS.find(k => k.id === save.lastTrack) || TRACKS[0];
+  if (curTrack !== t) selectTrack(t, true); else audio.play().catch(() => {});
+  setTimeout(() => { if (!audio.paused) toast('Đạo tràng · đang nghe ' + curTrack.short); }, 400);
+}
+let unlocked = false;
+function unlockAudio() {
+  if (unlocked) return; unlocked = true;
+  if (curMap.id === 'daoTrang') return;
+  audio.muted = true; audio.src = TRACKS[0].src;
+  audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
+}
+function setMediaSession() {
+  if (!('mediaSession' in navigator) || !curTrack) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title:curTrack.title, artist:'Thế Hào Thiền Tông', album:'Cõi Tây Phương Cực Lạc' });
+    const ms = navigator.mediaSession;
+    ms.setActionHandler('play', () => audio.play().catch(() => {}));
+    ms.setActionHandler('pause', () => audio.pause());
+    ms.setActionHandler('seekbackward', () => { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+    ms.setActionHandler('seekforward', () => { audio.currentTime = Math.min((audio.duration || 1200) - 1, audio.currentTime + 15); });
+    ms.setActionHandler('nexttrack', () => selectTrack(TRACKS[(TRACKS.indexOf(curTrack) + 1) % TRACKS.length], true));
+    ms.setActionHandler('previoustrack', () => selectTrack(TRACKS[(TRACKS.indexOf(curTrack) + TRACKS.length - 1) % TRACKS.length], true));
+  } catch (e) {}
+}
+function updateNowPill() {
+  const pill = $('nowPill');
+  pill.hidden = !curTrack || (audio.paused && curMap.id !== 'daoTrang');
+  if (curTrack) pill.textContent = (audio.paused ? 'Tạm dừng · ' : 'Đang nghe · ') + curTrack.short;
+}
+$('nowPill').addEventListener('click', () => { if (!curTrack) return; if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
 $('playBtn').addEventListener('click', () => { if (!curTrack) selectTrack(TRACKS[0], true); else if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
 $('back15').addEventListener('click', () => { if (curTrack) audio.currentTime = Math.max(0, audio.currentTime - 15); });
 $('fwd15').addEventListener('click', () => { if (curTrack) audio.currentTime = Math.min((audio.duration || 1200) - 1, audio.currentTime + 15); });
 $('seek').addEventListener('input', e => { if (curTrack) audio.currentTime = +e.target.value; });
 function openHall(tx, ty) { sit = { x:tx, y:ty }; ui.hall.hidden = false; renderTracks(); toast('Con ngồi xuống bồ đoàn'); chime(392, .08); setTimeout(() => $('playBtn').focus(), 50); }
-function closeHall() { ui.hall.hidden = true; sit = null; audio.pause(); persist(); }
+function closeHall() { ui.hall.hidden = true; sit = null; persist(); }
 $('closeHall').addEventListener('click', closeHall);
 const bloomCtx = $('bloom').getContext('2d');
 function drawBloom(time) {
@@ -1551,6 +1592,8 @@ function draw(time) {
     if (sit) { const [sx, sy] = toScreen(sit.x * T, sit.y * T); drawHalo(sx + 8, sy - 2, 10 + 4 * medit, time, medit); ctx.drawImage(mySet().seat, sx, sy - 9); return; }
     const [sx, sy] = toScreen(ppx, ppy); pxEllipse(ctx, sx + 8, sy + 14, 5, 1.5, 'rgba(0,0,0,.2)'); ctx.drawImage(mySet()[player.dir][frame], sx, sy - 10);
   }});
+  { const bx = sit ? sit.x * T : ppx, by = sit ? sit.y * T : ppy, [tx, ty] = toScreen(bx, by);
+    tagList.push({ peer:'me', x:tx + 8, y:ty - 11, n:(save.profile ? save.profile.name : 'Con').slice(0, 24), bow:!!(myBow && Date.now() - myBow < 2500), me:true }); }
   list.sort((a, b) => a.y - b.y).forEach(e => e.f());
   renderTags();
   drawLight(time);
@@ -1681,7 +1724,7 @@ function renderTags() {
     alive.add(t.peer);
     let el = tagEls.get(t.peer); if (!el) { el = document.createElement('div'); el.className = 'tag-name'; box.appendChild(el); tagEls.set(t.peer, el); }
     if (el.textContent !== t.n) el.textContent = t.n;
-    el.classList.toggle('bow', t.bow);
+    el.classList.toggle('bow', t.bow); el.classList.toggle('me', !!t.me);
     el.style.left = (t.x / 240 * 100) + '%'; el.style.top = (t.y / 160 * 100) + '%';
   }
   for (const [k, el] of tagEls) if (!alive.has(k)) { el.remove(); tagEls.delete(k); }
@@ -1722,6 +1765,7 @@ function startGame() {
   applyRobePortrait();
   ui.title.hidden = true; $('hud').hidden = false; $('hudRight').hidden = false; updateHud(); updateOnline();
   enterMap(save.map in MAPS ? save.map : 'song', save.player.x, save.player.y, player.dir);
+  unlockAudio(); updateNowPill();
   if (curMap.gray) chime(196, .12, 5); else bell();
   if (!save.flags.started) {
     save.flags.started = true; persist();
