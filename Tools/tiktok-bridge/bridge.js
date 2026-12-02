@@ -1,6 +1,9 @@
 // Bridge TikTok Live -> Unity (ws://127.0.0.1:8787)
 //   node bridge.js <tiktok_username>   ket noi live that
 //   node bridge.js --demo              ban su kien gia de test Unity
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT || 8787);
@@ -12,9 +15,23 @@ if (!arg) {
   process.exit(1);
 }
 
-const wss = new WebSocketServer({ port: PORT, host: '127.0.0.1' });
-wss.on('connection', () => console.log(`[bridge] Unity da ket noi (${wss.clients.size} client)`));
-console.log(`[bridge] WebSocket dang chay tai ws://127.0.0.1:${PORT}`);
+// HTTP: phuc vu game web (WebGame/index.html) de dung lam Browser Source trong OBS / LIVE Studio
+const GAME = path.join(__dirname, '..', '..', 'WebGame', 'index.html');
+const server = http.createServer((req, res) => {
+  if (req.url === '/' || req.url.startsWith('/?') || req.url.startsWith('/index.html')) {
+    fs.readFile(GAME, (err, buf) => {
+      if (err) { res.writeHead(404); res.end('Khong tim thay WebGame/index.html'); return; }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + buf + '</body></html>');
+    });
+  } else { res.writeHead(404); res.end(); }
+});
+const wss = new WebSocketServer({ server });
+wss.on('connection', () => console.log(`[bridge] Game da ket noi (${wss.clients.size} client)`));
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`[bridge] Game:      http://127.0.0.1:${PORT}/?obs=1`);
+  console.log(`[bridge] WebSocket: ws://127.0.0.1:${PORT}`);
+});
 
 function send(evt) {
   const s = JSON.stringify(evt);
@@ -23,6 +40,8 @@ function send(evt) {
 }
 
 const nameOf = (d) => d?.user?.nickname || d?.user?.uniqueId || d?.nickname || d?.uniqueId || 'Phat tu';
+const pic = (u) => u?.avatarThumb?.urlList?.[0] || u?.avatarMedium?.urlList?.[0] || u?.avatarLarge?.urlList?.[0] || u?.profilePictureUrl || '';
+const base = (d) => ({ user: nameOf(d), uid: d?.user?.uniqueId || nameOf(d), avatar: pic(d?.user) });
 
 if (demo) {
   const names = ['Minh An', 'Thu Hien', 'Bao Ngoc', 'Quang Huy', 'Lan Anh'];
@@ -32,10 +51,12 @@ if (demo) {
     const user = pick(names);
     if (r < 0.35) send({ type: 'like', user, count: 1 + Math.floor(Math.random() * 10) });
     else if (r < 0.6) send({ type: 'gift', user, giftName: 'Rose', count: 1 + Math.floor(Math.random() * 3), diamonds: 1 });
-    else if (r < 0.7) send({ type: 'gift', user, giftName: 'Lotus', count: 1, diamonds: 199 });
+    else if (r < 0.66) send({ type: 'gift', user, giftName: 'Lotus', count: 1, diamonds: 10 });
+    else if (r < 0.7) send({ type: 'gift', user, giftName: 'Crown', count: 1, diamonds: 99 });
     else if (r < 0.8) send({ type: 'follow', user });
     else if (r < 0.9) send({ type: 'share', user });
-    else send({ type: 'comment', user, text: 'Nam mô A Di Đà Phật' });
+    else if (r < 0.95) send({ type: 'comment', user, text: 'Nam mô A Di Đà Phật' });
+    else send({ type: 'join', user });
   }, 1500);
 } else {
   const { TikTokLiveConnection, WebcastEvent } = require('tiktok-live-connector');
@@ -46,16 +67,17 @@ if (demo) {
     if (giftType === 1 && !d.repeatEnd) return; // dang combo, doi ket thuc moi tinh
     send({
       type: 'gift',
-      user: nameOf(d),
+      ...base(d),
       giftName: d.giftDetails?.giftName || 'Qua',
       count: d.repeatCount || 1,
       diamonds: d.giftDetails?.diamondCount || 1,
     });
   });
-  conn.on(WebcastEvent.LIKE, (d) => send({ type: 'like', user: nameOf(d), count: d.likeCount || 1 }));
-  conn.on(WebcastEvent.FOLLOW, (d) => send({ type: 'follow', user: nameOf(d) }));
-  conn.on(WebcastEvent.SHARE, (d) => send({ type: 'share', user: nameOf(d) }));
-  conn.on(WebcastEvent.CHAT, (d) => send({ type: 'comment', user: nameOf(d), text: d.comment || '' }));
+  conn.on(WebcastEvent.LIKE, (d) => send({ type: 'like', ...base(d), count: d.likeCount || 1 }));
+  conn.on(WebcastEvent.FOLLOW, (d) => send({ type: 'follow', ...base(d) }));
+  conn.on(WebcastEvent.MEMBER, (d) => send({ type: 'join', ...base(d) }));
+  conn.on(WebcastEvent.SHARE, (d) => send({ type: 'share', ...base(d) }));
+  conn.on(WebcastEvent.CHAT, (d) => send({ type: 'comment', ...base(d), text: d.comment || '' }));
 
   let retry = null;
   const connect = async () => {
