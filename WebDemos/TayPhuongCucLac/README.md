@@ -12,7 +12,13 @@ pip install bpy==5.3.0          # or use: blender -b -P blender/build_assets.py 
 python blender/build_assets.py models/pureland.glb
 ```
 
-## Run
+## Run without a server
+Open `dist/TayPhuongCucLac.html` by double-click: it is one self-contained file (three.js, code and model inlined). Rebuild it after changes with:
+```bash
+npm install --no-save esbuild && node tools/build_standalone.mjs
+```
+
+## Run with a server
 ```bash
 python3 -m http.server 8000     # then open http://localhost:8000
 ```

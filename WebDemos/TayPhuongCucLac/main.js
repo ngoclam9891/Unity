@@ -531,13 +531,21 @@ addEventListener('resize', () => {
 
 // ---------------------------------------------------------------- load
 const lbar = document.getElementById('lbar'), ltxt = document.getElementById('ltxt');
-new GLTFLoader().load('./models/pureland.json', g => {
+function onModel(g) {
   gltf = g;
   buildWorld();
   document.getElementById('load').classList.add('done');
   requestAnimationFrame(frame);
   window.__ready = true; window.__goView = goView;
-}, e => {
-  if (e.total) { const p = e.loaded / e.total * 100; lbar.style.width = p + '%'; ltxt.textContent = `Đang tải mô hình… ${p.toFixed(0)}%`; }
-  else ltxt.textContent = `Đang tải mô hình… ${(e.loaded / 1048576).toFixed(1)} MB`;
-}, err => { ltxt.textContent = 'Không tải được mô hình: ' + err.message; console.error(err); });
+}
+const onModelError = err => { ltxt.textContent = 'Không tải được mô hình: ' + (err.message || err); console.error(err); };
+const inlineModel = document.getElementById('model-data');
+if (inlineModel) {
+  // standalone build: the glTF is embedded in the page, so it opens from file:// too
+  new GLTFLoader().parse(inlineModel.textContent, '', onModel, onModelError);
+} else {
+  new GLTFLoader().load('./models/pureland.json', onModel, e => {
+    if (e.total) { const p = e.loaded / e.total * 100; lbar.style.width = p + '%'; ltxt.textContent = `Đang tải mô hình… ${p.toFixed(0)}%`; }
+    else ltxt.textContent = `Đang tải mô hình… ${(e.loaded / 1048576).toFixed(1)} MB`;
+  }, onModelError);
+}
