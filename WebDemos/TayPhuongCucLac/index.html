@@ -33,7 +33,13 @@ button[aria-pressed=true]{background:rgba(243,196,107,.85);color:#3a2206;border-
 .sutra[open] summary::after{content:"－"}
 .sutra blockquote{margin:0 0 10px;font:italic 500 17px/1.45 "Cormorant Garamond",serif}
 .sutra ul{margin:0 0 12px;padding-left:1.1em;font-size:14px;line-height:1.5}
+.tb{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;font-size:13px}.tb span{display:flex;align-items:center;gap:6px}.tb i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,240,210,.6)}
 .sutra small{display:block;opacity:.75;font-size:13px;margin-bottom:10px}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.title,.sutra,.bar{z-index:2}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:500 13px/1.2 "Be Vietnam Pro",sans-serif;color:#fff8ea;background:rgba(50,26,4,.62);border:1px solid rgba(255,226,160,.45);padding:5px 9px;border-radius:8px;margin-top:-8px}
+.lbl::after{content:"";position:absolute;left:50%;bottom:-7px;width:1px;height:7px;background:rgba(255,226,160,.8)}
+.lbl.major{font:600 17px/1.15 "Cormorant Garamond",serif;background:rgba(80,40,4,.7);padding:6px 12px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff3d6,#f0c47c 70%,#d99a44);color:#5a3208;transition:opacity 1s}
 #load div{text-align:center}
 #load h2{margin:0 0 6px;font:600 clamp(30px,5vw,44px) "Cormorant Garamond",serif}
@@ -49,6 +55,7 @@ button[aria-pressed=true]{background:rgba(243,196,107,.85);color:#3a2206;border-
 </head>
 <body>
 <canvas id="c" aria-label="Cảnh 3D cõi Tây Phương Cực Lạc"></canvas>
+<div id="labels" aria-hidden="true"></div>
 
 <div class="title">
   <h1>Tây Phương Cực Lạc</h1>
@@ -59,11 +66,21 @@ button[aria-pressed=true]{background:rgba(243,196,107,.85);color:#3a2206;border-
   <summary>Theo Kinh A Di Đà</summary>
   <blockquote>“Cõi nước Cực Lạc có ao bằng bảy báu, nước đủ tám công đức đầy trong ao, đáy ao thuần dùng cát vàng trải làm đất… Trong ao có hoa sen lớn như bánh xe: sen xanh ánh sáng xanh, sen vàng ánh sáng vàng, sen đỏ ánh sáng đỏ, sen trắng ánh sáng trắng.”</blockquote>
   <ul>
+    <li>Thất bảo: vàng, bạc, lưu ly, pha lê, xà cừ, xích châu, mã não, xây bờ ao, mái lầu, lá cây và lưới báu</li>
     <li>Ao thất bảo, đáy cát vàng, bốn bề thềm vàng, bạc, lưu ly, pha lê</li>
     <li>Sen bốn màu tỏa sáng, Tam Thánh ngự trên đài sen</li>
     <li>Bảy lớp lan can, bảy tầng lưới báu, bảy hàng cây báu</li>
     <li>Lầu các trang nghiêm, mưa hoa mạn-đà-la, chim trắng bay lượn</li>
   </ul>
+  <div class="tb" aria-label="Thất bảo">
+    <span><i style="background:linear-gradient(135deg,#ffe08a,#c98a1c)"></i>Vàng</span>
+    <span><i style="background:linear-gradient(135deg,#ffffff,#9aa3b0)"></i>Bạc</span>
+    <span><i style="background:radial-gradient(circle at 30% 30%,#f5d27a 0 8%,#2346b8 10%)"></i>Lưu ly</span>
+    <span><i style="background:linear-gradient(135deg,#ffffff,#bfe9ff);opacity:.8"></i>Pha lê</span>
+    <span><i style="background:linear-gradient(135deg,#f8f2ee,#d8c3f0,#bfeee4)"></i>Xà cừ</span>
+    <span><i style="background:radial-gradient(circle at 35% 30%,#ff8a8a,#b40f28 60%)"></i>Xích châu</span>
+    <span><i style="background:repeating-radial-gradient(circle at 30% 40%,#8c2410 0 3px,#ee9a5a 3px 6px,#f8e6cc 6px 8px)"></i>Mã não</span>
+  </div>
   <small>Mô hình dựng bằng Blender (Python), hiển thị bằng Three.js. Kéo để xoay, cuộn để phóng to.</small>
 </details>
 
@@ -72,6 +89,8 @@ button[aria-pressed=true]{background:rgba(243,196,107,.85);color:#3a2206;border-
   <button data-view="1">Tam Thánh</button>
   <button data-view="2">Ao sen</button>
   <button data-view="3">Lầu các</button>
+  <button data-view="4">Thất bảo</button>
+  <button id="lbl" aria-pressed="true">Chú thích</button>
   <button id="rot" aria-pressed="true">Tự xoay</button>
   <button id="snd" aria-pressed="false">Âm thanh</button>
 </div>

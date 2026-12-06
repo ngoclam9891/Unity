@@ -55,7 +55,8 @@ mat("Pod", (1.0, 0.82, 0.25), metal=0.4, rough=0.35, emit=(1.0, 0.7, 0.2), emit_
 mat("Pad", (0.22, 0.62, 0.40), rough=0.4, emit=(0.1, 0.35, 0.2), emit_strength=0.15)
 mat("Stair", (1.0, 1.0, 1.0), metal=0.6, rough=0.25)
 mat("Statue", (1.0, 0.78, 0.38), metal=1.0, rough=0.28)
-mat("Robe", (0.95, 0.55, 0.20), metal=0.85, rough=0.35)
+mat("Leaf", (1.0, 1.0, 1.0), metal=0.3, rough=0.25)
+mat("HaloGold", (1.0, 0.78, 0.40), metal=1.0, rough=0.3, emit=(1.0, 0.7, 0.3), emit_strength=0.3)
 
 
 def root(name):
@@ -232,40 +233,79 @@ def build_pad():
 # --------------------------------------------------------------------------
 # Jewel tree
 # --------------------------------------------------------------------------
+def leaf_bm(L=0.5, W=0.36):
+    """Bodhi leaf: broad heart-shaped base and a long drip tip, gently cupped."""
+    bm = bmesh.new()
+    rows = []
+    nv = 6
+    for j in range(nv + 1):
+        v = j / nv
+        w = W * 0.5 * (math.sin(math.pi * min(v / 0.8, 1.0)) ** 0.7) if v < 0.97 else 0.0
+        row = [bm.verts.new((u * w, 0.03 * abs(u) + 0.04 * v * v, v * L)) for u in (-1, 0, 1)]
+        rows.append(row)
+    for j in range(nv):
+        for i in range(2):
+            bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+    return bm
+
+
 def build_tree():
+    """A tiered jewel tree as in Pure Land paintings: a gold trunk carrying three
+    canopies of jewelled bodhi leaves, with pearl strands hanging from the rims."""
     R = root("JewelTree")
     import random
     rnd = random.Random(7)
-    trunk = [prim("cyl", loc=(0, 0, 1.6), scale=(0.28, 0.28, 3.2), seg=10, top=0.45)]
-    tips = []
-    for i in range(6):
-        a = TAU * i / 6 + rnd.uniform(-0.2, 0.2)
-        tilt = rnd.uniform(0.6, 0.9)
-        L = rnd.uniform(1.6, 2.2)
-        base = Vector((0, 0, 2.4 + 0.25 * (i % 3)))
-        d = Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt)))
-        q = Vector((0, 0, 1)).rotation_difference(d)
-        b = prim("cyl", scale=(0.09, 0.09, L), seg=6, top=0.4)
-        bmesh.ops.transform(b, matrix=Matrix.Translation(base + d * L / 2) @ q.to_matrix().to_4x4(), verts=b.verts)
-        trunk.append(b)
-        tips.append(base + d * L)
-    from_bm("JewelTree_trunk", merge(trunk), "Gold", R)
-
-    leaves, jewels = [], []
-    clusters = tips + [Vector((0, 0, 4.4)), Vector((0, 0, 5.4))]
-    for c in clusters:
-        s = rnd.uniform(0.9, 1.25) * (1.25 if c.z > 4.2 else 1.0)
-        leaves.append(prim("ico", loc=c, scale=(s * 1.15, s * 1.15, s * 0.8), sub=2))
-        for k in range(5):
-            a, e = rnd.uniform(0, TAU), rnd.uniform(-0.7, 0.2)
-            p = c + Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) * s * 1.05
-            jewels.append(prim("ico", loc=p, scale=(0.12,) * 3, sub=1))
-            # hanging strand of pearls
-            if k < 2:
-                for t in range(1, 4):
-                    jewels.append(prim("ico", loc=p - Vector((0, 0, 0.22 * t)), scale=(0.05,) * 3, sub=0))
-    from_bm("JewelTree_leaves", merge(leaves), "Jade", R)
-    from_bm("JewelTree_jewels", merge(jewels), "Jewel", R)
+    gold, leaves, jewels = [prim("cyl", loc=(0, 0, 2.9), scale=(0.2, 0.2, 5.8), seg=10, top=0.35)], [], []
+    gold.append(prim("cyl", loc=(0, 0, 0.25), scale=(0.45, 0.45, 0.5), seg=12, top=0.5))
+    tiers = [(3.0, 2.4, 34), (4.3, 1.85, 26), (5.4, 1.2, 18)]
+    for h, rad, n in tiers:
+        gold.append(prim("torus", loc=(0, 0, h), scale=(rad, rad, rad), seg=24, minor=0.035 / rad))
+        for k in range(6):
+            a = TAU * k / 6
+            end = Vector((rad * math.cos(a), rad * math.sin(a), h))
+            d = end - Vector((0, 0, h - 0.5))
+            sp = prim("cyl", scale=(0.05, 0.05, d.length), seg=6, top=0.6)
+            bmesh.ops.transform(sp, matrix=Matrix.Translation(Vector((0, 0, h - 0.5)) + d / 2)
+                                @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4(), verts=sp.verts)
+            gold.append(sp)
+            jewels.append(prim("ico", loc=end + Vector((0, 0, 0.06)), scale=(0.1,) * 3, sub=1))
+        for row in range(2):
+            for k in range(n):
+                a = TAU * (k + 0.5 * row) / n + rnd.uniform(-0.05, 0.05)
+                rr = rad * (1.0 - 0.28 * row)
+                pos = Vector((rr * math.cos(a), rr * math.sin(a), h + 0.12 - 0.05 * row))
+                radial = Vector((math.cos(a), math.sin(a), 0))
+                z = (radial * (0.75 - 0.25 * row) + Vector((0, 0, -0.65))).normalized()
+                y = (radial - z * radial.dot(z)).normalized()
+                x = y.cross(z)
+                m = Matrix((x, y, z)).transposed().to_4x4()
+                m.translation = pos
+                lf = leaf_bm(0.55 + rnd.uniform(-0.05, 0.08), 0.4)
+                bmesh.ops.transform(lf, matrix=m, verts=lf.verts)
+                leaves.append(lf)
+            # upright leaves on top of each canopy
+        for k in range(n // 2):
+            a = TAU * k / (n // 2)
+            pos = Vector((0.55 * rad * math.cos(a), 0.55 * rad * math.sin(a), h + 0.05))
+            radial = Vector((math.cos(a), math.sin(a), 0))
+            z = (radial * 0.5 + Vector((0, 0, 0.85))).normalized()
+            y = (radial - z * radial.dot(z)).normalized()
+            m = Matrix((y.cross(z), y, z)).transposed().to_4x4(); m.translation = pos
+            lf = leaf_bm(0.6, 0.42)
+            bmesh.ops.transform(lf, matrix=m, verts=lf.verts)
+            leaves.append(lf)
+        # strands of pearls hanging from the rim
+        for k in range(10):
+            a = TAU * (k + 0.5) / 10
+            for t in range(4):
+                jewels.append(prim("ico", loc=(rad * 1.02 * math.cos(a), rad * 1.02 * math.sin(a), h - 0.25 - 0.17 * t),
+                                   scale=(0.055 if t < 3 else 0.085,) * 3, sub=0 if t < 3 else 1))
+    # wish-fulfilling jewel at the crown
+    jewels.append(prim("ico", loc=(0, 0, 6.05), scale=(0.2, 0.2, 0.3), sub=2))
+    gold.append(prim("sphere", loc=(0, 0, 5.8), scale=(0.16,) * 3, seg=10))
+    from_bm("JewelTree_trunk", merge(gold), "Gold", R)
+    from_bm("JewelTree_leaves", merge(leaves), "Leaf", R, smooth_on=False)
+    from_bm("JewelTree_jewels", merge(jewels), "Jewel", R, smooth_on=False)
     return R
 
 
@@ -384,61 +424,65 @@ def build_stairs():
 
 
 # --------------------------------------------------------------------------
-# Seated figure: overlapping primitives fused by a voxel remesh, then smoothed
+# Statues: sculpted as signed distance fields (statue_sdf.py), then decimated
 # --------------------------------------------------------------------------
-def capsule_bm(a, b, r):
-    a, b = Vector(a), Vector(b)
-    d = b - a
-    q = Vector((0, 0, 1)).rotation_difference(d)
-    c = prim("cyl", scale=(r, r, d.length), seg=12)
-    bmesh.ops.transform(c, matrix=Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4(), verts=c.verts)
-    return [c, prim("sphere", loc=a, scale=(r,) * 3, seg=12), prim("sphere", loc=b, scale=(r,) * 3, seg=12)]
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+import statue_sdf  # noqa: E402
 
 
-def figure_parts():
-    E = lambda c, r: prim("sphere", loc=c, scale=r, seg=24)
-    p = [
-        E((0, -0.10, 0.16), (0.55, 0.34, 0.16)),            # crossed legs
-        E((-0.42, -0.20, 0.15), (0.21, 0.21, 0.14)),          # knees
-        E((0.42, -0.20, 0.15), (0.21, 0.21, 0.14)),
-        E((-0.17, -0.30, 0.29), (0.12, 0.07, 0.05)),          # soles
-        E((0.17, -0.30, 0.29), (0.12, 0.07, 0.05)),
-        E((0, 0.05, 0.38), (0.32, 0.25, 0.20)),               # hips
-        E((0, 0.05, 0.62), (0.26, 0.19, 0.25)),               # waist
-        E((0, 0.05, 0.80), (0.29, 0.18, 0.16)),               # chest
-        E((-0.25, 0.05, 0.88), (0.12, 0.12, 0.11)),           # shoulders
-        E((0.25, 0.05, 0.88), (0.12, 0.12, 0.11)),
-        E((0, -0.25, 0.35), (0.16, 0.09, 0.05)),              # hands in dhyana mudra
-        E((0, 0.03, 1.20), (0.135, 0.14, 0.15)),              # head
-        E((0, 0.05, 1.35), (0.075, 0.075, 0.07)),              # ushnisha
-        E((-0.122, 0.05, 1.16), (0.025, 0.04, 0.085)),        # long earlobes
-        E((0.122, 0.05, 1.16), (0.025, 0.04, 0.085)),
-    ]
-    p += capsule_bm((0, 0.05, 0.92), (0, 0.04, 1.10), 0.065)  # neck
-    for s in (-1, 1):
-        p += capsule_bm((s * 0.29, 0.05, 0.86), (s * 0.36, 0.0, 0.56), 0.075)
-        p += capsule_bm((s * 0.36, 0.0, 0.56), (s * 0.12, -0.24, 0.36), 0.065)
-    # robe hem drapes over the front of the legs
-    p.append(E((0, -0.28, 0.08), (0.38, 0.14, 0.08)))
-    return p
-
-
-def build_figure(name):
+def build_statue(name, crowned):
     R = root(name)
-    ob = from_bm(name + "_raw", merge(figure_parts()), "Statue", None)
-    rm = ob.modifiers.new("remesh", "REMESH")
-    rm.mode = "VOXEL"
-    rm.voxel_size = 0.014
-    sm = ob.modifiers.new("smooth", "SMOOTH")
-    sm.factor = 0.6
-    sm.iterations = 6
-    deps = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(ob.evaluated_get(deps))
-    bpy.data.objects.remove(ob)
-    smooth(me)
-    body = bpy.data.objects.new(name + "_body", me)
-    link(body, R, "Statue")
-    from_bm(name + "_urna", prim("ico", loc=(0, -0.10, 1.25), scale=(0.018,) * 3, sub=1), "Jewel", R)
+    (hv, hf), (bv, bf) = statue_sdf.statue(crowned)
+    for part, v, f, ratio in (("head", hv, hf, 0.11), ("body", bv, bf, 0.085)):
+        ob = mesh(f"{name}_{part}", v, f, "Statue", R)
+        dm = ob.modifiers.new("decimate", "DECIMATE")
+        dm.ratio = ratio
+    jew = []
+    if not crowned:
+        jew.append(prim("ico", loc=(0, -0.119, 1.253), scale=(0.0065,) * 3, sub=2))     # urna
+        jew.append(prim("ico", loc=(0, -0.045, 1.385), scale=(0.018, 0.012, 0.02), sub=2))  # ushnisha jewel
+    else:
+        for k in range(5):
+            a = -math.pi / 2 + (k - 2) * 0.55
+            jew.append(prim("ico", loc=(0.138 * math.cos(a), 0.012 + 0.148 * math.sin(a) - 0.004, 1.3), scale=(0.0085,) * 3, sub=1))
+    from_bm(name + "_jewel", merge(jew), "Jewel", R)
+    return R
+
+
+def halo_bm(cx, cz, y, rx, rz, flame=0.05, point=0.0, nr=22, nt=128):
+    """Flat relief plate in the XZ plane facing -Y: concentric ridges, a lotus
+    rosette in the middle and a flame-scalloped rim."""
+    bm = bmesh.new()
+    centre = bm.verts.new((cx, y, cz))
+    rows = []
+    for j in range(1, nr + 1):
+        rr = j / nr
+        row = []
+        for i in range(nt):
+            t = TAU * i / nt
+            st = math.sin(t)
+            edge = 1 + flame * max(0.0, math.sin(16 * t)) ** 3 * (rr ** 6)
+            x = rx * rr * math.cos(t) * edge
+            z = rz * rr * st * edge + point * max(0.0, st) ** 10 * rr
+            relief = 0.012 * math.cos(rr * TAU * 4) ** 10
+            if rr < 0.42:
+                relief += 0.016 * abs(math.cos(4 * t)) ** 2 * math.sin(math.pi * rr / 0.42)
+            relief += 0.01 * math.sin(math.pi * rr) * 0.5
+            row.append(bm.verts.new((cx + x, y - relief, cz + z)))
+        rows.append(row)
+    for i in range(nt):
+        bm.faces.new((centre, rows[0][i], rows[0][(i + 1) % nt]))
+    for j in range(nr - 1):
+        for i in range(nt):
+            bm.faces.new((rows[j][i], rows[j + 1][i], rows[j + 1][(i + 1) % nt], rows[j][(i + 1) % nt]))
+    return bm
+
+
+def build_halo():
+    R = root("Halo")
+    head = halo_bm(0, 1.24, 0.2, 0.36, 0.36, flame=0.07)
+    body = halo_bm(0, 0.70, 0.33, 0.78, 0.95, flame=0.05, point=0.35, nr=26)
+    solidify(from_bm("Halo_plate", merge([head, body]), "HaloGold", R), 0.014)
     return R
 
 
@@ -465,7 +509,9 @@ build_pavilion("Pavilion", w=2.4, d=2.4, tiers=3)
 build_pavilion("Palace", w=6.5, d=3.6, tiers=2, story=3.0)
 build_railing()
 build_stairs()
-build_figure("Buddha")
+build_statue("Buddha", crowned=False)
+build_statue("Bodhisattva", crowned=True)
+build_halo()
 build_throne()
 
 # apply modifiers on export; report sizes

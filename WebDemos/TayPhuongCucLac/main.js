@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ---------------------------------------------------------------- constants
 const PR = 32;              // pond radius
@@ -21,16 +22,16 @@ const nearAvenue = (r, a, half) => AVENUES.some(b => { let d = Math.atan2(Math.s
 // ---------------------------------------------------------------- renderer
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.8;
+renderer.toneMappingExposure = 0.85;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const HORIZON = new THREE.Color('#f8d49c');
-scene.fog = new THREE.Fog(HORIZON, 160, 620);
+scene.fog = new THREE.Fog(HORIZON, 260, 950);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 2000);
 camera.position.set(0, 20, 82);
@@ -56,7 +57,7 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 ax = normalize(cross(gdir, vec3(0,1,0))); vec3 ay = cross(ax, gdir);
       float ang = atan(dot(d, ay), dot(d, ax));
       float rays = pow(.5 + .5*sin(ang*18. + time*.05), 6.) * pow(g, 3.) * .35;
-      c += vec3(1.,.82,.5) * (pow(g, 6.)*.35 + pow(g, 60.)*1.2 + rays);
+      c += vec3(1.,.82,.5) * (pow(g, 6.)*.22 + pow(g, 60.)*.9 + rays*.6);
       gl_FragColor = vec4(c, 1.); }`
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), skyMat);
@@ -64,12 +65,13 @@ scene.add(sky);
 
 // environment map from the sky (gold needs something to reflect)
 const pmrem = new THREE.PMREMGenerator(renderer);
-{ const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat)); scene.environment = pmrem.fromScene(s, 0.02).texture; }
-scene.environmentIntensity = 0.7;
+// a studio-like environment gives gold, silver and gems crisp highlights to reflect
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environmentIntensity = 0.85;
 
 // ---------------------------------------------------------------- lights
-scene.add(new THREE.HemisphereLight('#fff4de', '#b9853a', 0.8));
-const sun = new THREE.DirectionalLight('#fff0d8', 2.2);
+scene.add(new THREE.HemisphereLight('#fff4de', '#b9853a', 0.55));
+const sun = new THREE.DirectionalLight('#fff0d8', 3.0);
 sun.position.set(70, 120, 90);
 sun.castShadow = true;
 sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
@@ -117,6 +119,87 @@ const flowerTex = canvasTex(64, (g, s) => {
   g.fillStyle = '#ffd25a'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill();
 });
 
+// ---------------------------------------------------------------- the seven treasures (thất bảo)
+const lapisTex = canvasTex(512, (g, s) => {
+  g.fillStyle = '#1a3a9e'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${R(40, 90) | 0},${R(80, 130) | 0},255,${R(.15, .4)})`; g.lineWidth = R(2, 10); g.beginPath(); g.moveTo(R(0, s), R(0, s)); g.bezierCurveTo(R(0, s), R(0, s), R(0, s), R(0, s), R(0, s), R(0, s)); g.stroke(); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,${R(200, 235) | 0},120,${R(.5, 1)})`; const r = R(.6, 2.2); g.beginPath(); g.arc(R(0, s), R(0, s), r, 0, 7); g.fill(); }  // pyrite flecks
+});
+const agateTex = canvasTex(512, (g, s) => {
+  const band = ['#8c2410', '#c5501f', '#ee9a5a', '#f8e6cc', '#b23a17', '#e07a3c', '#fff3e0', '#7a1e0c'];
+  g.fillStyle = band[0]; g.fillRect(0, 0, s, s);
+  for (const [cx, cy] of [[s * .3, s * .35], [s * .78, s * .7]]) {
+    for (let k = 34; k > 0; k--) {
+      g.fillStyle = band[k % band.length]; g.beginPath();
+      for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = k * 9 * (1 + .12 * Math.sin(a * 3 + k * .4) + .06 * Math.sin(a * 7)); g.lineTo(cx + r * Math.cos(a), cy + r * .75 * Math.sin(a)); }
+      g.fill();
+    }
+  }
+});
+// Blender meshes carry no UVs: map these textures by world position instead
+function worldMap(mat, scale) {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        #ifdef USE_INSTANCING
+          vWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;
+        #else
+          vWP = (modelMatrix * vec4(transformed, 1.)).xyz;
+        #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+      .replace('#include <map_fragment>', `diffuseColor *= texture2D(map, vec2(vWP.x + vWP.y * .61, vWP.z - vWP.y * .37) * ${scale.toFixed(3)});`);
+  };
+  mat.customProgramCacheKey = () => 'worldMap' + scale;
+  return mat;
+}
+const P = o => new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, ...o });
+const T = {
+  gold: P({ color: '#ffc04d', metalness: 1, roughness: .17 }),
+  silver: P({ color: '#eef1f6', metalness: 1, roughness: .14 }),
+  lapis: worldMap(P({ map: lapisTex, roughness: .2, clearcoat: 1, clearcoatRoughness: .06 }), 0.18),
+  crystal: MOBILE
+    ? P({ color: '#e6f7ff', transparent: true, opacity: .45, roughness: .04, clearcoat: 1 })
+    : P({ color: '#e8f8ff', transmission: .92, thickness: 1.2, ior: 1.6, roughness: .04, attenuationColor: '#bfe9ff', attenuationDistance: 1.2, dispersion: 5, specularIntensity: 1, clearcoat: 1 }),
+  nacre: P({ color: '#f4efe9', roughness: .22, metalness: .15, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 900], sheen: .6, sheenColor: new THREE.Color('#ffd6ef'), clearcoat: .7 }),
+  coral: P({ color: '#c3122c', roughness: .26, clearcoat: 1, clearcoatRoughness: .12, sheen: .4, sheenColor: new THREE.Color('#ff9a9a') }),
+  agate: worldMap(P({ map: agateTex, roughness: .16, clearcoat: 1, clearcoatRoughness: .05 }), 0.12),
+};
+const TKEYS = ['gold', 'silver', 'lapis', 'crystal', 'nacre', 'coral', 'agate'];
+const TNAME = { gold: 'vàng', silver: 'bạc', lapis: 'lưu ly', crystal: 'pha lê', nacre: 'xà cừ', coral: 'xích châu', agate: 'mã não' };
+
+// ---------------------------------------------------------------- labels (chú thích)
+const labelLayer = document.getElementById('labels');
+const labels = [];
+function label(text, pos, major = false) {
+  const el = document.createElement('div');
+  el.className = 'lbl' + (major ? ' major' : '');
+  el.textContent = text;
+  labelLayer.appendChild(el);
+  labels.push({ el, pos, major });
+}
+const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _o = new THREE.Vector3();
+// cheap occlusion: spheres standing in for the statues on their thrones
+const occluders = [];
+function occluded(pos, dist) {
+  _d.copy(pos).sub(camera.position).divideScalar(dist);
+  for (const o of occluders) {
+    _o.copy(o.c).sub(camera.position);
+    const t = _o.dot(_d);
+    if (t > 0 && t < dist - o.r * 0.3 && _o.lengthSq() - t * t < o.r * o.r && o.c.distanceTo(pos) > o.r) return true;
+  }
+  return false;
+}
+function updateLabels() {
+  if (labelLayer.hidden) return;
+  for (const l of labels) {
+    _v.copy(l.pos).project(camera);
+    const dist = camera.position.distanceTo(l.pos);
+    const show = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1 && dist < (l.major ? 400 : 62) && !occluded(l.pos, dist);
+    l.el.style.display = show ? '' : 'none';
+    if (show) l.el.style.transform = `translate(${(_v.x * .5 + .5) * innerWidth}px, ${(-_v.y * .5 + .5) * innerHeight}px) translate(-50%, -100%)`;
+  }
+}
+
 // ---------------------------------------------------------------- ground, pond, water
 const whiteJade = new THREE.MeshStandardMaterial({ color: '#f4efe3', roughness: 0.35 });
 const ground = new THREE.Mesh(new THREE.RingGeometry(PR, 700, 128, 8), new THREE.MeshStandardMaterial({ map: groundTex, color: '#ffffff', metalness: 0.75, roughness: 0.32 }));
@@ -124,10 +207,29 @@ groundTex.repeat.set(1400 / 7, 1400 / 7);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
 scene.add(ground);
 
-const rim = new THREE.Mesh(new THREE.RingGeometry(PR - 0.2, PR + 1.6, 160, 1), whiteJade);
-rim.rotation.x = -Math.PI / 2; rim.position.y = 0.04; rim.receiveShadow = true; scene.add(rim);
-const wall = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, 3.2, 160, 1, true), new THREE.MeshStandardMaterial({ color: '#e9e2d0', roughness: .5, side: THREE.BackSide }));
-wall.position.y = -1.6; scene.add(wall);
+// raised curb around the pond, built of the seven treasures in turn
+const CURB_H = 0.35;
+function curbArc(a0, a1, mat) {
+  const len = a1 - a0, seg = Math.max(4, Math.round(len * 40)), g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.RingGeometry(PR - 0.3, PR + 1.6, seg, 1, -a1, len), mat);
+  top.rotation.x = -Math.PI / 2; top.position.y = CURB_H;
+  const outer = new THREE.Mesh(new THREE.CylinderGeometry(PR + 1.6, PR + 1.6, CURB_H, seg, 1, true, Math.PI / 2 - a1, len), mat);
+  outer.position.y = CURB_H / 2;
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(PR - 0.3, PR - 0.3, CURB_H - WATER_Y, seg, 1, true, Math.PI / 2 - a1, len), mat);
+  inner.position.y = (CURB_H + WATER_Y) / 2;
+  g.add(top, outer, inner);
+  g.traverse(o => { o.receiveShadow = true; o.castShadow = true; });
+  scene.add(g);
+}
+AVENUES.forEach((b, q) => {
+  const a0 = b + 0.13, a1 = b + Math.PI / 2 - 0.13, step = (a1 - a0) / 7;
+  TKEYS.forEach((k, i) => {
+    curbArc(a0 + i * step + 0.004, a0 + (i + 1) * step - 0.004, T[k]);
+    if (q === 0) label(TNAME[k][0].toUpperCase() + TNAME[k].slice(1), polar(PR + 0.65, a0 + (i + .5) * step, CURB_H + 0.25));
+  });
+});
+const wall = new THREE.Mesh(new THREE.CylinderGeometry(PR - 0.3, PR - 0.3, 2.2, 160, 1, true), new THREE.MeshStandardMaterial({ color: '#e9e2d0', roughness: .5, side: THREE.BackSide }));
+wall.position.y = WATER_Y - 1.1; scene.add(wall);
 
 const causticUniforms = { time: { value: 0 } };
 const sandMat = new THREE.MeshStandardMaterial({ map: sandTex, metalness: .5, roughness: .45, emissive: '#000000' });
@@ -203,9 +305,9 @@ function parts(name) {
   root.traverse(o => { if (o.isMesh) out.push({ name: o.name, geo: o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)), mat: o.material }); });
   return out;
 }
-function instanced(name, matrices, { color, shadow = true } = {}) {
-  return parts(name).map((p, pi) => {
-    const im = new THREE.InstancedMesh(p.geo, p.mat, matrices.length);
+function instanced(name, matrices, { color, shadow = true, mat } = {}) {
+  return parts(name).map(p => {
+    const im = new THREE.InstancedMesh(p.geo, (mat && mat(p.name)) || p.mat, matrices.length);
     matrices.forEach((m, i) => { im.setMatrixAt(i, m); if (color) { const c = color(p.name, i); if (c) im.setColorAt(i, c); } });
     im.castShadow = shadow; im.receiveShadow = true;
     im.frustumCulled = false;
@@ -217,20 +319,20 @@ function instanced(name, matrices, { color, shadow = true } = {}) {
 const animated = { lotus: [], lotusData: [], sky: [], skyData: [] };
 
 function buildWorld() {
-  // materials from Blender, tuned for instancing tints
+  // materials from Blender
   const mats = {};
   gltf.scene.traverse(o => { if (o.isMesh) mats[o.material.name] = o.material; });
-  mats.Petal.color.set('#ffffff'); mats.Petal.emissive.set('#ffffff'); mats.Petal.emissiveIntensity = .32; mats.Petal.side = THREE.DoubleSide; tintEmissive(mats.Petal);
-  mats.Jade.color.set('#ffffff'); mats.Jade.emissive.set('#ffffff'); mats.Jade.emissiveIntensity = .22; tintEmissive(mats.Jade);
-  mats.Jewel.emissiveIntensity = 1.6; tintEmissive(mats.Jewel);
-  mats.Statue.emissive.set('#ff9a3c'); mats.Statue.emissiveIntensity = .22; mats.Statue.color.set('#ffc25a');
-  mats.Gold.color.set('#ffb43c'); mats.Gold.roughness = .18; mats.PaleGold && mats.PaleGold.color.set('#ffcf73');
+  mats.Petal.color.set('#ffffff'); mats.Petal.emissive.set('#ffffff'); mats.Petal.emissiveIntensity = .16; mats.Petal.side = THREE.DoubleSide; tintEmissive(mats.Petal);
+  mats.Jewel.emissiveIntensity = .9; tintEmissive(mats.Jewel);
+  mats.Statue.color.set('#ffc457'); mats.Statue.metalness = 1; mats.Statue.roughness = .24; mats.Statue.emissive.set('#000000');
+  mats.HaloGold.color.set('#9a6a22'); mats.HaloGold.roughness = .5; mats.HaloGold.metalness = .9; mats.HaloGold.emissive.set('#5a2a08'); mats.HaloGold.emissiveIntensity = .25; mats.HaloGold.side = THREE.DoubleSide;
   mats.Pad.side = THREE.DoubleSide;
+  mats.Gold.color.set('#ffc04d'); mats.Gold.roughness = .18;
 
   // --- lotuses and pads in the pond
   const LOTUS = ['#8db8ff', '#ffd45a', '#ff7b8c', '#ffffff'].map(c => new THREE.Color(c));
   const lot = [], pads = [];
-  const free = (x, z, pad) => Math.hypot(x, z) < PR - 2.5 && islands.every(i => Math.hypot(x - i.x, z - i.z) > i.r + pad) && !nearAvenue(Math.hypot(x, z), Math.atan2(z, x), 5) ;
+  const free = (x, z, pad) => Math.hypot(x, z) < PR - 2.5 && islands.every(i => Math.hypot(x - i.x, z - i.z) > i.r + pad) && !nearAvenue(Math.hypot(x, z), Math.atan2(z, x), 5);
   for (let t = 0; lot.length < (MOBILE ? 70 : 110) && t < 5000; t++) {
     const x = R(-PR, PR), z = R(-PR, PR);
     if (!free(x, z, 1.8) || lot.some(l => Math.hypot(l.x - x, l.z - z) < 2.6)) continue;
@@ -246,81 +348,98 @@ function buildWorld() {
   animated.lotus = instanced('Lotus', lot.map(l => compose(new THREE.Vector3(l.x, WATER_Y + 0.05, l.z), l.rot, l.s)), { color: (n, i) => n.includes('petal') ? lot[i].c : null });
   animated.lotusData = lot;
 
-  // --- thrones and the three sages
-  const thrones = islands.map(i => compose(new THREE.Vector3(i.x, 0.6 + 0.7 * i.s, i.z), 0, i.s));
-  instanced('Throne', thrones, { color: (n, k) => n.includes('petal') ? new THREE.Color(islands[k].petal) : null });
-  instanced('Buddha', islands.map(i => compose(new THREE.Vector3(i.x, 0.6 + 0.7 * i.s + 0.74 * i.s, i.z), 0, i.fig)));
-  islands.forEach(i => {
-    const headY = 0.6 + 1.44 * i.s + 1.22 * i.fig;
-    addHalo(new THREE.Vector3(i.x, headY, i.z + 0.05 * i.fig), 0.95 * i.fig, 0.8, 0);
-    addHalo(new THREE.Vector3(i.x, headY - 0.55 * i.fig, i.z - 0.2), 2.6 * i.fig, 0.3, 1);
+  // --- thrones, the three sages and their carved halos
+  instanced('Throne', islands.map(i => compose(new THREE.Vector3(i.x, 0.6 + 0.7 * i.s, i.z), 0, i.s)), { color: (n, k) => n.includes('petal') ? new THREE.Color(islands[k].petal) : null });
+  const sage = islands.map(i => compose(new THREE.Vector3(i.x, 0.6 + 1.44 * i.s, i.z), 0, i.fig));
+  instanced('Buddha', [sage[0]]);
+  instanced('Bodhisattva', [sage[1], sage[2]]);
+  instanced('Halo', sage, { shadow: false });
+  islands.forEach(i => occluders.push({ c: new THREE.Vector3(i.x, 0.6 + 1.44 * i.s + 0.55 * i.fig, i.z), r: 0.62 * i.fig }, { c: new THREE.Vector3(i.x, 0.6 + 0.9 * i.s, i.z), r: 1.15 * i.s }));
+  islands.forEach(i => addHalo(new THREE.Vector3(i.x, 0.6 + 1.44 * i.s + 1.24 * i.fig, i.z - 0.15 * i.fig), 0.85 * i.fig, 0.3, 0));
+  label('Đức Phật A Di Đà', new THREE.Vector3(0, 0.6 + 1.44 * islands[0].s + 1.62 * islands[0].fig, islands[0].z), true);
+  label('Quán Thế Âm Bồ Tát', new THREE.Vector3(islands[2].x, 0.6 + 1.44 * islands[2].s + 1.7 * islands[2].fig, islands[2].z), true);
+  label('Đại Thế Chí Bồ Tát', new THREE.Vector3(islands[1].x, 0.6 + 1.44 * islands[1].s + 1.7 * islands[1].fig, islands[1].z), true);
+  label('Ao thất bảo · nước tám công đức · đáy cát vàng', new THREE.Vector3(-14, 0.5, 18));
+
+  // --- four stairways (avenue order: +X, +Z, -X, -Z)
+  const STAIR = [['silver', 'Thềm bạc'], ['gold', 'Thềm vàng'], ['crystal', 'Thềm pha lê'], ['lapis', 'Thềm lưu ly']];
+  AVENUES.forEach((a, i) => {
+    const p = polar(PR + 0.2, a);
+    instanced('Stairs', [compose(p, faceCenter(p))], { mat: n => n.includes('steps') ? T[STAIR[i][0]] : null });
+    label(STAIR[i][1], polar(PR - 1.5, a, 0.6));
   });
-  addHalo(new THREE.Vector3(0, 20, -8), 110, 0.07, 2);
 
-  // --- four stairways: gold, silver, lapis, crystal
-  const ST = ['#ffc65c', '#e8edf5', '#4d6ff0', '#cdf3ff'].map(c => new THREE.Color(c));
-  instanced('Stairs', AVENUES.map(a => { const p = polar(PR + 0.2, a); return compose(p, faceCenter(p)); }), { color: (n, i) => n.includes('steps') ? ST[i] : null });
-
-  // --- railings: around the pond, and two outer rings
+  // --- railings: on the pond curb, and two outer rings
   const rails = [];
-  [[PR + 1.0, 5], [52, 6], [100, 6]].forEach(([r, gap]) => {
+  [[PR - 0.05, 5, CURB_H], [52, 6, 0], [100, 6, 0]].forEach(([r, gap, y]) => {
     const n = Math.round(Math.PI * 2 * r / 4), chord = 2 * r * Math.sin(Math.PI / n);
     for (let k = 0; k < n; k++) {
       const a = (k + .5) / n * Math.PI * 2;
       if (nearAvenue(r, a, gap)) continue;
-      const m = new THREE.Matrix4().compose(polar(r, a), tmpQ.setFromAxisAngle(UP, -a - Math.PI / 2).clone(), new THREE.Vector3(chord / 4.2, 1, 1));
-      rails.push(m);
+      rails.push(new THREE.Matrix4().compose(polar(r, a, y), tmpQ.setFromAxisAngle(UP, -a - Math.PI / 2).clone(), new THREE.Vector3(chord / 4.2, 1, 1)));
     }
   });
   instanced('Railing', rails);
 
-  // --- seven rows of jewel trees + jewel nets strung between them
-  const ROW = ['#6fe3b0', '#86b8ff', '#ffb6cc', '#ffd76a', '#eef3ff', '#a9fff0', '#ffa07e'].map(c => new THREE.Color(c));
-  const trees = [], tcol = [], jcol = [], beads = [], bcol = [];
+  // --- seven rows of jewel trees, each row of one treasure, with jewel nets between
+  const ROWS = TKEYS;   // gold, silver, lapis, crystal, nacre, coral, agate
+  const trunkOf = k => (k === 'gold' ? T.silver : T.gold);
+  const beadsC = [], beadsP = [];
   for (let row = 0; row < 7; row++) {
-    const r = 58 + row * 6, n = Math.round(Math.PI * 2 * r / 7.5);
-    const kept = [];
+    const r = 58 + row * 6.5, n = Math.round(Math.PI * 2 * r / 9);
+    const kept = [], mats4 = [];
     for (let k = 0; k < n; k++) {
       const a = (k + (row % 2) * .5) / n * Math.PI * 2;
       if (nearAvenue(r, a, 6.5) || (Math.abs(Math.sin(a - Math.PI * 1.5)) < .2 && Math.cos(a - Math.PI * 1.5) > 0 && r > 85)) { kept.push(null); continue; }
       const p = polar(r, a);
-      trees.push(compose(p, R(0, 6.3), R(0.9, 1.1)));
-      tcol.push(ROW[row]); jcol.push(ROW[(row + 3) % 7]);
+      mats4.push(compose(p, R(0, 6.3), R(0.95, 1.1)));
       kept.push(p);
     }
-    // nets: two strands of pearls between neighbours in the row
+    const key = ROWS[row];
+    instanced('JewelTree', mats4, { shadow: row < 3, mat: nm => nm.includes('leaves') ? T[key] : nm.includes('trunk') ? trunkOf(key) : nm.includes('jewels') ? (row % 2 ? T.coral : T.nacre) : null });
+    // label the row where it crosses the south avenue's side
+    const la = Math.PI / 2 + 0.16 + row * 0.012;
+    label(`Hàng cây ${TNAME[key]}`, polar(r, la, 7.2));
     for (let k = 0; k < n; k++) {
       const a = kept[k], b = kept[(k + 1) % n];
       if (!a || !b) continue;
-      [[4.6, ROW[(row + 2) % 7]], [3.5, ROW[(row + 5) % 7]]].forEach(([h, c]) => {
-        for (let j = 1; j < 9; j++) {
-          const t = j / 9, p = a.clone().lerp(b, t); p.y = h - Math.sin(Math.PI * t) * 1.0;
-          beads.push(compose(p, 0, j === 4 || j === 5 ? 1.6 : 1)); bcol.push(c);
+      [4.6, 3.6].forEach((h, s) => {
+        for (let j = 1; j < 10; j++) {
+          const t = j / 10, p = a.clone().lerp(b, t); p.y = h - Math.sin(Math.PI * t) * 0.9;
+          ((j + s) % 2 ? beadsC : beadsP).push(compose(p, 0, j === 5 ? 1.8 : 1));
         }
       });
     }
   }
-  // scattered trees out in the golden plain
-  for (let t = 0; t < (MOBILE ? 120 : 260); t++) {
-    const r = R(108, 260), a = R(0, 6.3);
+  // scattered trees out in the golden plain, grouped by treasure
+  const scattered = TKEYS.map(() => []);
+  for (let t = 0; t < (MOBILE ? 0 : 90); t++) {
+    const r = R(112, 250), a = R(0, 6.3);
     if (nearAvenue(r, a, 9) || Math.hypot(r * Math.cos(a), r * Math.sin(a) + 130) < 45) continue;
-    trees.push(compose(polar(r, a), R(0, 6.3), R(1.0, 1.6)));
-    const c = ROW[(rand() * 7) | 0]; tcol.push(c); jcol.push(ROW[(rand() * 7) | 0]);
+    scattered[t % 7].push(compose(polar(r, a), R(0, 6.3), R(1.0, 1.5)));
   }
-  instanced('JewelTree', trees, { color: (n, i) => n.includes('leaves') ? tcol[i] : n.includes('jewels') ? jcol[i] : null });
-  const beadMat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.3, roughness: .2 });
-  tintEmissive(beadMat);
-  const beadMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.11, 1), beadMat, beads.length);
-  beads.forEach((m, i) => { beadMesh.setMatrixAt(i, m); beadMesh.setColorAt(i, bcol[i]); });
-  scene.add(beadMesh);
+  scattered.forEach((m, i) => m.length && instanced('JewelTree', m, { shadow: false, mat: nm => nm.includes('leaves') ? T[TKEYS[i]] : nm.includes('trunk') ? T.gold : null }));
+  const beadGeo = new THREE.IcosahedronGeometry(0.12, 1);
+  [[beadsC, T.coral], [beadsP, T.nacre]].forEach(([list, m]) => {
+    const im = new THREE.InstancedMesh(beadGeo, m, list.length);
+    list.forEach((mm, i) => im.setMatrixAt(i, mm));
+    scene.add(im);
+  });
+  label('Lưới báu: chuỗi xích châu và ngọc xà cừ', polar(61.25, Math.PI / 2 - 0.2, 5.6));
 
-  // --- pavilions and the great palace
-  const pav = [];
-  for (let k = 0; k < 8; k++) { const p = polar(44, (k + .5) * Math.PI / 4); pav.push(compose(p, faceCenter(p), 1.35)); }
-  for (let k = 0; k < 14; k++) { const a = (k + .5) / 14 * Math.PI * 2; if (Math.abs(Math.sin(a - Math.PI * 1.5)) < .3 && Math.cos(a - Math.PI * 1.5) > 0) continue; const p = polar(150 + (k % 2) * 30, a); pav.push(compose(p, faceCenter(p), 2.2)); }
-  pav.push(compose(new THREE.Vector3(-48, 0, -122), 0, 2.2), compose(new THREE.Vector3(48, 0, -122), 0, 2.2));
-  instanced('Pavilion', pav);
-  instanced('Palace', [compose(new THREE.Vector3(0, 0, -132), 0, 2.8)]);
+  // --- pavilions, each adorned with a different treasure
+  const pavGroups = TKEYS.map(() => []);
+  for (let k = 0; k < 8; k++) { const p = polar(44, (k + .5) * Math.PI / 4); pavGroups[k % 7].push(compose(p, faceCenter(p), 1.35)); }
+  for (let k = 0; k < 14; k++) {
+    const a = (k + .5) / 14 * Math.PI * 2;
+    if (Math.abs(Math.sin(a - Math.PI * 1.5)) < .3 && Math.cos(a - Math.PI * 1.5) > 0) continue;
+    const p = polar(150 + (k % 2) * 30, a); pavGroups[(k + 3) % 7].push(compose(p, faceCenter(p), 2.2));
+  }
+  pavGroups[0].push(compose(new THREE.Vector3(-48, 0, -122), 0, 2.2), compose(new THREE.Vector3(48, 0, -122), 0, 2.2));
+  pavGroups.forEach((m, i) => m.length && instanced('Pavilion', m, { mat: nm => nm.endsWith('roof') ? T[TKEYS[i]] : nm.endsWith('red') ? T.coral : nm.endsWith('lapis') ? T.lapis : null }));
+  for (let k = 0; k < 7; k++) { const a = (k + .5) * Math.PI / 4; if (Math.sin(a) > 0.3) label(`Lầu các mái ${TNAME[TKEYS[k % 7]]}`, polar(44, a, 13.5)); }
+  instanced('Palace', [compose(new THREE.Vector3(0, 0, -132), 0, 2.8)], { mat: nm => nm.endsWith('red') ? T.coral : nm.endsWith('lapis') ? T.lapis : null });
+  label('Cung điện bảy báu', new THREE.Vector3(0, 30, -132));
 
   // floating pavilions on clouds
   const skyPav = [];
@@ -408,9 +527,12 @@ const birds = [];
 }
 
 // ---------------------------------------------------------------- post processing
-const composer = new EffectComposer(renderer);
+// multisampled render target: keeps edges sharp through post-processing
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 }));
+composer.setPixelRatio(renderer.getPixelRatio());
+composer.setSize(innerWidth, innerHeight);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.45, 0.96);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.14, 0.3, 1.25);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -420,6 +542,7 @@ const VIEWS = [
   { p: [0, 13, 40], t: [0, 12, -2] },
   { p: [6, 4.5, 35], t: [0, -0.5, 12] },
   { p: [55, 30, -40], t: [0, 14, -132] },
+  { p: [37, 19, 37], t: [20, 0, 20] },
 ];
 let tween = null;
 function goView(i) {
@@ -427,6 +550,8 @@ function goView(i) {
   tween = { start: performance.now(), p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...v.p), t1: new THREE.Vector3(...v.t) };
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goView(+b.dataset.view)));
+const lblBtn = document.getElementById('lbl');
+lblBtn.addEventListener('click', () => { labelLayer.hidden = !labelLayer.hidden; lblBtn.setAttribute('aria-pressed', String(!labelLayer.hidden)); });
 const rotBtn = document.getElementById('rot');
 rotBtn.setAttribute('aria-pressed', String(controls.autoRotate));
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; rotBtn.setAttribute('aria-pressed', String(controls.autoRotate)); });
@@ -519,6 +644,7 @@ function frame() {
     b.L.rotation.z = flap; b.R.rotation.z = -flap;
   });
 
+  updateLabels();
   controls.update();
   composer.render();
   requestAnimationFrame(frame);
