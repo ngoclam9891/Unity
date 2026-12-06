@@ -531,7 +531,7 @@ addEventListener('resize', () => {
 
 // ---------------------------------------------------------------- load
 const lbar = document.getElementById('lbar'), ltxt = document.getElementById('ltxt');
-new GLTFLoader().load('./models/pureland.glb', g => {
+new GLTFLoader().load('./models/pureland.json', g => {
   gltf = g;
   buildWorld();
   document.getElementById('load').classList.add('done');

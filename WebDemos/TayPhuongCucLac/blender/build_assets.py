@@ -476,3 +476,22 @@ for o in scene.objects:
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True,
                           export_yup=True, use_selection=False)
 print("wrote", OUT)
+
+# Also write the same model as an embedded glTF (pure JSON, buffer as a base64
+# data URI) saved as .json, for static hosts that refuse binary model files.
+import base64, json, struct
+with open(OUT, "rb") as f:
+    data = f.read()
+pos, doc, binchunk = 12, None, b""
+while pos < len(data):
+    length, ctype = struct.unpack_from("<II", data, pos)
+    chunk = data[pos + 8:pos + 8 + length]
+    if ctype == 0x4E4F534A:
+        doc = json.loads(chunk)
+    elif ctype == 0x004E4942:
+        binchunk = chunk
+    pos += 8 + length
+doc["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(binchunk).decode()
+with open(OUT[:-4] + ".json", "w") as f:
+    json.dump(doc, f, separators=(",", ":"))
+print("wrote", OUT[:-4] + ".json")
