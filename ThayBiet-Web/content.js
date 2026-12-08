@@ -296,7 +296,7 @@ window.CONTENT = {
       },
       {
         mode: "point",
-        text: "Cái đang đọc những chữ này.\nCái đang biết bạn đang đọc.\nChính là nó."
+        text: "Ngay lúc này, bạn đang thấy những chữ này.\nViệc thấy ấy, việc hiểu ấy đang xảy ra, rõ ràng, không cần cố gắng.\nĐó chính là cái biết mà ta vừa hỏi."
       },
       {
         mode: "point",
