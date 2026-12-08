@@ -259,11 +259,11 @@ window.CONTENT = {
         pause: { seconds: 8, prompt: "Chữ nào vừa đọc, giờ đã qua. Có cái gì đó đã biết chúng." }
       },
       {
-        text: "Bây giờ, lắng nghe.\nCó âm thanh nào quanh bạn không? Tiếng quạt, tiếng xe, tiếng ai đó nói xa xa.\nChọn một âm thanh. Nghe nó đến… và nghe nó tắt.",
-        pause: { seconds: 15, prompt: "Lắng nghe. Không cần gọi tên âm thanh." }
+        text: "Bây giờ, lắng nghe.\nCó âm thanh nào quanh bạn không? Tiếng quạt, tiếng xe, tiếng ai đó nói xa xa.\nChọn một âm thanh. Nghe nó đến… và nghe nó tắt.\nMọi âm thanh bạn biết đều như vậy: có đến, rồi sẽ đi. Có sinh, rồi sẽ diệt.",
+        pause: { seconds: 15, prompt: "Lắng nghe. Thấy âm thanh sinh lên, rồi diệt đi." }
       },
       {
-        text: "Âm thanh đã đến, rồi đã đi.\nNhưng có một điều không đi theo nó:\nviệc nghe. Việc biết rằng có âm thanh.",
+        text: "Âm thanh vừa nghe, giờ đã qua.\nNhưng có một điều không đi theo nó:\nviệc nghe. Việc biết rằng có âm thanh.",
         pause: { seconds: 8, prompt: "Để ý: âm thanh đổi, việc nghe vẫn còn." }
       },
       {
