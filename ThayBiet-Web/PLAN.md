@@ -40,6 +40,7 @@ Web tĩnh (HTML/CSS/JS thuần), không cần cài đặt, mở là chạy, dễ
 4. **Nhật ký quan sát**: ghi một cảm xúc hoặc suy nghĩ vừa đến, cường độ 1–10, rồi sau đó bấm **"Nó đã đi"**. Theo thời gian, người dùng tự thấy bằng chứng rằng thứ gì cũng đến rồi đi.
 5. **Cần giúp ngay**: bảng thông tin khẩn cấp, mở được từ mọi trang.
 6. **Hành trình "Chỉ thẳng cái biết"** (ở trang chủ): 15 chặng đọc chậm, chữ hiện từng chữ một, sau mỗi đoạn có khoảng dừng để tự nghiệm. Đi dần từ chữ trên màn hình, âm thanh, thân, cảm xúc, suy nghĩ, rồi chỉ thẳng vào cái đang biết. Nội dung nằm trong `content.js` (mục `journey`).
+7. **Hành trình "Suy nghĩ là tàu, bạn là trạm"** (ở trang chủ), cho người hay nghĩ quá nhiều: 13 chặng. Đoàn tàu mang suy nghĩ chạy vào trạm, dừng, rồi rời đi; có chặng tàu dồn dập, và chặng người dùng tự gõ suy nghĩ của mình để nhìn nó rời trạm (không lưu lại). Nội dung trong `content.js` (mục `trainJourney`).
 
 ### Giai đoạn 2: Hoàn thiện web
 - Âm thanh chuông và giọng đọc hướng dẫn (Web Speech API hoặc file ghi âm).

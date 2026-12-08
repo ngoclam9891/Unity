@@ -29,6 +29,7 @@
     pause: '<path d="M8 5v14M16 5v14"/>',
     play: '<path d="M7 4.5v15l12-7.5z"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+    train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14M9.5 6.5h5"/><circle cx="9" cy="13.5" r=".6"/><circle cx="15" cy="13.5" r=".6"/><path d="m8 21 1.5-4M16 21l-1.5-4"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
   };
   const icon = (name, cls = "") =>
@@ -115,6 +116,49 @@
   helpDialog.addEventListener("click", (e) => { if (e.target === helpDialog) helpDialog.close(); });
   helpDialog.addEventListener("close", () => helpBtn.focus());
 
+  // ---------- Danh sách hành trình ----------
+  const JOURNEYS = [
+    { id: "hanh-trinh", key: "journey", icon: "sparkle", art: "rings", minutes: 10, ...C.journey },
+    { id: "tram-tau", key: "journey-tram-tau", icon: "train", art: "train", minutes: 8, ...C.trainJourney }
+  ];
+
+  const ART = {
+    rings: `
+      <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+      <circle class="jb-dot" cx="100" cy="100" r="9" fill="currentColor"/>`,
+    train: `
+      <rect x="70" y="58" width="60" height="10" rx="3" fill="currentColor" fill-opacity=".5"/>
+      <path d="M78 68v38M122 68v38" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+      <rect x="64" y="128" width="72" height="8" rx="2" fill="currentColor" fill-opacity=".35"/>
+      <g class="jb-train">
+        <rect x="-30" y="96" width="46" height="28" rx="8" fill="currentColor"/>
+        <rect x="20" y="98" width="58" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <rect x="-22" y="102" width="12" height="9" rx="2" fill="var(--jb-bg)"/>
+      </g>
+      <path d="M8 124h184" stroke="currentColor" stroke-opacity=".7" stroke-width="2.5"/>
+      <path d="M8 130h184" stroke="currentColor" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 9"/>`
+  };
+
+  const journeyBand = (J) => {
+    const done = store.get(J.key, { done: 0 }).done;
+    return `
+      <section class="journey-band" aria-labelledby="jb-${J.id}">
+        <svg class="jb-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${ART[J.art]}</svg>
+        <div class="jb-body">
+          <div class="jb-eyebrow">Hành trình đọc chậm</div>
+          <h2 id="jb-${J.id}">${esc(J.title)}</h2>
+          <p>${esc(J.intro)}</p>
+          <div class="jb-meta">
+            <span>${J.steps.length} chặng</span><span aria-hidden="true">·</span><span>khoảng ${J.minutes} phút</span>
+            ${done ? `<span aria-hidden="true">·</span><span>đã đi ${done} lần</span>` : ""}
+          </div>
+          <a class="btn jb-btn" href="#${J.id}">${done ? "Đi lại hành trình" : "Bắt đầu hành trình"} ${icon("arrowRight")}</a>
+        </div>
+      </section>`;
+  };
+
   // ---------- Trang chủ ----------
   function viewHome() {
     const read = store.get("read", []);
@@ -123,7 +167,6 @@
     const journal = store.get("journal", []);
     const goneCount = journal.filter((e) => e.goneAt).length + store.get("sky", { came: 0 }).came;
     const daily = C.lessons[new Date().getDate() % total].summary;
-    const journeyDone = store.get("journey", { done: 0 }).done;
 
     render(`
       <section class="hero" aria-labelledby="heroTitle">
@@ -141,24 +184,7 @@
         </div>
       </section>
 
-      <section class="journey-band" aria-labelledby="jbTitle">
-        <svg class="jb-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
-          <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>
-          <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
-          <circle class="jb-dot" cx="100" cy="100" r="9" fill="currentColor"/>
-        </svg>
-        <div class="jb-body">
-          <div class="jb-eyebrow">Hành trình đọc chậm</div>
-          <h2 id="jbTitle">${esc(C.journey.title)}</h2>
-          <p>${esc(C.journey.intro)}</p>
-          <div class="jb-meta">
-            <span>${C.journey.steps.length} chặng</span><span aria-hidden="true">·</span><span>khoảng 10 phút</span>
-            ${journeyDone ? `<span aria-hidden="true">·</span><span>đã đi ${journeyDone} lần</span>` : ""}
-          </div>
-          <a class="btn jb-btn" href="#hanh-trinh">${journeyDone ? "Đi lại hành trình" : "Bắt đầu hành trình"} ${icon("arrowRight")}</a>
-        </div>
-      </section>
+      <div class="journeys">${JOURNEYS.map(journeyBand).join("")}</div>
 
       <section class="checkin" aria-labelledby="checkinTitle">
         <h2 id="checkinTitle">Lúc này bạn thấy thế nào?</h2>
@@ -665,8 +691,19 @@
     { key: "fast", label: "Vừa", ms: 210 }
   ];
 
-  function viewJourney() {
-    const J = C.journey;
+  function playTrains(rail, labels, rush) {
+    if (!rail) return;
+    labels.forEach((t, k) => {
+      const tr = document.createElement("div");
+      tr.className = "train" + (rush ? " rush" : "");
+      tr.innerHTML = `<span class="loco">${icon("train", "icon-sm")}</span><span class="car">${esc(t)}</span>`;
+      tr.style.animationDelay = (k * (rush ? 1.7 : 0)) + "s";
+      tr.addEventListener("animationend", () => tr.remove());
+      rail.appendChild(tr);
+    });
+  }
+
+  function viewJourney(J) {
     const N = J.steps.length;
     let speedKey = store.get("journeySpeed", "mid");
     let i = -1;
@@ -694,7 +731,7 @@
         </div>
         <div class="j-stage j-intro">
           <div>
-            <div class="breath" aria-hidden="true">${icon("sparkle", "icon-lg")}</div>
+            <div class="breath" aria-hidden="true">${icon(J.icon, "icon-lg")}</div>
             <h1 class="j-title">${esc(J.title)}</h1>
             <p class="j-lead">${esc(J.intro)}</p>
             <div class="j-speed" role="group" aria-label="Tốc độ hiện chữ">
@@ -738,8 +775,16 @@
         </div>
         <div class="j-stage" id="jStage">
           <div class="j-inner">
-            <p class="visually-hidden" aria-live="polite">${esc(st.text.replace(/\n/g, " "))}</p>
+            <p class="visually-hidden" aria-live="polite">${esc(st.text.replace(/\n/g, " "))}${st.trains ? " Đoàn tàu đi qua: " + esc(st.trains.join("; ")) : ""}</p>
             <div class="j-text j-${mode}" id="jText" aria-hidden="true">${wordsHtml(st.text)}</div>
+            ${st.trains || st.input ? `<div class="rail" id="jRail" aria-hidden="true"><span class="rail-station">${icon("train", "icon-sm")} Trạm của bạn</span></div>` : ""}
+            ${st.input ? `
+              <form class="j-form" id="jForm" hidden>
+                <label class="visually-hidden" for="jThought">Suy nghĩ đang chạy trong đầu bạn</label>
+                <input id="jThought" type="text" maxlength="50" autocomplete="off" placeholder="${esc(st.input.placeholder)}">
+                <button class="btn" type="submit">${icon("train")} ${esc(st.input.button)}</button>
+              </form>
+              <p class="j-sent muted" id="jSent" hidden role="status"></p>` : ""}
             ${st.pause ? `
               <div class="j-pause" id="jPause" hidden>
                 <span class="breath breath-sm" aria-hidden="true"></span>
@@ -768,6 +813,23 @@
           if (mode === "fade" && k < words.length - 3) w.classList.add("past");
         });
         nextBtn.innerHTML = i === N - 1 ? `Kết thúc ${icon("check")}` : `Tiếp ${icon("arrowRight")}`;
+        if (st.trains) playTrains($("#jRail"), st.trains, st.rush);
+        const form = $("#jForm");
+        if (form) {
+          form.hidden = false;
+          $("#jThought").focus({ preventScroll: true });
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const v = $("#jThought").value.trim();
+            if (!v) { $("#jThought").focus(); return; }
+            playTrains($("#jRail"), [v], false);
+            form.hidden = true;
+            const sent = $("#jSent");
+            sent.hidden = false;
+            sent.textContent = "Đoàn tàu của bạn đang rời trạm. Bạn chỉ đứng nhìn.";
+            nextBtn.focus({ preventScroll: true });
+          });
+        }
         const pause = $("#jPause");
         if (pause) {
           pause.hidden = false;
@@ -810,9 +872,9 @@
 
     function finish() {
       clearTimers();
-      const rec = store.get("journey", { done: 0 });
+      const rec = store.get(J.key, { done: 0 });
       rec.done++; rec.last = Date.now();
-      store.set("journey", rec);
+      store.set(J.key, rec);
       i = N;
       root.innerHTML = `
         <div class="j-top">
@@ -857,7 +919,7 @@
 
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")).replace(/\//g, "-");
     const practice = ["bau-troi", "sau-cua", "neo"];
-    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : h === "hanh-trinh" ? "" : h;
+    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : JOURNEYS.some((j) => j.id === h) ? "" : h;
 
     $$("[data-nav]").forEach((a) => {
       if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
@@ -871,7 +933,7 @@
     else if (h === "sau-cua") viewSixDoors();
     else if (h === "neo") viewGrounding();
     else if (h === "nhat-ky") viewJournal();
-    else if (h === "hanh-trinh") viewJourney();
+    else if (JOURNEYS.some((j) => j.id === h)) viewJourney(JOURNEYS.find((j) => j.id === h));
     else viewHome();
 
     window.scrollTo(0, 0);

@@ -315,6 +315,76 @@ window.CONTENT = {
     outro: "Mỗi khi nhớ ra, chỉ cần hỏi nhẹ: “Cái gì đang biết?” Ngắn thôi, và nhiều lần trong ngày. Nếu lúc nào thấy quá nặng nề, hãy dùng bài Neo vào thân, hoặc bấm Cần giúp ngay."
   },
 
+  // Hành trình thứ hai, cho người hay nghĩ quá nhiều (overthinking).
+  // trains: những đoàn tàu chạy qua sau khi đọc xong đoạn (mỗi tàu mang một suy nghĩ)
+  // rush: tàu chạy nhanh nối đuôi nhau, không dừng
+  // input: người đọc tự gõ suy nghĩ của mình rồi để tàu đi (không lưu lại)
+  trainJourney: {
+    title: "Suy nghĩ là tàu, bạn là trạm",
+    intro: "Dành cho những lúc đầu óc chạy không ngừng. Hành trình này không bắt bạn ngừng nghĩ. Nó chỉ chỉ cho bạn chỗ đứng: không phải trên tàu, mà ở trạm.",
+    steps: [
+      {
+        text: "Đầu bạn có đang ồn không?\nNếu có, không sao cả.\nỞ đây không ai bắt bạn phải ngừng nghĩ.",
+        pause: { seconds: 8, prompt: "Thở ra chậm. Để hai vai hạ xuống." }
+      },
+      {
+        text: "Hãy hình dung tâm mình là một trạm tàu nhỏ.\nMỗi suy nghĩ là một đoàn tàu.\nTàu đến. Tàu dừng một chút. Rồi tàu đi.",
+        trains: ["một suy nghĩ"],
+        pause: { seconds: 8, prompt: "Nhìn đoàn tàu đến, dừng, rồi rời trạm." }
+      },
+      {
+        text: "Nghĩ quá nhiều là khi một đoàn tàu vừa đến… và ta nhảy ngay lên.\nTàu chạy đi đâu, ta bị kéo theo tới đó: chuyện ngày mai, chuyện năm ngoái, những chuyện có thể sẽ không bao giờ xảy ra.\nĐến lúc giật mình, ta đã ở rất xa trạm.",
+        pause: { seconds: 8, prompt: "Bạn có quen cảm giác bị kéo đi xa như vậy không?" }
+      },
+      {
+        mode: "point",
+        text: "Nhưng bạn không phải là đoàn tàu.\nBạn là trạm.\nTàu đến trạm, tàu rời trạm. Trạm vẫn ở đây."
+      },
+      {
+        text: "Thử nhìn một đoàn tàu quen thuộc.\nNó chạy vào trạm, kéo theo một cảm giác thắt lại trong ngực.\nKhông cần nhảy lên. Không cần đẩy nó đi. Chỉ thấy: “à, tàu lo lắng vừa vào trạm.”",
+        trains: ["Lỡ mình làm hỏng thì sao?"],
+        pause: { seconds: 10, prompt: "Thấy tàu. Không lên tàu." }
+      },
+      {
+        text: "Có những đoàn tàu chạy về quá khứ.\nChúng đi đúng một đường ray quen thuộc, lần này qua lần khác.\nNhận ra đường ray quen ấy, là đã không còn bị cuốn hẳn theo.",
+        trains: ["Sao hồi đó mình lại nói vậy…"],
+        pause: { seconds: 10, prompt: "Đoàn tàu nào hay chạy qua trạm của bạn nhất?" }
+      },
+      {
+        text: "Có những lúc tàu đến dồn dập, chuyến này nối chuyến kia.\nTrạm đông không có nghĩa là trạm hỏng.\nĐông thì biết là đông. Vậy là đủ.",
+        trains: ["Mai phải làm gì?", "Tiền thì sao?", "Họ nghĩ gì về mình?", "Lỡ như…"],
+        rush: true,
+        pause: { seconds: 10, prompt: "Không cần đếm tàu. Chỉ đứng yên ở trạm." }
+      },
+      {
+        text: "Nếu bạn lỡ nhảy lên tàu, và chỉ nhận ra khi đã đi rất xa… không sao cả.\nKhoảnh khắc nhận ra “mình đang ở trên tàu” chính là lúc bạn đã trở về trạm.\nKhông cần trách mình. Chỉ cần bước xuống.",
+        pause: { seconds: 10, prompt: "Mỗi lần nhận ra là một lần trở về." }
+      },
+      {
+        text: "Bây giờ, đoàn tàu nào đang chạy trong đầu bạn?\nViết nó xuống, ngắn thôi. Rồi để nó rời trạm.",
+        input: { placeholder: "vd: mai chắc chắn sẽ tệ lắm", button: "Để tàu đi" }
+      },
+      {
+        text: "Bạn vừa nhìn đoàn tàu của chính mình rời trạm.\nNó có thể quay lại. Tàu vẫn hay quay lại.\nMỗi lần nó đến, bạn chỉ cần lại đứng ở trạm mà nhìn.",
+        pause: { seconds: 8, prompt: "Không cần tàu biến mất. Chỉ cần đứng đúng chỗ." }
+      },
+      {
+        text: "Hãy để ý: suốt hành trình này, đã có bao nhiêu đoàn tàu đến rồi đi?\nKhông đoàn tàu nào ở lại mãi.\nCòn trạm, nơi thấy tàu đến và tàu đi, chưa hề rời chỗ.",
+        pause: { seconds: 10, prompt: "Cái thấy tàu đến và đi đang ở đây." }
+      },
+      {
+        mode: "point",
+        text: "Bạn không cần chặn hết các đoàn tàu.\nBạn chỉ cần nhớ:\nmình là trạm.",
+        pause: { seconds: 12, prompt: "Đứng yên ở trạm. Nghỉ ngơi ở đây." }
+      },
+      {
+        mode: "still",
+        text: "Tàu đến. Tàu đi. Trạm vẫn ở đây."
+      }
+    ],
+    outro: "Khi đầu óc lại ồn, hỏi nhẹ: “Mình đang đứng ở trạm, hay đang ngồi trên tàu?” Nếu suy nghĩ dồn dập làm bạn mất ngủ, hoảng sợ hay thấy không chịu nổi, hãy làm bài Neo vào thân, nói chuyện với một người bạn tin, hoặc bấm Cần giúp ngay."
+  },
+
   // Các nhãn trong bài "Bầu trời"
   skyLabels: [
     { group: "Sáu cửa", items: ["thấy", "nghe", "ngửi", "nếm", "chạm", "nghĩ"] },
