@@ -3,6 +3,36 @@
 
   const C = window.CONTENT;
   const app = document.getElementById("app");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---------- Biểu tượng SVG (một bộ, nét 2px, kiểu outline) ----------
+  const ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+    book: '<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/>',
+    cloud: '<path d="M17.5 19H8a5.5 5.5 0 1 1 5.2-7.3A4 4 0 1 1 17.5 19z"/>',
+    journal: '<rect x="4" y="3" width="15" height="18" rx="2"/><path d="M8 8h7M8 12h7M8 16h4"/>',
+    lifebuoy: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="m5.3 5.3 3.9 3.9M14.8 14.8l3.9 3.9M14.8 9.2l3.9-3.9M5.3 18.7l3.9-3.9"/>',
+    phone: '<path d="M5 3.5h3.5l2 5-2.5 1.5a11 11 0 0 0 6 6l1.5-2.5 5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+    message: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.3 4 4 7.3 4c2 0 3.6 1.1 4.7 2.8C13.1 5.1 14.7 4 16.7 4 20 4 22.3 7.3 21.2 10.7 19.5 15.4 12 20 12 20z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    rain: '<path d="M16.5 14H8a4.5 4.5 0 1 1 4.3-5.9A3.5 3.5 0 1 1 16.5 14z"/><path d="M8 17.5 7 20M12 17.5 11 20M16 17.5 15 20"/>',
+    anchor: '<circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M5 13a7 7 0 0 0 14 0M8.5 11h7"/>',
+    doors: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+    leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>',
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+    sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
+  };
+  const icon = (name, cls = "") =>
+    `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 
   // ---------- Lưu trữ trên máy ----------
   const store = {
@@ -10,96 +40,186 @@
       try { return JSON.parse(localStorage.getItem("thaybiet." + key)) ?? fallback; }
       catch { return fallback; }
     },
-    set(key, value) { localStorage.setItem("thaybiet." + key, JSON.stringify(value)); }
+    set(key, value) {
+      try { localStorage.setItem("thaybiet." + key, JSON.stringify(value)); } catch { /* bộ nhớ đầy hoặc bị chặn */ }
+    }
   };
 
   // ---------- Tiện ích ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const fmtTime = (ts) => new Date(ts).toLocaleString("vi-VN", {
     hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit"
   });
-
   const fmtDuration = (ms) => {
     const m = Math.round(ms / 60000);
     if (m < 1) return "chưa tới 1 phút";
     if (m < 60) return m + " phút";
     const h = Math.floor(m / 60);
-    if (h < 24) return h + " giờ " + (m % 60 ? (m % 60) + " phút" : "");
-    return Math.floor(h / 24) + " ngày " + (h % 24 ? (h % 24) + " giờ" : "");
+    if (h < 24) return h + " giờ" + (m % 60 ? " " + (m % 60) + " phút" : "");
+    const d = Math.floor(h / 24);
+    return d + " ngày" + (h % 24 ? " " + (h % 24) + " giờ" : "");
+  };
+  const readMinutes = (l) => {
+    const words = (l.body.join(" ") + " " + l.tryNow).replace(/<[^>]+>/g, "").split(/\s+/).length;
+    return Math.max(2, Math.round(words / 180) + 1);
   };
 
-  // Hẹn giờ của trang hiện tại, dọn sạch khi chuyển trang
+  // Việc dọn dẹp khi rời trang (hẹn giờ, sự kiện cuộn)
   let cleanups = [];
   const onLeave = (fn) => cleanups.push(fn);
 
+  let animateNext = false;
+  function render(html, { reading = false } = {}) {
+    app.className = reading ? "reading" : "";
+    app.innerHTML = `<div class="${animateNext ? "page-enter" : ""}">${html}</div>`;
+    animateNext = false;
+    $$("[data-icon]").forEach((el) => { if (!el.firstChild) el.innerHTML = icon(el.dataset.icon); });
+  }
+
+  // ---------- Điều hướng ----------
+  const NAV = [
+    { key: "", href: "#/", label: "Trang chủ", icon: "home" },
+    { key: "doc", href: "#/doc", label: "Đọc hiểu", icon: "book" },
+    { key: "thuc-hanh", href: "#/thuc-hanh", label: "Thực hành", icon: "cloud" },
+    { key: "nhat-ky", href: "#/nhat-ky", label: "Nhật ký", icon: "journal" }
+  ];
+  const navHtml = NAV.map((n) =>
+    `<a href="${n.href}" data-nav="${n.key}">${icon(n.icon)}<span>${n.label}</span></a>`).join("");
+  $("#navDesktop").innerHTML = navHtml;
+  $("#navMobile").innerHTML = navHtml;
+
   // ---------- Trợ giúp ----------
-  const helpDialog = document.getElementById("helpDialog");
-  document.getElementById("helpContent").innerHTML =
-    `<h2 style="margin-top:0">${C.help.title}</h2>
-     <ul>${C.help.lines.map((l) => `<li>${l}</li>`).join("")}</ul>
-     <p class="muted">${C.help.note}</p>`;
-  const openHelp = () => helpDialog.showModal();
-  document.getElementById("helpBtn").addEventListener("click", openHelp);
+  const helpDialog = $("#helpDialog");
+  $("#helpContent").innerHTML = `
+    <div class="icon-tile red">${icon("lifebuoy", "icon-lg")}</div>
+    <h2 id="helpTitle">${C.help.title}</h2>
+    <p class="muted" style="margin-top:8px">Bạn không phải một mình. Hãy liên lạc ngay với một trong những nơi dưới đây.</p>
+    <div class="call-row">
+      <a class="btn btn-danger" href="tel:115">${icon("phone")} Gọi 115 (cấp cứu)</a>
+      <a class="btn btn-secondary" href="tel:0963061414">${icon("phone")} Đường dây Ngày Mai: 096 306 1414</a>
+    </div>
+    <ul class="help-list">
+      ${C.help.lines.map((l, i) => `<li>${icon(["sparkle", "heart", "message", "leaf"][i % 4])}<span>${l}</span></li>`).join("")}
+    </ul>
+    <p class="muted" style="font-size:.88rem;margin:0">${C.help.note}</p>`;
+  const helpBtn = $("#helpBtn");
+  helpBtn.querySelector("[data-icon]").innerHTML = icon("lifebuoy");
+  const openHelp = () => { if (!helpDialog.open) helpDialog.showModal(); };
+  helpBtn.addEventListener("click", openHelp);
+  helpDialog.addEventListener("click", (e) => { if (e.target === helpDialog) helpDialog.close(); });
+  helpDialog.addEventListener("close", () => helpBtn.focus());
 
   // ---------- Trang chủ ----------
   function viewHome() {
     const read = store.get("read", []);
-    app.innerHTML = `
-      <h1>Cảm xúc đến rồi đi.<br>Suy nghĩ đến rồi đi.<br>Cái biết chúng thì vẫn ở đây.</h1>
-      <p class="lead">Thấy Biết là một nơi nhỏ để đọc, hiểu và tập nhìn lại: đâu là tâm mình,
-      và đâu chỉ là những thứ đi ngang qua tâm.</p>
+    const total = C.lessons.length;
+    const next = C.lessons.find((l) => !read.includes(l.id));
+    const journal = store.get("journal", []);
+    const goneCount = journal.filter((e) => e.goneAt).length + store.get("sky", { came: 0 }).came;
+    const daily = C.lessons[new Date().getDate() % total].summary;
 
-      <div class="card">
-        <h3>Hôm nay bạn thấy thế nào?</h3>
-        <div class="row">
-          <button class="btn ghost" data-mood="ok">Tạm ổn, muốn đọc</button>
-          <button class="btn ghost" data-mood="heavy">Nặng nề</button>
-          <button class="btn ghost" data-mood="danger">Rất tệ, thấy không an toàn</button>
+    render(`
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-cloud" aria-hidden="true" style="top:18%;width:160px;height:36px;animation-delay:-12s"></div>
+        <div class="hero-cloud" aria-hidden="true" style="top:62%;width:220px;height:44px;animation-duration:85s;animation-delay:-50s"></div>
+        <div class="hero-cloud" aria-hidden="true" style="top:38%;width:120px;height:28px;animation-duration:70s;animation-delay:-30s"></div>
+        <div class="eyebrow">${icon("leaf", "icon-sm")} Đọc, hiểu, và thấy</div>
+        <h1 id="heroTitle">Cảm xúc đến rồi đi. Suy nghĩ đến rồi đi. Cái biết chúng vẫn ở đây.</h1>
+        <p class="lead">Một nơi nhỏ, yên tĩnh để tập nhìn lại: đâu là tâm mình, và đâu chỉ là những thứ đi ngang qua tâm.</p>
+        <div class="btn-row">
+          <a class="btn" href="${next ? "#/doc/" + next.id : "#/thuc-hanh"}">
+            ${next ? (read.length ? "Đọc tiếp bài " + next.id : "Bắt đầu bài đầu tiên") : "Sang phần thực hành"} ${icon("arrowRight")}
+          </a>
+          <a class="btn btn-secondary" href="#/thuc-hanh/bau-troi">${icon("cloud")} Thử “Bầu trời”</a>
         </div>
-      </div>
+      </section>
 
-      <div class="grid">
-        <a class="card" href="#/doc">
-          <h3>Đọc hiểu</h3>
-          <p class="muted">6 bài ngắn. Đã đọc ${read.length}/${C.lessons.length}.</p>
-        </a>
-        <a class="card" href="#/thuc-hanh">
-          <h3>Thực hành</h3>
-          <p class="muted">Bầu trời, Sáu cửa, Neo vào thân.</p>
-        </a>
-        <a class="card" href="#/nhat-ky">
-          <h3>Nhật ký quan sát</h3>
-          <p class="muted">Ghi lại cái gì đến, và thấy nó đi.</p>
-        </a>
-      </div>`;
+      <section class="checkin" aria-labelledby="checkinTitle">
+        <h2 id="checkinTitle">Lúc này bạn thấy thế nào?</h2>
+        <div class="grid grid-3">
+          <button class="card" data-mood="ok">
+            <div class="icon-tile green">${icon("sun")}</div>
+            <div><div class="card-title">Tạm ổn</div><p class="muted">Muốn đọc và hiểu thêm.</p></div>
+          </button>
+          <button class="card" data-mood="heavy">
+            <div class="icon-tile">${icon("rain")}</div>
+            <div><div class="card-title">Nặng nề</div><p class="muted">Cần một bài ngắn để trở về thân.</p></div>
+          </button>
+          <button class="card" data-mood="danger">
+            <div class="icon-tile red">${icon("lifebuoy")}</div>
+            <div><div class="card-title">Rất tệ</div><p class="muted">Thấy không an toàn, cần người giúp.</p></div>
+          </button>
+        </div>
+      </section>
 
-    app.querySelectorAll("[data-mood]").forEach((b) => b.addEventListener("click", () => {
+      <section class="section" aria-labelledby="journeyTitle">
+        <div class="section-head">
+          <h2 id="journeyTitle">Hành trình của bạn</h2>
+          <a href="#/doc">Xem tất cả bài</a>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Đọc hiểu</div>
+            <p class="muted">${read.length}/${total} bài đã hiểu</p>
+            <div class="progress" role="progressbar" aria-label="Tiến độ đọc" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${read.length}">
+              <span style="width:${(read.length / total) * 100}%"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Đã thấy đến và đi</div>
+            <p class="muted" style="margin:0"><span class="stat-num" style="display:inline;font-size:1.6rem;color:var(--color-accent)">${goneCount}</span>
+            &nbsp;cảm xúc, suy nghĩ, cảm giác đã đến rồi đi.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Lời nhắc hôm nay">
+        <div class="eyebrow">Lời nhắc hôm nay</div>
+        <blockquote class="quote">${esc(daily)}</blockquote>
+      </section>
+    `);
+
+    $$("[data-mood]").forEach((b) => b.addEventListener("click", () => {
       const m = b.dataset.mood;
-      if (m === "ok") location.hash = nextLessonHash();
+      if (m === "ok") location.hash = next ? "#/doc/" + next.id : "#/doc";
       else if (m === "heavy") location.hash = "#/thuc-hanh/neo";
       else openHelp();
     }));
   }
 
-  function nextLessonHash() {
-    const read = store.get("read", []);
-    const next = C.lessons.find((l) => !read.includes(l.id)) || C.lessons[0];
-    return "#/doc/" + next.id;
-  }
-
   // ---------- Đọc hiểu ----------
   function viewLessons() {
     const read = store.get("read", []);
-    app.innerHTML = `
-      <h1>Đọc hiểu</h1>
-      <p class="lead">Đọc chậm, theo thứ tự. Mỗi bài có một việc nhỏ để thử, và vài câu hỏi để tự kiểm tra mình đã hiểu chưa.</p>
-      ${C.lessons.map((l) => `
-        <a class="card" href="#/doc/${l.id}">
-          <h3>Bài ${l.id}. ${esc(l.title)} ${read.includes(l.id) ? '<span class="badge">đã đọc</span>' : ""}</h3>
-          <p class="muted">${esc(l.summary)}</p>
-        </a>`).join("")}`;
+    const total = C.lessons.length;
+    render(`
+      <div class="eyebrow">${icon("book", "icon-sm")} Đọc hiểu</div>
+      <h1>Sáu bài, đọc chậm theo thứ tự</h1>
+      <p class="lead" style="margin-top:12px">Mỗi bài có một việc nhỏ để thử, và vài câu hỏi để tự kiểm tra xem mình đã hiểu chưa.</p>
+      <div class="progress" style="margin-top:24px" role="progressbar" aria-label="Tiến độ đọc" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${read.length}">
+        <span style="width:${(read.length / total) * 100}%"></span>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:.9rem">Đã hiểu ${read.length}/${total} bài</p>
+      <ol class="lesson-list">
+        ${C.lessons.map((l) => {
+          const done = read.includes(l.id);
+          return `<li><a class="card lesson-item" href="#/doc/${l.id}">
+            <span class="lesson-num ${done ? "done" : ""}" aria-hidden="true">${done ? icon("check") : l.id}</span>
+            <span>
+              <span class="card-title" style="display:block">${esc(l.title)}</span>
+              <span class="muted">${esc(l.summary)}</span>
+              <span class="card-meta">
+                <span class="pill">${icon("clock", "icon-sm")} ${readMinutes(l)} phút</span>
+                ${done ? `<span class="pill done">${icon("check", "icon-sm")} Đã hiểu</span>` : ""}
+              </span>
+            </span>
+            <span class="chev">${icon("chevron")}</span>
+          </a></li>`;
+        }).join("")}
+      </ol>`);
   }
 
   function viewLesson(id) {
@@ -107,48 +227,77 @@
     if (idx < 0) return viewLessons();
     const l = C.lessons[idx];
     const prev = C.lessons[idx - 1], next = C.lessons[idx + 1];
+    const alreadyRead = store.get("read", []).includes(l.id);
 
-    app.innerHTML = `
-      <p><a href="#/doc">← Tất cả bài</a></p>
-      <p class="muted">Bài ${l.id}/${C.lessons.length}</p>
-      <h1>${esc(l.title)}</h1>
-      ${l.body.map((p) => `<p>${p}</p>`).join("")}
-      <div class="try"><b>Thử ngay:</b> ${esc(l.tryNow)}</div>
+    render(`
+      <div class="reading-progress" aria-hidden="true"><span id="readBar"></span></div>
+      <a class="back-link" href="#/doc">${icon("arrowLeft", "icon-sm")} Tất cả bài</a>
+      <article class="article">
+        <div class="eyebrow">Bài ${l.id}/${C.lessons.length} · ${readMinutes(l)} phút đọc</div>
+        <h1>${esc(l.title)}</h1>
+        <p class="summary">${esc(l.summary)}</p>
+        ${l.body.map((p) => `<p>${p}</p>`).join("")}
+        <aside class="callout" aria-label="Thử ngay">
+          ${icon("leaf")}
+          <div><div class="callout-title">Thử ngay</div><p>${esc(l.tryNow)}</p></div>
+        </aside>
+      </article>
 
-      <h2>Kiểm tra hiểu bài</h2>
-      <div id="quiz">
-        ${l.quiz.map((q, qi) => `
-          <div class="card" data-q="${qi}">
-            <div class="quiz-q">${qi + 1}. ${esc(q.q)}</div>
-            ${q.options.map((o, oi) => `<button class="quiz-opt" data-o="${oi}">${esc(o)}</button>`).join("")}
-            <div class="quiz-explain" hidden></div>
-          </div>`).join("")}
-      </div>
-      <p id="quizDone" class="muted" hidden>Bạn đã hiểu bài này. Bài được đánh dấu là đã đọc.</p>
+      <section aria-labelledby="quizTitle">
+        <h2 id="quizTitle">Kiểm tra hiểu bài</h2>
+        <p class="muted" style="margin-top:6px">Không có điểm số. Chọn sai thì đọc lại một chút rồi thử tiếp.</p>
+        <div class="quiz">
+          ${l.quiz.map((q, qi) => `
+            <fieldset data-q="${qi}">
+              <legend>${qi + 1}. ${esc(q.q)}</legend>
+              ${q.options.map((o, oi) => `
+                <button type="button" class="opt" data-o="${oi}">
+                  <span class="mark" aria-hidden="true"></span><span>${esc(o)}</span>
+                </button>`).join("")}
+              <p class="feedback" role="status" aria-live="polite"></p>
+            </fieldset>`).join("")}
+        </div>
+        <div id="doneBanner" class="done-banner" ${alreadyRead ? "" : "hidden"}>
+          ${icon("check")} Bạn đã hiểu bài này.
+        </div>
+      </section>
 
-      <div class="row">
-        ${prev ? `<a class="btn ghost" href="#/doc/${prev.id}">← Bài trước</a>` : ""}
-        ${next ? `<a class="btn" href="#/doc/${next.id}">Bài tiếp →</a>`
-               : `<a class="btn" href="#/thuc-hanh">Sang phần thực hành →</a>`}
-      </div>`;
+      <nav class="pager" aria-label="Chuyển bài">
+        ${prev ? `<a class="btn btn-secondary" href="#/doc/${prev.id}">${icon("arrowLeft")} Bài trước</a>` : "<span></span>"}
+        ${next ? `<a class="btn" href="#/doc/${next.id}">Bài tiếp ${icon("arrowRight")}</a>`
+               : `<a class="btn" href="#/thuc-hanh">Sang thực hành ${icon("arrowRight")}</a>`}
+      </nav>`, { reading: true });
+
+    // Thanh tiến độ đọc
+    const bar = $("#readBar");
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (max > 0 ? Math.min(1, scrollY / max) * 100 : 100) + "%";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onLeave(() => removeEventListener("scroll", onScroll));
+    onScroll();
 
     const solved = new Set();
-    app.querySelectorAll("[data-q]").forEach((box) => {
+    $$("[data-q]").forEach((box) => {
       const q = l.quiz[+box.dataset.q];
-      const explain = box.querySelector(".quiz-explain");
-      box.querySelectorAll(".quiz-opt").forEach((btn) => btn.addEventListener("click", () => {
+      const fb = $(".feedback", box);
+      $$(".opt", box).forEach((btn) => btn.addEventListener("click", () => {
         const chosen = +btn.dataset.o;
-        explain.hidden = false;
         if (chosen === q.answer) {
           btn.classList.add("right");
-          box.querySelectorAll(".quiz-opt").forEach((b) => (b.disabled = true));
-          explain.textContent = "Đúng rồi. " + q.explain;
+          $(".mark", btn).innerHTML = icon("check", "icon-sm");
+          $$(".opt", box).forEach((b) => (b.disabled = true));
+          fb.className = "feedback ok";
+          fb.textContent = "Đúng rồi. " + q.explain;
           solved.add(box.dataset.q);
           if (solved.size === l.quiz.length) markRead(l.id);
         } else {
           btn.classList.add("wrong");
+          $(".mark", btn).innerHTML = icon("x", "icon-sm");
           btn.disabled = true;
-          explain.textContent = "Chưa đúng. Đọc lại đoạn trên một chút rồi thử lựa chọn khác nhé.";
+          fb.className = "feedback no";
+          fb.textContent = "Chưa đúng. Đọc lại đoạn trên một chút rồi chọn lại nhé.";
         }
       }));
     });
@@ -157,85 +306,97 @@
   function markRead(id) {
     const read = store.get("read", []);
     if (!read.includes(id)) { read.push(id); store.set("read", read); }
-    document.getElementById("quizDone").hidden = false;
+    $("#doneBanner").hidden = false;
   }
 
   // ---------- Thực hành ----------
   function viewPracticeHub() {
-    app.innerHTML = `
-      <h1>Thực hành</h1>
-      <p class="lead">Ngắn mà nhiều lần. Mỗi lần nhớ ra “à, đang biết” là một lần thực hành.</p>
-      <a class="card" href="#/thuc-hanh/bau-troi">
-        <h3>Bầu trời</h3>
-        <p class="muted">Bấm vào thứ đang xuất hiện. Nhìn nó trôi qua như mây. Bầu trời vẫn còn đó.</p>
-      </a>
-      <a class="card" href="#/thuc-hanh/sau-cua">
-        <h3>Sáu cửa (khoảng 5 phút)</h3>
-        <p class="muted">Đi lần lượt qua mắt, tai, mũi, lưỡi, thân, ý. Thấy mọi thứ đến rồi đi.</p>
-      </a>
-      <a class="card" href="#/thuc-hanh/neo">
-        <h3>Neo vào thân (5-4-3-2-1)</h3>
-        <p class="muted">Dành cho lúc quá nặng nề. Đưa sự chú ý về với thân và xung quanh.</p>
-      </a>`;
+    const items = [
+      { href: "#/thuc-hanh/bau-troi", icon: "cloud", tone: "", title: "Bầu trời", time: "Tùy ý",
+        text: "Bấm vào thứ đang xuất hiện. Nhìn nó trôi qua như mây. Bầu trời vẫn còn đó." },
+      { href: "#/thuc-hanh/sau-cua", icon: "doors", tone: "", title: "Sáu cửa", time: "Khoảng 5 phút",
+        text: "Đi lần lượt qua mắt, tai, mũi, lưỡi, thân, ý. Thấy mọi thứ đến rồi đi." },
+      { href: "#/thuc-hanh/neo", icon: "anchor", tone: "green", title: "Neo vào thân", time: "2–3 phút",
+        text: "Dành cho lúc quá nặng nề. Đưa sự chú ý về với thân và xung quanh." }
+    ];
+    render(`
+      <div class="eyebrow">${icon("cloud", "icon-sm")} Thực hành</div>
+      <h1>Ngắn mà nhiều lần</h1>
+      <p class="lead" style="margin-top:12px">Mỗi lần nhớ ra “à, đang biết” là một lần thực hành. Không cần làm lâu, chỉ cần làm thật.</p>
+      <div class="grid grid-3" style="margin-top:32px">
+        ${items.map((it) => `
+          <a class="card" href="${it.href}">
+            <div class="icon-tile ${it.tone}">${icon(it.icon)}</div>
+            <div class="card-title">${it.title}</div>
+            <p class="muted" style="margin:0">${it.text}</p>
+            <div class="card-meta"><span class="pill">${icon("clock", "icon-sm")} ${it.time}</span></div>
+          </a>`).join("")}
+      </div>`);
   }
 
   function viewSky() {
     const totals = store.get("sky", { came: 0 });
     let came = 0, gone = 0;
 
-    app.innerHTML = `
-      <p><a href="#/thuc-hanh">← Thực hành</a></p>
+    render(`
+      <a class="back-link" href="#/thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
       <h1>Bầu trời</h1>
-      <p>Ngồi yên. Mỗi khi để ý thấy một điều gì đó xuất hiện, bấm vào tên của nó.
-      Rồi nhìn nó trôi đi. Không cần giữ, không cần đẩy.</p>
-      <div class="sky" id="sky">
-        <div class="sky-hint" id="skyHint">Mây đến rồi đi.<br>Bầu trời không đi đâu cả.</div>
+      <p class="lead" style="margin-top:12px">Ngồi yên. Khi để ý thấy điều gì xuất hiện, bấm vào tên của nó, rồi nhìn nó trôi đi. Không cần giữ, không cần đẩy.</p>
+
+      <div class="sky" id="sky" style="margin-top:24px">
+        <p class="sky-hint" id="skyHint">Mây đến rồi đi.<br>Bầu trời không đi đâu cả.</p>
       </div>
-      <div class="counters">
-        <div class="card counter"><b id="cCame">0</b>đã đến</div>
-        <div class="card counter"><b id="cGone">0</b>đã đi</div>
-        <div class="card counter"><b>1</b>cái biết, vẫn ở đây</div>
+
+      <div class="stats" aria-live="polite">
+        <div class="card stat"><span class="stat-num" id="cCame">0</span><span class="stat-label">đã đến</span></div>
+        <div class="card stat green"><span class="stat-num" id="cGone">0</span><span class="stat-label">đã đi</span></div>
+        <div class="card stat"><span class="stat-num">1</span><span class="stat-label">cái biết, vẫn ở đây</span></div>
       </div>
+
       ${C.skyLabels.map((g) => `
-        <div class="muted">${esc(g.group)}</div>
-        <div class="chips">${g.items.map((i) => `<button class="chip" data-label="${esc(i)}">${esc(i)}</button>`).join("")}</div>
-      `).join("")}
-      <form id="skyForm" class="row">
-        <input id="skyCustom" placeholder="Hoặc tự gõ: “ý nghĩ: mình vô dụng”…" style="flex:1;min-width:200px" maxlength="60">
+        <div class="chip-group" role="group" aria-label="${esc(g.group)}">
+          <div class="chip-group-label">${esc(g.group)}</div>
+          <div class="chips">${g.items.map((i) => `<button type="button" class="chip" data-label="${esc(i)}">${esc(i)}</button>`).join("")}</div>
+        </div>`).join("")}
+
+      <form id="skyForm" class="inline-form">
+        <label for="skyCustom" class="visually-hidden">Tự gõ điều đang xuất hiện</label>
+        <input id="skyCustom" type="text" placeholder="Hoặc tự gõ, vd: ý nghĩ “mình vô dụng”" maxlength="60" autocomplete="off">
         <button class="btn" type="submit">Để nó trôi</button>
       </form>
-      <p class="muted" style="margin-top:18px">Tổng cộng từ trước tới nay, bạn đã thấy <b id="cTotal">${totals.came}</b> thứ đến và đi.</p>`;
+      <p class="muted" style="margin-top:24px">Từ trước tới nay, bạn đã thấy <b id="cTotal">${totals.came}</b> thứ đến và đi.</p>`);
 
-    const sky = document.getElementById("sky");
-    const hint = document.getElementById("skyHint");
+    const sky = $("#sky");
+    const hint = $("#skyHint");
 
     function release(label) {
       came++; totals.came++; store.set("sky", totals);
-      document.getElementById("cCame").textContent = came;
-      document.getElementById("cTotal").textContent = totals.came;
-      hint.style.opacity = "0.35";
+      $("#cCame").textContent = came;
+      $("#cTotal").textContent = totals.came;
+      hint.style.opacity = "0.25";
 
       const cloud = document.createElement("div");
       cloud.className = "cloud";
+      cloud.setAttribute("aria-hidden", "true");
       cloud.textContent = label;
-      cloud.style.top = (12 + Math.random() * 230) + "px";
-      cloud.style.setProperty("--dur", (7 + Math.random() * 4) + "s");
-      cloud.style.setProperty("--dist", (sky.clientWidth + 320) + "px");
+      const h = sky.clientHeight;
+      cloud.style.top = (16 + Math.random() * Math.max(40, h - 90)) + "px";
+      cloud.style.setProperty("--dur", (8 + Math.random() * 4).toFixed(1) + "s");
+      cloud.style.setProperty("--dist", (sky.clientWidth + 40) + "px");
       cloud.addEventListener("animationend", () => {
         cloud.remove();
         gone++;
-        const el = document.getElementById("cGone");
+        const el = $("#cGone");
         if (el) el.textContent = gone;
         if (gone === came) hint.style.opacity = "1";
       });
       sky.appendChild(cloud);
     }
 
-    app.querySelectorAll("[data-label]").forEach((b) =>
-      b.addEventListener("click", () => release(b.dataset.label)));
-    document.getElementById("skyForm").addEventListener("submit", (e) => {
+    $$("[data-label]").forEach((b) => b.addEventListener("click", () => release(b.dataset.label)));
+    $("#skyForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = document.getElementById("skyCustom");
+      const input = $("#skyCustom");
       const v = input.value.trim();
       if (v) { release(v); input.value = ""; }
     });
@@ -244,159 +405,205 @@
   function viewSixDoors() {
     const steps = C.sixDoors;
     const STEP_SECONDS = 40;
-    let i = -1, left = 0, timer = null;
+    let i = -1, left = 0, timer = null, paused = false;
 
-    app.innerHTML = `
-      <p><a href="#/thuc-hanh">← Thực hành</a></p>
-      <h1>Sáu cửa</h1>
-      <div class="card door-step" id="door">
-        <p class="door-text">Ngồi hoặc nằm thoải mái. Bạn sẽ đi qua từng cửa giác quan, mỗi cửa khoảng ${STEP_SECONDS} giây.
-        Không có cách làm đúng hay sai. Chỉ cần biết.</p>
-        <button class="btn" id="doorStart">Bắt đầu</button>
-      </div>`;
+    render(`
+      <a class="back-link" href="#/thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
+      <div class="card session" id="door" aria-live="polite"></div>`);
+    const box = $("#door");
 
-    const box = document.getElementById("door");
-    document.getElementById("doorStart").addEventListener("click", () => go(0));
+    function intro() {
+      box.innerHTML = `
+        <div class="breath" aria-hidden="true">${icon("doors", "icon-lg")}</div>
+        <h1 class="session-title">Sáu cửa</h1>
+        <p class="session-text">Ngồi hoặc nằm thoải mái. Bạn sẽ đi qua từng cửa giác quan, mỗi cửa khoảng ${STEP_SECONDS} giây. Không có đúng hay sai. Chỉ cần biết.</p>
+        <div class="btn-row"><button class="btn" id="start">${icon("play")} Bắt đầu</button></div>`;
+      $("#start").addEventListener("click", () => go(0));
+    }
+
+    function tick() {
+      if (paused) return;
+      left--;
+      const bar = $("#bar"), t = $("#timeLeft");
+      if (bar) bar.style.width = ((STEP_SECONDS - left) / STEP_SECONDS * 100) + "%";
+      if (t) t.textContent = `còn ${left} giây`;
+      if (left <= 0) go(i + 1);
+    }
 
     function go(n) {
       clearInterval(timer);
-      i = n;
+      i = n; paused = false;
       if (i >= steps.length) {
         box.innerHTML = `
-          <div class="door-name">Xong</div>
-          <p class="door-text">Mọi thứ qua sáu cửa đều đã đến và đi. Việc biết thì vẫn ở đây, ngay lúc này.</p>
-          <div class="row" style="justify-content:center">
-            <button class="btn ghost" id="again">Làm lại</button>
-            <a class="btn" href="#/nhat-ky">Ghi vào nhật ký</a>
+          <div class="breath" aria-hidden="true">${icon("check", "icon-lg")}</div>
+          <h2 class="session-title">Xong rồi</h2>
+          <p class="session-text">Mọi thứ qua sáu cửa đều đã đến và đi. Việc biết thì vẫn ở đây, ngay lúc này.</p>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="again">Làm lại</button>
+            <a class="btn" href="#/nhat-ky">Ghi vào nhật ký ${icon("arrowRight")}</a>
           </div>`;
-        document.getElementById("again").addEventListener("click", () => go(0));
+        $("#again").addEventListener("click", () => go(0));
+        $("#again").focus();
         return;
       }
       const s = steps[i];
       left = STEP_SECONDS;
       box.innerHTML = `
-        <div class="muted">${i + 1}/${steps.length}</div>
-        <div class="door-name">${esc(s.door)}</div>
-        <p class="door-text">${esc(s.text)}</p>
-        <div class="progress"><div id="bar"></div></div>
-        <div class="row" style="justify-content:center">
-          <button class="btn ghost" id="skip">Sang cửa tiếp</button>
+        <div class="dots" aria-hidden="true">${steps.map((_, k) => `<span class="${k === i ? "on" : k < i ? "past" : ""}"></span>`).join("")}</div>
+        <div class="breath" id="breath" aria-hidden="true"></div>
+        <div class="session-step">Cửa ${i + 1}/${steps.length}</div>
+        <h2 class="session-title">${esc(s.door)}</h2>
+        <p class="session-text">${esc(s.text)}</p>
+        <div class="progress" role="progressbar" aria-label="Thời gian ở cửa này" aria-valuemin="0" aria-valuemax="100"><span id="bar" style="width:0"></span></div>
+        <div class="time-left" id="timeLeft">còn ${left} giây</div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="pause">${icon("pause")} Tạm dừng</button>
+          <button class="btn btn-secondary" id="skip">Sang cửa tiếp ${icon("arrowRight")}</button>
         </div>`;
-      document.getElementById("skip").addEventListener("click", () => go(i + 1));
-      timer = setInterval(() => {
-        left--;
-        const bar = document.getElementById("bar");
-        if (bar) bar.style.width = ((STEP_SECONDS - left) / STEP_SECONDS * 100) + "%";
-        if (left <= 0) go(i + 1);
-      }, 1000);
+      $("#skip").addEventListener("click", () => go(i + 1));
+      $("#pause").addEventListener("click", (e) => {
+        paused = !paused;
+        $("#breath").classList.toggle("paused", paused);
+        e.currentTarget.innerHTML = paused ? `${icon("play")} Tiếp tục` : `${icon("pause")} Tạm dừng`;
+      });
+      timer = setInterval(tick, 1000);
     }
+
+    intro();
     onLeave(() => clearInterval(timer));
   }
 
   function viewGrounding() {
     const steps = C.grounding;
     let i = 0;
-    app.innerHTML = `
-      <p><a href="#/thuc-hanh">← Thực hành</a></p>
-      <h1>Neo vào thân</h1>
-      <p class="muted">Không cần làm gì giỏi. Đi từng bước, chậm thôi.</p>
-      <div class="card door-step">
-        <div class="muted" id="gCount"></div>
-        <p class="door-text" id="gText"></p>
-        <div class="row" style="justify-content:center">
+    render(`
+      <a class="back-link" href="#/thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
+      <div class="card session" aria-live="polite">
+        <div class="dots" id="gDots" aria-hidden="true"></div>
+        <div class="breath" aria-hidden="true">${icon("anchor", "icon-lg")}</div>
+        <div class="session-step" id="gCount"></div>
+        <h1 class="session-title" style="font-size:1.6rem">Neo vào thân</h1>
+        <p class="session-text" id="gText"></p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="gBack">${icon("arrowLeft")} Bước trước</button>
           <button class="btn" id="gNext"></button>
         </div>
       </div>
-      <p class="muted">Nếu bạn thấy không an toàn, hãy bấm nút <b>Cần giúp ngay</b> ở góc dưới màn hình.</p>`;
+      <p class="muted" style="text-align:center;margin-top:24px">Đi từng bước, chậm thôi. Nếu bạn thấy không an toàn, bấm <b>Cần giúp ngay</b> ở trên cùng.</p>`);
 
-    const render = () => {
-      document.getElementById("gCount").textContent = `Bước ${i + 1}/${steps.length}`;
-      document.getElementById("gText").textContent = steps[i];
-      document.getElementById("gNext").textContent = i < steps.length - 1 ? "Xong, bước tiếp" : "Làm lại từ đầu";
+    const draw = () => {
+      $("#gDots").innerHTML = steps.map((_, k) => `<span class="${k === i ? "on" : k < i ? "past" : ""}"></span>`).join("");
+      $("#gCount").textContent = `Bước ${i + 1}/${steps.length}`;
+      $("#gText").textContent = steps[i];
+      $("#gBack").disabled = i === 0;
+      $("#gNext").innerHTML = i < steps.length - 1 ? `Xong, bước tiếp ${icon("arrowRight")}` : `Làm lại từ đầu`;
     };
-    document.getElementById("gNext").addEventListener("click", () => {
-      i = (i + 1) % steps.length;
-      render();
-    });
-    render();
+    $("#gNext").addEventListener("click", () => { i = (i + 1) % steps.length; draw(); });
+    $("#gBack").addEventListener("click", () => { if (i > 0) { i--; draw(); } });
+    draw();
   }
 
   // ---------- Nhật ký ----------
+  const KINDS = [
+    { group: "Cảm xúc", items: ["Buồn", "Lo âu", "Giận", "Sợ", "Trống rỗng", "Mệt mỏi", "Tự trách", "Dễ chịu"] },
+    { group: "Suy nghĩ, giác quan", items: ["Một suy nghĩ", "Một ký ức", "Cảm giác trong thân", "Âm thanh, hình ảnh"] }
+  ];
+
   function viewJournal() {
     const entries = store.get("journal", []);
     const open = entries.filter((e) => !e.goneAt);
     const closed = entries.filter((e) => e.goneAt);
+    const avgStay = closed.length
+      ? closed.reduce((s, e) => s + (e.goneAt - e.at), 0) / closed.length : 0;
+    let kind = KINDS[0].items[0];
 
     const entryHtml = (e) => `
-      <div class="card entry ${e.goneAt ? "gone" : ""}">
-        <div>
-          <b>${esc(e.kind)}</b>${e.text ? ": " + esc(e.text) : ""}
-          <span class="badge">cường độ ${e.level}/10</span>
-          <div class="when">
-            Đến lúc ${fmtTime(e.at)}
-            ${e.goneAt ? ` · đi lúc ${fmtTime(e.goneAt)} · ở lại ${fmtDuration(e.goneAt - e.at)}` : ""}
+      <li class="card entry ${e.goneAt ? "gone" : ""}">
+        <span class="entry-dot" aria-hidden="true"></span>
+        <div class="entry-body">
+          <div class="entry-title">${esc(e.kind)} <span class="pill">mức ${e.level}/10</span></div>
+          ${e.text ? `<div class="entry-text">${esc(e.text)}</div>` : ""}
+          <div class="entry-when">Đến lúc ${fmtTime(e.at)}${e.goneAt ? ` · đi lúc ${fmtTime(e.goneAt)} · ở lại ${fmtDuration(e.goneAt - e.at)}` : ""}</div>
+        </div>
+        ${e.goneAt
+          ? `<button class="icon-btn" data-del="${e.id}" aria-label="Xóa ghi chép ${esc(e.kind)}">${icon("trash")}</button>`
+          : `<button class="btn btn-secondary" data-gone="${e.id}">${icon("check")} Nó đã đi</button>`}
+      </li>`;
+
+    render(`
+      <div class="eyebrow">${icon("journal", "icon-sm")} Nhật ký quan sát</div>
+      <h1>Ghi lại cái đến, rồi thấy nó đi</h1>
+      <p class="lead" style="margin-top:12px">Khi một cảm xúc hay suy nghĩ đến, ghi nó lại. Lúc thấy nó đã đi, quay lại bấm <b>“Nó đã đi”</b>. Dần dần bạn sẽ có bằng chứng của riêng mình.</p>
+
+      ${closed.length ? `
+      <div class="stats" style="margin-top:24px">
+        <div class="card stat green"><span class="stat-num">${closed.length}</span><span class="stat-label">đã đến và đã đi</span></div>
+        <div class="card stat"><span class="stat-num">${open.length}</span><span class="stat-label">đang có mặt</span></div>
+        <div class="card stat"><span class="stat-num" style="font-size:1.2rem;padding:8px 0">${fmtDuration(avgStay)}</span><span class="stat-label">ở lại trung bình</span></div>
+      </div>` : ""}
+
+      <form class="card" id="jForm" style="margin-top:24px" novalidate>
+        <div class="field">
+          <span class="field-label" id="kindLabel">Cái gì vừa đến?</span>
+          ${KINDS.map((g) => `
+            <div class="chip-group" role="group" aria-label="${esc(g.group)}">
+              <div class="chip-group-label">${esc(g.group)}</div>
+              <div class="chips">${g.items.map((k) => `<button type="button" class="chip" data-kind="${esc(k)}" aria-pressed="${k === kind}">${esc(k)}</button>`).join("")}</div>
+            </div>`).join("")}
+        </div>
+        <div class="field">
+          <label class="field-label" for="jText">Mô tả ngắn <span class="muted" style="font-weight:500">(không bắt buộc)</span></label>
+          <input id="jText" type="text" maxlength="140" placeholder="vd: ý nghĩ “mình chẳng làm được gì”" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field-label" for="jLevel">Mạnh cỡ nào?</label>
+          <div class="range-row">
+            <input id="jLevel" type="range" min="1" max="10" value="5" aria-describedby="jLevelVal">
+            <output class="range-value" id="jLevelVal" for="jLevel">5/10</output>
           </div>
+          <div class="range-scale" aria-hidden="true"><span>nhẹ</span><span>rất mạnh</span></div>
         </div>
-        <div>
-          ${e.goneAt
-            ? `<button class="chip" data-del="${e.id}" title="Xóa">Xóa</button>`
-            : `<button class="btn" data-gone="${e.id}">Nó đã đi</button>`}
-        </div>
-      </div>`;
-
-    app.innerHTML = `
-      <h1>Nhật ký quan sát</h1>
-      <p class="lead">Ghi lại một cảm xúc hay suy nghĩ khi nó đến. Lúc thấy nó đã đi, quay lại bấm <b>“Nó đã đi”</b>.
-      Dần dần bạn sẽ có bằng chứng của riêng mình: mọi thứ đều đến rồi đi.</p>
-
-      <form class="card" id="jForm">
-        <label for="jKind">Cái gì vừa đến?</label>
-        <select id="jKind">
-          <optgroup label="Cảm xúc">
-            <option>Buồn</option><option>Lo âu</option><option>Giận</option><option>Sợ</option>
-            <option>Trống rỗng</option><option>Mệt mỏi</option><option>Tự trách</option><option>Dễ chịu</option>
-          </optgroup>
-          <optgroup label="Suy nghĩ / giác quan">
-            <option>Một suy nghĩ</option><option>Một ký ức</option><option>Cảm giác trong thân</option><option>Âm thanh / hình ảnh</option>
-          </optgroup>
-        </select>
-        <label for="jText">Mô tả ngắn (không bắt buộc)</label>
-        <input id="jText" maxlength="140" placeholder="vd: ý nghĩ “mình chẳng làm được gì”">
-        <label for="jLevel">Mạnh cỡ nào? <span id="jLevelVal">5</span>/10</label>
-        <input id="jLevel" type="range" min="1" max="10" value="5">
-        <div class="row"><button class="btn" type="submit">Ghi nhận: nó đang ở đây</button></div>
+        <button class="btn" type="submit">${icon("check")} Ghi nhận: nó đang ở đây</button>
       </form>
 
-      ${open.length ? `<h2>Đang có mặt</h2>${open.map(entryHtml).join("")}` : ""}
+      ${open.length ? `<section class="section"><h2 style="margin-bottom:16px">Đang có mặt</h2><ul class="entries">${open.slice().reverse().map(entryHtml).join("")}</ul></section>` : ""}
       ${closed.length ? `
-        <h2>Đã đến và đã đi (${closed.length})</h2>
-        <p class="muted">Tất cả những thứ này, có lúc tưởng như sẽ ở mãi. Nhưng chúng đều đã đi.</p>
-        ${closed.slice().reverse().map(entryHtml).join("")}` : ""}
-      ${!entries.length ? `<p class="muted">Chưa có ghi chép nào. Bắt đầu với điều đang có mặt ngay lúc này.</p>` : ""}`;
+        <section class="section">
+          <h2>Đã đến và đã đi</h2>
+          <p class="muted" style="margin:6px 0 16px">Có lúc tưởng như chúng sẽ ở mãi. Nhưng tất cả đều đã đi.</p>
+          <ul class="entries">${closed.slice().reverse().map(entryHtml).join("")}</ul>
+        </section>` : ""}
+      ${!entries.length ? `<div class="empty">${icon("leaf", "icon-lg")}<p style="margin-top:12px">Chưa có ghi chép nào. Bắt đầu với điều đang có mặt ngay lúc này.</p></div>` : ""}`);
 
-    const level = document.getElementById("jLevel");
-    level.addEventListener("input", () => (document.getElementById("jLevelVal").textContent = level.value));
+    $$("[data-kind]").forEach((b) => b.addEventListener("click", () => {
+      kind = b.dataset.kind;
+      $$("[data-kind]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
 
-    document.getElementById("jForm").addEventListener("submit", (e) => {
+    const level = $("#jLevel");
+    level.addEventListener("input", () => ($("#jLevelVal").textContent = level.value + "/10"));
+
+    $("#jForm").addEventListener("submit", (e) => {
       e.preventDefault();
       entries.push({
         id: Date.now().toString(36),
-        kind: document.getElementById("jKind").value,
-        text: document.getElementById("jText").value.trim(),
+        kind,
+        text: $("#jText").value.trim(),
         level: +level.value,
         at: Date.now(),
         goneAt: null
       });
       store.set("journal", entries);
-      if (+level.value >= 9) openHelp();
       viewJournal();
+      if (+level.value >= 9) openHelp();
     });
 
-    app.querySelectorAll("[data-gone]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-gone]").forEach((b) => b.addEventListener("click", () => {
       const e = entries.find((x) => x.id === b.dataset.gone);
       if (e) { e.goneAt = Date.now(); store.set("journal", entries); viewJournal(); }
     }));
-    app.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-del]").forEach((b) => b.addEventListener("click", () => {
+      if (!confirm("Xóa ghi chép này?")) return;
       store.set("journal", entries.filter((x) => x.id !== b.dataset.del));
       viewJournal();
     }));
@@ -406,12 +613,14 @@
   function route() {
     cleanups.forEach((fn) => fn());
     cleanups = [];
+    animateNext = true;
 
-    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-    const [section, sub] = parts;
+    const [section = "", sub] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
-    document.querySelectorAll("[data-nav]").forEach((a) =>
-      a.classList.toggle("active", a.dataset.nav === section));
+    $$("[data-nav]").forEach((a) => {
+      if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
 
     if (section === "doc") sub ? viewLesson(sub) : viewLessons();
     else if (section === "thuc-hanh") {

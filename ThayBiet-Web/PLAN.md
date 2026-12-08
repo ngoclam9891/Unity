@@ -69,3 +69,13 @@ Chạy thử: mở `index.html` bằng trình duyệt, hoặc chạy `python3 -m
 2. Xác minh lại số điện thoại hỗ trợ tại nơi bạn ở.
 3. Bật GitHub Pages để có link chia sẻ cho vài người dùng thử.
 4. Thu thập phản hồi, rồi làm Giai đoạn 2.
+
+## 5. Hệ thống thiết kế (bản 2)
+Chọn theo skill UI/UX Pro Max, nhóm sản phẩm "Mental Health App":
+- **Phong cách:** Accessible & Ethical + Soft UI: thoáng, dịu, không gây áp lực, không có lời chứng thực hay số liệu bịa.
+- **Màu:** tím oải hương `#7C3AED` (bình tĩnh) + xanh lá chánh niệm `#047857` (dấu hiệu "đã đi", "đã hiểu") + đỏ `#B42318` chỉ dành cho trợ giúp khẩn cấp. Chữ đạt tương phản ≥ 4.5:1 ở cả chế độ sáng và tối.
+- **Chữ:** Lora (tiêu đề, ấm áp, có chân) + Raleway (nội dung), đều hỗ trợ tiếng Việt. Bài đọc cỡ 18px, dòng tối đa 65 ký tự.
+- **Biểu tượng:** một bộ SVG nét 2px, không dùng emoji.
+- **Điều hướng:** thanh trên ở máy tính; thanh dưới 4 mục ở điện thoại. Nút "Cần giúp ngay" luôn nằm trên cùng, ở mọi kích thước màn hình.
+- **Chạm và bàn phím:** mọi nút ≥ 44px, có viền focus rõ, có link "bỏ qua tới nội dung".
+- **Chuyển động:** nhẹ (150–320ms), có ý nghĩa (mây trôi, vòng thở). Khi máy bật "giảm chuyển động", mây chỉ hiện rồi mờ đi tại chỗ. Bài Sáu cửa có nút tạm dừng.
