@@ -33,21 +33,81 @@
     ticket: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v2M15 11v2M15 15v2"/>',
     loop: '<path d="M17 2.5 20 5.5l-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5 4 18.5l3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/>',
     box: '<path d="M3 8 12 3l9 5v8l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.9 3.8M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
   };
   const icon = (name, cls = "") =>
     `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 
   // ---------- Lưu trữ trên máy ----------
+  // Khách dùng khóa "thaybiet.<key>". Người đã đăng nhập dùng "thaybiet.u.<id>.<key>",
+  // nên mỗi tài khoản trên cùng một máy có dữ liệu riêng.
+  const raw = {
+    get(k, fb) { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* bộ nhớ đầy hoặc bị chặn */ } },
+    del(k) { try { localStorage.removeItem(k); } catch { /* bỏ qua */ } },
+    keys() { try { return Object.keys(localStorage); } catch { return []; } }
+  };
+  const AUTH_USERS = "thaybiet.auth.users";
+  const AUTH_SESSION = "thaybiet.auth.session";
+  let currentUser = null;
+  const prefix = () => currentUser ? `thaybiet.u.${currentUser.id}.` : "thaybiet.";
   const store = {
-    get(key, fallback) {
-      try { return JSON.parse(localStorage.getItem("thaybiet." + key)) ?? fallback; }
-      catch { return fallback; }
+    get: (key, fallback) => raw.get(prefix() + key, fallback),
+    set: (key, value) => raw.set(prefix() + key, value)
+  };
+
+  // ---------- Tài khoản (bản demo, lưu trên máy) ----------
+  const auth = {
+    users: () => raw.get(AUTH_USERS, {}),
+    saveUsers: (u) => raw.set(AUTH_USERS, u),
+    restore() {
+      const id = raw.get(AUTH_SESSION, null);
+      const u = id && Object.values(auth.users()).find((x) => x.id === id);
+      currentUser = u || null;
     },
-    set(key, value) {
-      try { localStorage.setItem("thaybiet." + key, JSON.stringify(value)); } catch { /* bộ nhớ đầy hoặc bị chặn */ }
+    async hash(password, saltB64) {
+      const salt = saltB64 ? Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 210000 }, key, 256);
+      const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+      return { salt: b64(salt), hash: b64(bits) };
+    },
+    guestKeys: () => raw.keys().filter((k) => k.startsWith("thaybiet.") && !k.startsWith("thaybiet.auth.") && !k.startsWith("thaybiet.u.")),
+    async register(name, email, password, moveGuest) {
+      const users = auth.users();
+      if (users[email]) throw new Error("Email này đã có tài khoản trên máy này. Hãy đăng nhập.");
+      const { salt, hash } = await auth.hash(password);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      users[email] = { id, name, email, salt, hash, created: Date.now() };
+      auth.saveUsers(users);
+      if (moveGuest) auth.guestKeys().forEach((k) => {
+        try { localStorage.setItem(`thaybiet.u.${id}.` + k.slice(9), localStorage.getItem(k)); localStorage.removeItem(k); } catch { /* bỏ qua */ }
+      });
+      auth.signIn(users[email]);
+    },
+    async login(email, password) {
+      const u = auth.users()[email];
+      // Vẫn băm khi không có tài khoản, để thời gian phản hồi như nhau.
+      const { hash } = await auth.hash(password, u ? u.salt : undefined);
+      if (!u || hash !== u.hash) throw new Error("Email hoặc mật khẩu chưa đúng.");
+      auth.signIn(u);
+    },
+    signIn(u) { currentUser = u; raw.set(AUTH_SESSION, u.id); updateAccountBtn(); },
+    logout() { currentUser = null; raw.del(AUTH_SESSION); updateAccountBtn(); },
+    remove() {
+      const u = currentUser; if (!u) return;
+      raw.keys().filter((k) => k.startsWith(`thaybiet.u.${u.id}.`)).forEach(raw.del);
+      const users = auth.users(); delete users[u.email]; auth.saveUsers(users);
+      auth.logout();
     }
   };
+  auth.restore();
 
   // ---------- Tiện ích ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
@@ -175,6 +235,7 @@
     const journal = store.get("journal", []);
     const goneCount = journal.filter((e) => e.goneAt).length + store.get("sky", { came: 0 }).came;
     const daily = C.lessons[new Date().getDate() % total].summary;
+    const lastA = store.get("assessments", []).slice(-1)[0];
 
     render(`
       <section class="hero" aria-labelledby="heroTitle">
@@ -193,6 +254,15 @@
       </section>
 
       <div class="journeys">${JOURNEYS.map(journeyBand).join("")}</div>
+
+      <a class="card assess-cta" href="#danh-gia">
+        <div class="icon-tile">${icon("clipboard")}</div>
+        <div>
+          <div class="card-title">Bạn đang ở đâu?</div>
+          <p class="muted" style="margin:0">${lastA ? "Lần đánh giá gần nhất: " + daysAgo(lastA.at) + (dayDiff(lastA.at) >= 14 ? ". Đã đến lúc làm lại." : ".") : "26 câu tự đánh giá, khoảng 5 phút. Biết mình đang ở đâu để chọn bài phù hợp."}</p>
+        </div>
+        ${icon("chevron")}
+      </a>
 
       <section class="checkin" aria-labelledby="checkinTitle">
         <h2 id="checkinTitle">Lúc này bạn thấy thế nào?</h2>
@@ -397,7 +467,9 @@
       { href: "#tram-1-phut", icon: "train", tone: "", title: "Trạm 1 phút", time: "1 phút",
         text: "Khi đầu óc chạy không ngừng, kể cả nửa đêm. Thấy tàu, không lên tàu, trở về trạm." },
       { href: "#hen-gio-lo", icon: "box", tone: "green", title: "Hẹn giờ cho nỗi lo", time: "Mỗi ngày",
-        text: "Cất nỗi lo vào hộp, hẹn 15 phút trong ngày để lo. Nhiều nỗi lo sẽ tự đi trước giờ hẹn." }
+        text: "Cất nỗi lo vào hộp, hẹn 15 phút trong ngày để lo. Nhiều nỗi lo sẽ tự đi trước giờ hẹn." },
+      { href: "#danh-gia", icon: "clipboard", tone: "", title: "Bạn đang ở đâu?", time: "5 phút",
+        text: "26 câu tự đánh giá tâm trạng, lo âu, nghĩ quá nhiều và sự có mặt. Làm lại mỗi 2 tuần." }
     ];
     render(`
       <div class="eyebrow">${icon("cloud", "icon-sm")} Thực hành</div>
@@ -1164,6 +1236,405 @@
     intro();
   }
 
+  // ---------- Tài khoản ----------
+  const initials = (name) => name.trim().split(/\s+/).slice(-1)[0].charAt(0).toUpperCase() || "?";
+
+  function viewAccount(tab) {
+    if (currentUser) return viewProfile();
+    const guestHas = auth.guestKeys().length > 0;
+    const isReg = tab === "dang-ky";
+    const pwField = (id, label, auto) => `
+      <div class="field">
+        <label class="field-label" for="${id}">${label}</label>
+        <div class="pw-wrap">
+          <input id="${id}" type="password" autocomplete="${auto}" minlength="8" required>
+          <button type="button" class="pw-toggle" data-pw="${id}" aria-label="Hiện mật khẩu" aria-pressed="false">${icon("eye")}</button>
+        </div>
+        ${id === "aPw" && auto === "new-password" ? `<div class="field-help">Ít nhất 8 ký tự.</div>` : ""}
+      </div>`;
+    render(`
+      <div class="auth">
+        <div class="eyebrow">${icon("user", "icon-sm")} Tài khoản</div>
+        <h1>${isReg ? "Tạo tài khoản" : "Chào bạn trở lại"}</h1>
+        <p class="lead" style="margin-top:12px">Tài khoản giúp nhật ký, bài đã đọc và kết quả đánh giá của bạn tách riêng với người khác dùng chung máy.</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Đăng nhập hoặc đăng ký">
+          <a role="tab" href="#tai-khoan" aria-selected="${!isReg}">Đăng nhập</a>
+          <a role="tab" href="#tai-khoan-dang-ky" aria-selected="${isReg}">Đăng ký</a>
+        </div>
+
+        <form class="card auth-card" id="authForm" novalidate>
+          ${isReg ? `
+          <div class="field">
+            <label class="field-label" for="aName">Tên gọi</label>
+            <input id="aName" type="text" autocomplete="nickname" maxlength="40" required placeholder="Bạn muốn được gọi là gì?">
+          </div>` : ""}
+          <div class="field">
+            <label class="field-label" for="aEmail">Email</label>
+            <input id="aEmail" type="email" autocomplete="email" inputmode="email" required>
+          </div>
+          ${pwField("aPw", "Mật khẩu", isReg ? "new-password" : "current-password")}
+          ${isReg ? pwField("aPw2", "Nhập lại mật khẩu", "new-password") : ""}
+          ${isReg && guestHas ? `
+          <label class="check-row">
+            <input type="checkbox" id="aMove" checked>
+            <span>Chuyển dữ liệu bạn đang dùng (nhật ký, bài đã đọc...) vào tài khoản này</span>
+          </label>` : ""}
+          <p class="form-error" id="aErr" role="alert" hidden></p>
+          <button class="btn auth-submit" type="submit">${isReg ? "Tạo tài khoản" : "Đăng nhập"} ${icon("arrowRight")}</button>
+        </form>
+
+        <div class="auth-note">
+          ${icon("lock")}
+          <p><strong>Bản thử nghiệm.</strong> Tài khoản và mọi dữ liệu chỉ lưu trên máy này, không gửi đi đâu. Mật khẩu được mã hóa một chiều. Nếu xóa dữ liệu trình duyệt, tài khoản cũng mất. Bản sau sẽ đồng bộ giữa các máy.</p>
+        </div>
+        <p class="auth-guest"><a href="#">Dùng tiếp, không cần tài khoản</a></p>
+      </div>`);
+
+    $$(".pw-toggle").forEach((b) => b.addEventListener("click", () => {
+      const inp = $("#" + b.dataset.pw);
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      b.setAttribute("aria-pressed", String(show));
+      b.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+      b.innerHTML = icon(show ? "eyeOff" : "eye");
+    }));
+
+    const form = $("#authForm"), err = $("#aErr");
+    const fail = (msg, focusEl) => { err.textContent = msg; err.hidden = false; if (focusEl) focusEl.focus(); };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const email = $("#aEmail").value.trim().toLowerCase();
+      const pw = $("#aPw").value;
+      const name = isReg ? $("#aName").value.trim() : "";
+      if (isReg && !name) return fail("Hãy cho biết tên gọi của bạn.", $("#aName"));
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Email chưa đúng định dạng.", $("#aEmail"));
+      if (isReg) {
+        if (pw.length < 8) return fail("Mật khẩu cần ít nhất 8 ký tự.", $("#aPw"));
+        if (pw !== $("#aPw2").value) return fail("Hai mật khẩu chưa khớp nhau.", $("#aPw2"));
+      } else if (!pw) return fail("Hãy nhập mật khẩu.", $("#aPw"));
+      if (!window.crypto || !crypto.subtle) return fail("Trình duyệt này chưa hỗ trợ mã hóa an toàn, nên chưa tạo được tài khoản.");
+      const btn = $(".auth-submit");
+      btn.disabled = true;
+      const label = btn.innerHTML;
+      btn.textContent = "Đang xử lý...";
+      try {
+        if (isReg) await auth.register(name, email, pw, !!($("#aMove") && $("#aMove").checked));
+        else await auth.login(email, pw);
+        location.hash = "#tai-khoan";
+        if (location.hash === "#tai-khoan") route();
+      } catch (ex) {
+        btn.disabled = false; btn.innerHTML = label;
+        fail(ex.message || "Có lỗi, hãy thử lại.");
+      }
+    });
+  }
+
+  function viewProfile() {
+    const u = currentUser;
+    const hist = store.get("assessments", []);
+    const last = hist[hist.length - 1];
+    const read = store.get("read", []).length;
+    const journal = store.get("journal", []).length;
+    render(`
+      <div class="eyebrow">${icon("user", "icon-sm")} Tài khoản</div>
+      <div class="profile-head">
+        <div class="avatar" aria-hidden="true">${esc(initials(u.name))}</div>
+        <div>
+          <h1>Xin chào, ${esc(u.name)}</h1>
+          <p class="muted" style="margin:4px 0 0">${esc(u.email)} · tham gia ${new Date(u.created).toLocaleDateString("vi-VN")}</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat"><span class="stat-num">${read}</span><span class="stat-label">bài đã đọc</span></div>
+        <div class="card stat green"><span class="stat-num">${journal}</span><span class="stat-label">ghi chép</span></div>
+        <div class="card stat"><span class="stat-num">${hist.length}</span><span class="stat-label">lần đánh giá</span></div>
+      </div>
+
+      <a class="card assess-cta" href="#danh-gia">
+        <div class="icon-tile">${icon("clipboard")}</div>
+        <div>
+          <div class="card-title">${last ? "Đánh giá lại trạng thái" : "Bạn đang ở đâu?"}</div>
+          <p class="muted" style="margin:0">${last ? "Lần gần nhất: " + daysAgo(last.at) + ". " + (dayDiff(last.at) >= 14 ? "Đã đến lúc làm lại." : "Nên làm lại sau mỗi 2 tuần.") : "26 câu, khoảng 5 phút, để biết tâm trạng, lo âu và suy nghĩ của bạn đang ở mức nào."}</p>
+        </div>
+        ${icon("chevron")}
+      </a>
+
+      <div class="auth-note" style="margin-top:24px">
+        ${icon("lock")}
+        <p>Dữ liệu của tài khoản này chỉ lưu trên máy này. Đăng xuất không xóa dữ liệu, lần sau đăng nhập lại vẫn còn.</p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="logout">${icon("logout")} Đăng xuất</button>
+        <button class="btn btn-ghost" id="delAcc">${icon("trash")} Xóa tài khoản</button>
+      </div>
+      <p class="form-error" id="delWarn" role="alert" hidden>Bấm “Xóa vĩnh viễn” một lần nữa để xóa tài khoản và toàn bộ dữ liệu của nó trên máy này. Không thể hoàn tác.</p>`);
+
+    $("#logout").addEventListener("click", () => { auth.logout(); location.hash = "#"; });
+    const del = $("#delAcc");
+    del.addEventListener("click", () => {
+      if (!del.classList.contains("armed")) {
+        del.classList.add("armed");
+        del.className = "btn btn-danger armed";
+        del.innerHTML = `${icon("trash")} Xóa vĩnh viễn`;
+        $("#delWarn").hidden = false;
+        return;
+      }
+      auth.remove();
+      location.hash = "#";
+    });
+  }
+
+  function updateAccountBtn() {
+    const b = $("#accountBtn");
+    if (!b) return;
+    if (currentUser) {
+      b.innerHTML = `<span class="avatar avatar-sm" aria-hidden="true">${esc(initials(currentUser.name))}</span><span class="account-label">${esc(currentUser.name)}</span>`;
+      b.setAttribute("aria-label", "Tài khoản của " + currentUser.name);
+    } else {
+      b.innerHTML = `${icon("user")}<span class="account-label">Đăng nhập</span>`;
+      b.setAttribute("aria-label", "Đăng nhập hoặc đăng ký");
+    }
+  }
+
+  const dayDiff = (ts) => Math.floor((Date.now() - ts) / 86400000);
+  const daysAgo = (ts) => { const d = dayDiff(ts); return d === 0 ? "hôm nay" : d === 1 ? "hôm qua" : d + " ngày trước"; };
+
+  // ---------- Bài đánh giá ----------
+  const A = C.assessment;
+  const QUESTIONS = A.sections.flatMap((sec, si) => sec.items.map((it, ii) => ({
+    si, ii, text: typeof it === "string" ? it : it.text, reverse: typeof it === "object" && !!it.reverse
+  })));
+
+  function scoreAssessment(answers) {
+    const scores = {};
+    A.sections.forEach((sec) => { scores[sec.key] = 0; });
+    QUESTIONS.forEach((q, i) => {
+      const a = answers[i] ?? 0;
+      scores[A.sections[q.si].key] += q.reverse ? 3 - a : a;
+    });
+    const moodIdx = QUESTIONS.findIndex((q) => A.sections[q.si].safetyItem === q.ii);
+    return { scores, safety: (answers[moodIdx] ?? 0) > 0 };
+  }
+  const bandOf = (sec, score) => sec.bands.find((b) => score <= b.to) || sec.bands[sec.bands.length - 1];
+
+  function viewAssessment() {
+    const answers = [];
+    let pos = 0, safetyShown = false;
+    document.body.classList.add("immersive");
+    const hist = store.get("assessments", []);
+    const last = hist[hist.length - 1];
+
+    const intro = () => {
+      render(`
+        <div class="assess">
+          <a class="back-link" href="${currentUser ? "#tai-khoan" : "#thuc-hanh"}">${icon("arrowLeft", "icon-sm")} Quay lại</a>
+          <div class="eyebrow">${icon("clipboard", "icon-sm")} Tự đánh giá</div>
+          <h1>${A.title}</h1>
+          <p class="lead" style="margin-top:12px">${A.intro}</p>
+          <ol class="assess-parts">
+            ${A.sections.map((s) => `<li><strong>${s.name}</strong><span class="muted">${s.items.length} câu · ${s.source}</span></li>`).join("")}
+          </ol>
+          <div class="auth-note">${icon("heart")}<p>${A.disclaimer}</p></div>
+          ${last ? `<p class="muted" style="margin-top:16px">Lần gần nhất bạn làm: ${daysAgo(last.at)}.${dayDiff(last.at) < 14 ? " Kết quả có ý nghĩa nhất khi làm cách nhau khoảng 2 tuần." : ""}</p>` : ""}
+          <div class="btn-row">
+            <button class="btn" id="aStart">Bắt đầu ${icon("arrowRight")}</button>
+            ${last ? `<button class="btn btn-secondary" id="aLast">Xem kết quả gần nhất</button>` : ""}
+          </div>
+          ${!currentUser ? `<p class="muted" style="font-size:.9rem;margin-top:16px">Muốn lưu kết quả riêng cho mình? <a href="#tai-khoan-dang-ky">Tạo tài khoản</a></p>` : ""}
+        </div>`);
+      $("#aStart").addEventListener("click", () => { pos = 0; question(); });
+      if (last) $("#aLast").addEventListener("click", () => results(last, false));
+    };
+
+    const question = () => {
+      const q = QUESTIONS[pos];
+      const sec = A.sections[q.si];
+      const firstOfSec = q.ii === 0;
+      app.innerHTML = `
+        <div class="assess assess-q">
+          <div class="assess-top">
+            <button class="icon-btn" id="aBack" aria-label="Câu trước">${icon("arrowLeft")}</button>
+            <div class="progress" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="${QUESTIONS.length}" aria-valuenow="${pos}"><span style="width:${(pos / QUESTIONS.length) * 100}%"></span></div>
+            <span class="assess-count">${pos + 1}/${QUESTIONS.length}</span>
+          </div>
+          <div class="assess-sec ${firstOfSec ? "fresh" : ""}">Phần ${q.si + 1}/${A.sections.length} · ${sec.name}</div>
+          <p class="assess-lead">${A.lead}</p>
+          <h1 class="assess-text" tabindex="-1" id="qText">${esc(q.text)}</h1>
+          <div class="assess-opts" role="radiogroup" aria-labelledby="qText">
+            ${A.options.map((o, i) => `
+              <button class="assess-opt" role="radio" aria-checked="${answers[pos] === i}" data-v="${i}">
+                <span class="assess-key" aria-hidden="true">${i + 1}</span><span>${o}</span>
+              </button>`).join("")}
+          </div>
+          <p class="muted assess-hint">Bạn có thể bấm phím 1 đến 4.</p>
+        </div>`;
+      $("#qText").focus({ preventScroll: true });
+      $("#aBack").addEventListener("click", () => { if (pos === 0) intro(); else { pos--; question(); } });
+      $$(".assess-opt").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.v)));
+    };
+
+    let busy = false;
+    const choose = (v) => {
+      if (busy) return;
+      busy = true;
+      answers[pos] = v;
+      $$(".assess-opt").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.v === v)));
+      const q = QUESTIONS[pos];
+      setTimeout(() => {
+        busy = false;
+        if (A.sections[q.si].safetyItem === q.ii && v > 0 && !safetyShown) { safetyShown = true; return safety(); }
+        next();
+      }, reduceMotion.matches ? 60 : 260);
+    };
+    const next = () => {
+      if (pos < QUESTIONS.length - 1) { pos++; question(); return; }
+      const { scores, safety: s } = scoreAssessment(answers);
+      const entry = { at: Date.now(), scores, safety: s };
+      const h = store.get("assessments", []);
+      h.push(entry);
+      store.set("assessments", h.slice(-30));
+      results(entry, true);
+    };
+
+    const safety = () => {
+      app.innerHTML = `
+        <div class="assess assess-safety">
+          <div class="icon-tile red" style="margin:0 auto 16px">${icon("heart")}</div>
+          <h1 tabindex="-1" id="sTitle">Bạn không phải mang điều này một mình</h1>
+          <p class="lead" style="margin:12px auto 0">${A.safety}</p>
+          <div class="call-row">
+            <a class="btn btn-danger" href="tel:115">${icon("phone")} Gọi 115 (cấp cứu)</a>
+            <a class="btn btn-secondary" href="tel:0963061414">${icon("phone")} Ngày Mai: 096 306 1414</a>
+          </div>
+          <p class="muted" style="font-size:.9rem">Nếu bấm gọi không được, hãy bấm số trên điện thoại của bạn.</p>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn btn-ghost" id="sMore">Xem thêm nơi hỗ trợ</button>
+            <button class="btn" id="sGo">Lúc này tôi an toàn, làm tiếp</button>
+          </div>
+        </div>`;
+      $("#sTitle").focus({ preventScroll: true });
+      $("#sMore").addEventListener("click", openHelp);
+      $("#sGo").addEventListener("click", next);
+    };
+
+    const results = (entry, fresh) => {
+      document.body.classList.remove("immersive");
+      const { scores, safety: s } = entry;
+      const prevList = store.get("assessments", []).filter((e) => e.at < entry.at);
+      const prev = prevList[prevList.length - 1];
+      const needPro = s || scores.mood >= 10 || scores.anxiety >= 10;
+
+      const recs = [];
+      const add = (r) => { if (!recs.some((x) => x.href === r.href)) recs.push(r); };
+      if (scores.mood >= 5) { add({ href: "#doc-1", icon: "book", title: "Bạn không phải là cơn buồn", text: "Bài đọc đầu tiên: có cơn buồn, và có cái đang biết cơn buồn." }); add({ href: "#neo", icon: "anchor", title: "Neo vào thân", text: "Khi quá nặng nề, trở về với thân trong 2–3 phút." }); }
+      if (scores.overthinking >= 5) { add({ href: "#tram-tau", icon: "train", title: "Suy nghĩ là tàu, bạn là trạm", text: "Hành trình 12 phút cho đầu óc hay chạy không ngừng." }); add({ href: "#hen-gio-lo", icon: "box", title: "Hẹn giờ cho nỗi lo", text: "Cất nỗi lo vào hộp, lo đúng giờ hẹn." }); }
+      if (scores.anxiety >= 5) { add({ href: "#tram-1-phut", icon: "train", title: "Trạm 1 phút", text: "Một phút trở về khi lo âu dâng lên." }); add({ href: "#sau-cua", icon: "doors", title: "Sáu cửa", text: "Đi qua sáu giác quan, thấy mọi thứ đến rồi đi." }); }
+      if (scores.presence <= 10) { add({ href: "#doc-7", icon: "book", title: "Sống ở thực tại là gì", text: "Hiểu rõ “có mặt” nghĩa là gì, và không phải là gì." }); add({ href: "#bau-troi", icon: "cloud", title: "Bầu trời", text: "Thấy cảm xúc, suy nghĩ trôi qua như mây." }); }
+      add({ href: "#hanh-trinh", icon: "sparkle", title: "Chỉ thẳng cái biết", text: "Hành trình đọc chậm, trở về với cái đang biết." });
+
+      const toneWord = { ok: "ok", mild: "mild", mid: "mid", high: "high" };
+      render(`
+        <div class="assess-result">
+          <div class="eyebrow">${icon("clipboard", "icon-sm")} Kết quả · ${fmtTime(entry.at)}</div>
+          <h1>${fresh ? "Cảm ơn bạn đã dừng lại để nhìn mình" : "Kết quả gần nhất"}</h1>
+          <p class="lead" style="margin-top:12px">Những con số này chỉ mô tả 2 tuần vừa qua, không phải con người bạn. Như mọi cảm xúc, chúng sẽ thay đổi.</p>
+
+          ${s ? `
+          <div class="card result-alert danger" role="alert">
+            <div class="icon-tile red">${icon("lifebuoy")}</div>
+            <div>
+              <div class="card-title">Hãy tìm người giúp ngay hôm nay</div>
+              <p style="margin:0 0 12px">Bạn có nhắc tới ý nghĩ làm hại bản thân. Đây là điều quan trọng nhất trong kết quả này. Hãy gọi một đường dây hỗ trợ, hoặc nói với người bạn tin ngay hôm nay.</p>
+              <div class="btn-row" style="margin-top:0"><a class="btn btn-danger" href="tel:115">${icon("phone")} 115</a><a class="btn btn-secondary" href="tel:0963061414">${icon("phone")} 096 306 1414</a></div>
+            </div>
+          </div>` : needPro ? `
+          <div class="card result-alert">
+            <div class="icon-tile">${icon("message")}</div>
+            <div>
+              <div class="card-title">Nên nói chuyện với chuyên gia</div>
+              <p style="margin:0">Kết quả cho thấy bạn đang mang khá nhiều. Một bác sĩ hoặc chuyên gia tâm lý có thể giúp bạn nhiều hơn một ứng dụng. Các bài trong Thấy Biết vẫn có thể đi cùng, nhưng không thay thế được.</p>
+            </div>
+          </div>` : ""}
+
+          <div class="result-list">
+            ${A.sections.map((sec) => {
+              const v = scores[sec.key];
+              const b = bandOf(sec, v);
+              const d = prev ? v - prev.scores[sec.key] : 0;
+              const better = sec.higherIsBetter ? d > 0 : d < 0;
+              return `
+              <section class="card result-item tone-${toneWord[b.tone]}">
+                <div class="result-head">
+                  <h2>${sec.name}</h2>
+                  <span class="result-badge">${b.label}</span>
+                </div>
+                <div class="meter" aria-hidden="true"><span style="width:${Math.max(4, (v / sec.max) * 100)}%"></span></div>
+                <div class="result-score">
+                  <span>${v}/${sec.max} điểm${sec.higherIsBetter ? " (càng cao càng tốt)" : ""}</span>
+                  ${prev && d !== 0 ? `<span class="result-delta ${better ? "up" : "down"}">${d > 0 ? "+" : ""}${d} so với lần trước</span>` : ""}
+                </div>
+                <p style="margin:8px 0 0">${b.text}</p>
+                <p class="muted" style="font-size:.82rem;margin:6px 0 0">${sec.source}</p>
+              </section>`;
+            }).join("")}
+          </div>
+
+          <section class="section">
+            <h2>Gợi ý cho bạn</h2>
+            <div class="grid grid-2" style="margin-top:16px">
+              ${recs.slice(0, 4).map((r) => `
+                <a class="card rec" href="${r.href}">
+                  <div class="icon-tile">${icon(r.icon)}</div>
+                  <div><div class="card-title">${r.title}</div><p class="muted" style="margin:0">${r.text}</p></div>
+                </a>`).join("")}
+            </div>
+          </section>
+
+          ${historyHtml()}
+
+          <div class="auth-note" style="margin-top:24px">${icon("clock")}<p>Hãy làm lại sau khoảng 2 tuần để thấy sự thay đổi. ${A.disclaimer}</p></div>
+          <div class="btn-row">
+            <a class="btn" href="#">${icon("home")} Về trang chủ</a>
+            <button class="btn btn-secondary" id="aAgain">Làm lại từ đầu</button>
+          </div>
+        </div>`);
+      $("#aAgain").addEventListener("click", () => { answers.length = 0; pos = 0; safetyShown = false; document.body.classList.add("immersive"); question(); });
+    };
+
+    const historyHtml = () => {
+      const h = store.get("assessments", []);
+      if (h.length < 2) return "";
+      return `
+        <section class="section">
+          <h2>Các lần trước</h2>
+          <div class="table-wrap">
+            <table class="history">
+              <thead><tr><th scope="col">Ngày</th>${A.sections.map((s) => `<th scope="col">${s.name}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${h.slice().reverse().slice(0, 8).map((e) => `
+                  <tr><th scope="row">${new Date(e.at).toLocaleDateString("vi-VN")}</th>${A.sections.map((s) => `<td>${e.scores[s.key]}<span class="muted">/${s.max}</span></td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>`;
+    };
+
+    const onKey = (e) => {
+      if (!$(".assess-q")) return;
+      if (e.target.closest && e.target.closest("input, textarea, dialog")) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4) { e.preventDefault(); choose(n - 1); }
+    };
+    document.addEventListener("keydown", onKey);
+    onLeave(() => document.removeEventListener("keydown", onKey));
+
+    intro();
+  }
+
   // ---------- Định tuyến ----------
   function route() {
     cleanups.forEach((fn) => fn());
@@ -1173,7 +1644,7 @@
 
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")).replace(/\//g, "-");
     const practice = ["bau-troi", "sau-cua", "neo", "tram-1-phut", "hen-gio-lo"];
-    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : JOURNEYS.some((j) => j.id === h) ? "" : h;
+    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : JOURNEYS.some((j) => j.id === h) ? "" : h.startsWith("tai-khoan") ? "tai-khoan" : h;
 
     $$("[data-nav]").forEach((a) => {
       if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
@@ -1189,6 +1660,8 @@
     else if (h === "tram-1-phut") viewOneMinute();
     else if (h === "hen-gio-lo") viewWorry();
     else if (h === "nhat-ky") viewJournal();
+    else if (h === "tai-khoan" || h === "tai-khoan-dang-ky") viewAccount(h.slice(10));
+    else if (h === "danh-gia") viewAssessment();
     else if (JOURNEYS.some((j) => j.id === h)) viewJourney(JOURNEYS.find((j) => j.id === h));
     else viewHome();
 
@@ -1196,6 +1669,7 @@
     app.focus({ preventScroll: true });
   }
 
+  updateAccountBtn();
   window.addEventListener("hashchange", route);
   $(".skip-link").addEventListener("click", (e) => { e.preventDefault(); app.focus(); });
   route();

@@ -45,6 +45,8 @@ Web tĩnh (HTML/CSS/JS thuần), không cần cài đặt, mở là chạy, dễ
 8. **Bài đọc 7 "Sống ở thực tại là gì"**: sống ở thực tại không phải ngừng nghĩ, mà là biết mình đang nghĩ; phân biệt lên kế hoạch có chủ đích với nghĩ vòng vòng.
 9. **Trạm 1 phút** (Thực hành): 4 bước x 15 giây, dùng ngay lúc nghĩ quá nhiều, kể cả nửa đêm.
 10. **Hẹn giờ cho nỗi lo** (Thực hành): cất nỗi lo vào hộp, hẹn 15 phút mỗi ngày để xem lại; đánh dấu nỗi lo đã tự đi hoặc chuyển thành một việc làm được. Chưa có thông báo nhắc (trình xem chặn), người dùng đặt báo thức riêng.
+11. **Tài khoản (bản demo)** (`#tai-khoan`): đăng ký / đăng nhập, mật khẩu băm một chiều PBKDF2 (WebCrypto), mỗi tài khoản có kho dữ liệu riêng trên máy (`thaybiet.u.<id>.*`). Vẫn dùng được không cần tài khoản; khi đăng ký có thể chuyển dữ liệu khách vào tài khoản. Chưa đồng bộ giữa các máy.
+12. **Bạn đang ở đâu?** (`#danh-gia`): 26 câu tự đánh giá gồm Tâm trạng (theo PHQ-9), Lo âu (theo GAD-7), Nghĩ quá nhiều (5 câu riêng), Có mặt với hiện tại (5 câu riêng, có câu tính điểm ngược). Câu 9 PHQ-9 > 0 thì hiện ngay màn hình an toàn với số hỗ trợ. Kết quả có mức, lời giải thích, gợi ý bài phù hợp, so sánh với lần trước, lịch sử. **Lưu ý:** bản dịch tiếng Việt chưa được kiểm định; đây là sàng lọc, không phải chẩn đoán. Cần chuyên gia duyệt trước khi dùng rộng.
 
 ### Giai đoạn 2: Hoàn thiện web
 - Âm thanh chuông và giọng đọc hướng dẫn (Web Speech API hoặc file ghi âm).
@@ -56,6 +58,7 @@ Web tĩnh (HTML/CSS/JS thuần), không cần cài đặt, mở là chạy, dễ
 ### Giai đoạn 3: Ứng dụng di động (có thể dùng Unity hoặc Flutter/React Native)
 - Đưa phần "Bầu trời" thành trải nghiệm hình ảnh/âm thanh phong phú hơn (repo này đang là Unity, có thể tái dùng).
 - Đồng bộ dữ liệu tùy chọn (mã hóa đầu cuối), chỉ khi người dùng muốn.
+- Tài khoản thật đa thiết bị: chuyển phần đăng nhập sang một backend (ví dụ Firebase Auth + Firestore) khi app được host riêng (trình xem artifact chặn kết nối ra ngoài).
 
 ## 3. Cấu trúc mã (Giai đoạn 1)
 

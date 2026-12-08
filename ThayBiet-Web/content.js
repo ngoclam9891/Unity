@@ -507,6 +507,106 @@ window.CONTENT = {
     ]
   },
 
+  // Bài đánh giá trạng thái: 26 câu, 4 nhóm.
+  // PHQ-9 (trầm cảm) và GAD-7 (lo âu) là hai thang sàng lọc quốc tế, dùng miễn phí.
+  // Bản tiếng Việt dưới đây do nhóm dự án dịch, CHƯA phải bản đã được kiểm định:
+  // nên thay bằng bản tiếng Việt đã chuẩn hóa trước khi phát hành rộng.
+  // Hai nhóm "Nghĩ quá nhiều" và "Có mặt với hiện tại" do Thấy Biết soạn, không phải thang chuẩn.
+  assessment: {
+    title: "Bạn đang ở đâu?",
+    intro: "26 câu hỏi ngắn, khoảng 5 phút, về 2 tuần vừa qua của bạn. Không có câu trả lời đúng hay sai. Hãy chọn điều gần với bạn nhất.",
+    disclaimer: "Đây là bài sàng lọc để bạn hiểu mình hơn, không phải chẩn đoán. Chỉ bác sĩ hoặc chuyên gia tâm lý mới chẩn đoán được. Kết quả chỉ lưu trên máy của bạn.",
+    lead: "Trong 2 tuần qua, bạn có thường gặp điều này không?",
+    options: ["Không lần nào", "Vài ngày", "Hơn một nửa số ngày", "Gần như mỗi ngày"],
+    sections: [
+      {
+        key: "mood",
+        name: "Tâm trạng",
+        source: "Theo thang PHQ-9",
+        max: 27,
+        bands: [
+          { to: 4, label: "Ổn định", tone: "ok", text: "Tâm trạng của bạn trong 2 tuần qua nhìn chung ổn định." },
+          { to: 9, label: "Có dấu hiệu nhẹ", tone: "mild", text: "Có một vài dấu hiệu buồn chán nhẹ. Đây là lúc tốt để chăm sóc bản thân đều đặn hơn." },
+          { to: 14, label: "Mức vừa", tone: "mid", text: "Các dấu hiệu trầm cảm ở mức vừa. Bạn nên nói chuyện với bác sĩ hoặc chuyên gia tâm lý." },
+          { to: 19, label: "Khá nặng", tone: "high", text: "Các dấu hiệu khá nặng. Hãy gặp bác sĩ hoặc chuyên gia tâm lý sớm, đừng tự mang một mình." },
+          { to: 27, label: "Nặng", tone: "high", text: "Các dấu hiệu ở mức nặng. Hãy gặp bác sĩ càng sớm càng tốt, và cho một người thân biết bạn đang không ổn." }
+        ],
+        items: [
+          "Ít hứng thú, hoặc ít thấy vui khi làm mọi việc",
+          "Cảm thấy buồn, chán nản hoặc tuyệt vọng",
+          "Khó ngủ, ngủ không yên giấc, hoặc ngủ quá nhiều",
+          "Cảm thấy mệt mỏi, thiếu năng lượng",
+          "Ăn không ngon miệng, hoặc ăn quá nhiều",
+          "Cảm thấy tệ về bản thân: thấy mình thất bại, hoặc đã làm bản thân hay gia đình thất vọng",
+          "Khó tập trung vào việc gì đó, như đọc sách hay xem phim",
+          "Đi lại, nói năng chậm hẳn đi đến mức người khác nhận thấy; hoặc ngược lại, bồn chồn, đứng ngồi không yên hơn hẳn bình thường",
+          "Có ý nghĩ rằng mình chết đi thì tốt hơn, hoặc ý nghĩ làm hại bản thân theo cách nào đó"
+        ],
+        safetyItem: 8
+      },
+      {
+        key: "anxiety",
+        name: "Lo âu",
+        source: "Theo thang GAD-7",
+        max: 21,
+        bands: [
+          { to: 4, label: "Ổn định", tone: "ok", text: "Mức lo âu của bạn trong 2 tuần qua thấp." },
+          { to: 9, label: "Có dấu hiệu nhẹ", tone: "mild", text: "Có lo âu ở mức nhẹ. Các bài thực hành về thân và hơi thở sẽ giúp ích." },
+          { to: 14, label: "Mức vừa", tone: "mid", text: "Lo âu ở mức vừa. Bạn nên nói chuyện với bác sĩ hoặc chuyên gia tâm lý." },
+          { to: 21, label: "Nặng", tone: "high", text: "Lo âu ở mức nặng. Hãy gặp bác sĩ hoặc chuyên gia tâm lý sớm." }
+        ],
+        items: [
+          "Cảm thấy lo lắng, bồn chồn hoặc căng thẳng",
+          "Không thể dừng, hoặc không kiểm soát được sự lo lắng",
+          "Lo lắng quá nhiều về nhiều chuyện khác nhau",
+          "Khó thư giãn",
+          "Bồn chồn đến mức khó ngồi yên",
+          "Dễ bực bội hoặc cáu kỉnh",
+          "Cảm thấy sợ, như thể có điều gì tồi tệ sắp xảy ra"
+        ]
+      },
+      {
+        key: "overthinking",
+        name: "Nghĩ quá nhiều",
+        source: "Câu hỏi của Thấy Biết",
+        max: 15,
+        bands: [
+          { to: 4, label: "Ít", tone: "ok", text: "Đầu óc bạn ít khi bị cuốn vào những vòng nghĩ lặp lại." },
+          { to: 9, label: "Vừa", tone: "mild", text: "Bạn khá hay bị cuốn lên những đoàn tàu suy nghĩ. Hành trình “Suy nghĩ là tàu, bạn là trạm” dành cho bạn." },
+          { to: 15, label: "Nhiều", tone: "mid", text: "Suy nghĩ lặp lại chiếm nhiều thời gian của bạn. Hãy dùng “Trạm 1 phút” và “Hẹn giờ cho nỗi lo” mỗi ngày." }
+        ],
+        items: [
+          "Cùng một suy nghĩ cứ lặp đi lặp lại trong đầu, khó dừng lại",
+          "Nằm trằn trọc vì đầu óc cứ chạy",
+          "Nghĩ đi nghĩ lại về chuyện đã qua, về điều lẽ ra mình nên làm khác",
+          "Lo trước những chuyện có thể xảy ra, dù chưa có gì xảy ra",
+          "Nghĩ rất nhiều mà không đi tới quyết định hay việc làm cụ thể nào"
+        ]
+      },
+      {
+        key: "presence",
+        name: "Có mặt với hiện tại",
+        source: "Câu hỏi của Thấy Biết",
+        max: 15,
+        higherIsBetter: true,
+        bands: [
+          { to: 5, label: "Còn ít", tone: "mid", text: "Bạn thường bị cuốn đi mà chưa kịp nhận ra. Không sao, đây là kỹ năng tập được. Bắt đầu với bài đọc “Sống ở thực tại là gì”." },
+          { to: 10, label: "Đang lớn dần", tone: "mild", text: "Bạn đã có những lúc nhận ra mình đang nghĩ, đang cảm. Hãy tiếp tục với những lần thực hành ngắn mỗi ngày." },
+          { to: 15, label: "Tốt", tone: "ok", text: "Bạn thường nhận ra được cái đang xảy ra. Đây là nền tảng tốt để đi sâu hơn với hành trình “Chỉ thẳng cái biết”." }
+        ],
+        // reverse: true = câu tiêu cực, tính điểm ngược (3 - câu trả lời)
+        items: [
+          { text: "Làm một việc mà đầu ở chỗ khác, xong không nhớ mình đã làm thế nào", reverse: true },
+          { text: "Nhận ra cảm xúc của mình ngay khi nó vừa đến" },
+          { text: "Có những khoảnh khắc thấy yên, chỉ đơn giản là đang ở đây" },
+          { text: "Bị cuốn theo một cảm xúc mà chỉ nhận ra khi nó đã qua", reverse: true },
+          { text: "Nhìn được một suy nghĩ khó chịu mà không bị nó kéo đi" }
+        ]
+      }
+    ],
+    safety: "Cảm ơn bạn đã thành thật với chính mình. Có ý nghĩ như vậy nghĩa là bạn đang mang một nỗi đau rất lớn, và bạn xứng đáng được giúp đỡ ngay. Hãy liên lạc với một trong những nơi dưới đây, hoặc nói với một người bạn tin ngay hôm nay."
+  },
+
   // Các nhãn trong bài "Bầu trời"
   skyLabels: [
     { group: "Sáu cửa", items: ["thấy", "nghe", "ngửi", "nếm", "chạm", "nghĩ"] },
