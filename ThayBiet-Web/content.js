@@ -23,8 +23,53 @@ window.CONTENT = {
         "Cơn buồn có thể nặng, có thể nhẹ, có thể kéo dài cả ngày. Nhưng cái biết cơn buồn thì không nặng, không nhẹ. Nó chỉ biết.",
         "Bài học đầu tiên không yêu cầu bạn hết buồn. Chỉ mời bạn nhận ra: <b>có buồn, và có biết buồn</b>. Hai thứ ấy không phải là một."
       ],
+      examples: [
+        {
+          title: "Buổi sáng không muốn dậy",
+          text: "Bạn tỉnh dậy, thân nặng như đá, trong đầu vang lên: “Dậy làm gì nữa.” Thử để ý: bạn <b>biết</b> mình đang nặng nề, bạn <b>biết</b> có câu “dậy làm gì nữa” vừa vang lên. Sự nặng nề là thứ được biết. Còn cái đang nhận ra sự nặng nề ấy thì không nặng."
+        },
+        {
+          title: "Nhìn lại một tấm ảnh cũ",
+          text: "Lướt điện thoại, bạn gặp tấm ảnh của một người đã rời xa. Cổ họng thắt lại, mắt cay. Ngay lúc đó vẫn có cái biết: “à, đang buồn, đang thắt ở cổ.” Bạn cất điện thoại, vài phút sau nỗi buồn lắng xuống một chút. <b>Buồn đã đổi khác, nhưng cái biết thì vẫn ở đó</b>, giờ nó đang biết một cảm giác khác."
+        },
+        {
+          title: "Như khi bị đau răng",
+          text: "Khi đau răng, ta nói “tôi đang đau răng”, chẳng ai nói “tôi là cái răng đau”. Ta thấy rõ cơn đau là một thứ đang xảy ra, còn mình là người biết nó. Nỗi buồn cũng vậy: <b>có buồn đang xảy ra</b>, chứ không phải <b>tôi là buồn</b>."
+        },
+        {
+          title: "Màn hình và bộ phim",
+          text: "Một bộ phim buồn đang chiếu: có mưa, có chia ly, có nước mắt. Nhưng màn hình không ướt. Khi phim hết, màn hình vẫn nguyên vẹn, sẵn sàng cho cảnh tiếp theo. Cơn buồn giống phim đang chiếu. Cái biết giống màn hình: <b>mọi cảnh hiện lên trên nó, nhưng không cảnh nào làm hỏng nó</b>."
+        },
+        {
+          title: "Ngồi cạnh một người bạn đang khóc",
+          text: "Khi một người bạn khóc, bạn ngồi cạnh, biết rõ bạn ấy đang buồn, nhưng bạn không biến thành nỗi buồn của bạn ấy. Bạn có thể ngồi cạnh nỗi buồn của chính mình theo cùng cách đó: <b>ở gần, nhìn thấy, tử tế với nó</b>, mà không bị nó nuốt mất."
+        },
+        {
+          title: "Khi tiếng điện thoại reo",
+          text: "Bạn đang chìm trong một nỗi buồn mơ hồ thì điện thoại reo. Trong khoảnh khắc ấy, chú ý chuyển sang tiếng chuông, nỗi buồn lùi ra sau. Cái biết đã biết nỗi buồn, rồi biết tiếng chuông. <b>Thứ được biết thay nhau đến, còn việc biết thì không đứt</b>."
+        }
+      ],
+      reframes: [
+        ["Tôi buồn.", "Có buồn đang có mặt."],
+        ["Tôi vô dụng.", "Có ý nghĩ “tôi vô dụng” đang xuất hiện."],
+        ["Tôi lúc nào cũng mệt.", "Lúc này có mệt trong thân."],
+        ["Tôi sợ mọi thứ.", "Có sợ hãi, nó đang được biết."],
+        ["Tôi là người thất bại.", "Có câu chuyện “thất bại” đang được kể trong đầu."]
+      ],
       tryNow: "Nói thầm trong lòng: “Buồn đang có mặt, và nó đang được biết.” Thay vì “Tôi buồn”. Để ý xem có gì khác đi một chút không.",
       quiz: [
+        {
+          q: "Trong ví dụ “màn hình và bộ phim”, màn hình tượng trưng cho điều gì?",
+          options: ["Nỗi buồn", "Cái biết, nơi mọi cảm xúc hiện lên", "Những ký ức buồn"],
+          answer: 1,
+          explain: "Cơn buồn như cảnh phim đang chiếu. Cái biết như màn hình: mọi cảnh hiện lên trên đó mà không làm nó ướt hay hỏng."
+        },
+        {
+          q: "Cách nói nào gần với tinh thần của bài hơn?",
+          options: ["“Tôi vô dụng.”", "“Có ý nghĩ ‘tôi vô dụng’ đang xuất hiện.”"],
+          answer: 1,
+          explain: "Cách nói thứ hai tách ý nghĩ ra khỏi con người bạn: ý nghĩ chỉ là thứ đang được biết."
+        },
         {
           q: "Theo bài đọc, khi nói “Tôi buồn”, ta đã gộp hai thứ nào làm một?",
           options: ["Buồn và vui", "Cái buồn và cái tôi (cái biết)", "Suy nghĩ và thân thể"],

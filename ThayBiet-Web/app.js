@@ -64,7 +64,9 @@
     return d + " ngày" + (h % 24 ? " " + (h % 24) + " giờ" : "");
   };
   const readMinutes = (l) => {
-    const words = (l.body.join(" ") + " " + l.tryNow).replace(/<[^>]+>/g, "").split(/\s+/).length;
+    const extra = (l.examples || []).map((e) => e.title + " " + e.text).join(" ")
+      + " " + (l.reframes || []).flat().join(" ");
+    const words = (l.body.join(" ") + " " + extra + " " + l.tryNow).replace(/<[^>]+>/g, "").split(/\s+/).length;
     return Math.max(2, Math.round(words / 180) + 1);
   };
 
@@ -237,6 +239,26 @@
         <h1>${esc(l.title)}</h1>
         <p class="summary">${esc(l.summary)}</p>
         ${l.body.map((p) => `<p>${p}</p>`).join("")}
+        ${l.examples ? `
+          <h2 class="article-sub">Vài ví dụ trong đời thường</h2>
+          <ol class="examples">
+            ${l.examples.map((e, i) => `
+              <li class="example">
+                <span class="example-num" aria-hidden="true">${i + 1}</span>
+                <div><h3>${esc(e.title)}</h3><p>${e.text}</p></div>
+              </li>`).join("")}
+          </ol>` : ""}
+        ${l.reframes ? `
+          <h2 class="article-sub">Thử đổi cách nói</h2>
+          <p>Cách ta nói với chính mình định hình cách ta thấy. Mỗi câu bên trái gộp mình với cảm xúc; câu bên phải để cảm xúc là thứ được biết.</p>
+          <div class="reframes" role="list">
+            ${l.reframes.map(([a, b]) => `
+              <div class="reframe" role="listitem">
+                <span class="reframe-from"><span class="visually-hidden">Thay vì: </span>${esc(a)}</span>
+                <span class="reframe-arrow" aria-hidden="true">${icon("arrowRight", "icon-sm")}</span>
+                <span class="reframe-to"><span class="visually-hidden">thử nói: </span>${esc(b)}</span>
+              </div>`).join("")}
+          </div>` : ""}
         <aside class="callout" aria-label="Thử ngay">
           ${icon("leaf")}
           <div><div class="callout-title">Thử ngay</div><p>${esc(l.tryNow)}</p></div>
