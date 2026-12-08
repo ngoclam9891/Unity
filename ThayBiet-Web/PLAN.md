@@ -39,6 +39,7 @@ Web tĩnh (HTML/CSS/JS thuần), không cần cài đặt, mở là chạy, dễ
    - **Neo vào thân**: bài 5-4-3-2-1 cho lúc quá nặng nề.
 4. **Nhật ký quan sát**: ghi một cảm xúc hoặc suy nghĩ vừa đến, cường độ 1–10, rồi sau đó bấm **"Nó đã đi"**. Theo thời gian, người dùng tự thấy bằng chứng rằng thứ gì cũng đến rồi đi.
 5. **Cần giúp ngay**: bảng thông tin khẩn cấp, mở được từ mọi trang.
+6. **Hành trình "Chỉ thẳng cái biết"** (ở trang chủ): 15 chặng đọc chậm, chữ hiện từng chữ một, sau mỗi đoạn có khoảng dừng để tự nghiệm. Đi dần từ chữ trên màn hình, âm thanh, thân, cảm xúc, suy nghĩ, rồi chỉ thẳng vào cái đang biết. Nội dung nằm trong `content.js` (mục `journey`).
 
 ### Giai đoạn 2: Hoàn thiện web
 - Âm thanh chuông và giọng đọc hướng dẫn (Web Speech API hoặc file ghi âm).

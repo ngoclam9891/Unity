@@ -240,6 +240,81 @@ window.CONTENT = {
     }
   ],
 
+  // Hành trình "Chỉ thẳng cái biết": đọc chậm từng chữ, dừng lại tự nghiệm.
+  // mode: "fade"  = chữ cũ mờ dần khi chữ mới hiện (để thấy chữ cũng đến rồi đi)
+  //       "point" = chữ lớn, chỉ thẳng
+  //       "still" = gần như trống, chỉ một vài chữ
+  // "\n" = xuống dòng. pause = khoảng dừng để tự nghiệm sau khi đọc xong.
+  journey: {
+    title: "Chỉ thẳng cái biết",
+    intro: "Một hành trình đọc chậm, khoảng 10 phút. Chữ sẽ hiện ra từng chữ một. Đừng đọc vượt lên trước. Để mỗi chữ chạm vào bạn, rồi dừng lại và tự thấy trong lòng.",
+    steps: [
+      {
+        text: "Hãy ngồi yên một chút.\nKhông cần làm gì giỏi. Không cần hiểu ngay.\nChỉ đọc thật chậm, từng chữ một.",
+        pause: { seconds: 10, prompt: "Thở ra một hơi dài. Thả lỏng vai." }
+      },
+      {
+        mode: "fade",
+        text: "Hãy nhìn những chữ này. Mỗi chữ hiện ra… rồi chữ trước đó đã lùi lại phía sau. Chữ đến. Chữ đi. Bạn vừa thấy điều đó, ngay trên màn hình này.",
+        pause: { seconds: 8, prompt: "Chữ nào vừa đọc, giờ đã qua. Có cái gì đó đã biết chúng." }
+      },
+      {
+        text: "Bây giờ, lắng nghe.\nCó âm thanh nào quanh bạn không? Tiếng quạt, tiếng xe, tiếng ai đó nói xa xa.\nChọn một âm thanh. Nghe nó đến… và nghe nó tắt.",
+        pause: { seconds: 15, prompt: "Lắng nghe. Không cần gọi tên âm thanh." }
+      },
+      {
+        text: "Âm thanh đã đến, rồi đã đi.\nNhưng có một điều không đi theo nó:\nviệc nghe. Việc biết rằng có âm thanh.",
+        pause: { seconds: 8, prompt: "Để ý: âm thanh đổi, việc nghe vẫn còn." }
+      },
+      {
+        text: "Giờ cảm nhận thân.\nChỗ thân chạm ghế, chạm sàn. Nặng, ấm, mỏi, căng.\nCảm giác ấy có đứng yên không? Hay nó đang thay đổi, từng chút một?",
+        pause: { seconds: 15, prompt: "Cảm nhận. Không cần sửa gì cả." }
+      },
+      {
+        text: "Bây giờ, nhìn vào trong lòng.\nCó cảm xúc nào đang có mặt? Buồn, lo, trống rỗng, hay chẳng có gì rõ ràng.\nKhông cần đuổi nó đi. Chỉ thấy nó đang ở đó.",
+        pause: { seconds: 15, prompt: "Có buồn thì biết buồn. Không rõ thì biết là không rõ." }
+      },
+      {
+        text: "Cảm xúc ấy, nếu nhìn kỹ, cũng có lúc dâng lên, có lúc lắng xuống.\nNó là khách.\nVà có cái đang biết người khách ấy.",
+        pause: { seconds: 8, prompt: "Có cảm xúc. Và có biết cảm xúc." }
+      },
+      {
+        text: "Có lẽ trong lúc đọc, một ý nghĩ vừa xen vào:\n“Mình có làm đúng không?”\n“Cái này để làm gì?”\nĐó cũng chỉ là một ý nghĩ. Nó đến… và nó đang đi.",
+        pause: { seconds: 10, prompt: "Mỗi khi có ý nghĩ, nói thầm: “đang nghĩ”." }
+      },
+      {
+        text: "Âm thanh. Cảm giác trong thân. Cảm xúc. Suy nghĩ.\nChỉ trong vài phút, tất cả đều đã thay đổi.\nKhông thứ nào ở yên.",
+        pause: { seconds: 8, prompt: "Nhìn lại vài phút vừa qua." }
+      },
+      {
+        text: "Vậy thì…\ncái gì đã biết tất cả những thứ ấy?\nCái gì đã biết âm thanh, biết cơn buồn, biết từng ý nghĩ?",
+        pause: { seconds: 10, prompt: "Đừng trả lời bằng chữ." }
+      },
+      {
+        text: "Đừng đi tìm nó như tìm một đồ vật.\nNó không có màu. Không có hình dạng. Không nằm ở một chỗ.\nVậy mà việc biết vẫn đang xảy ra.",
+        pause: { seconds: 10, prompt: "Chỉ dừng lại, ngay khoảnh khắc sau câu hỏi." }
+      },
+      {
+        mode: "point",
+        text: "Cái đang đọc những chữ này.\nCái đang biết bạn đang đọc.\nChính là nó."
+      },
+      {
+        mode: "point",
+        text: "Nó không ở đâu xa.\nKhông cần đạt được.\nNó đang ở đây, ngay lúc này, đang biết.",
+        pause: { seconds: 15, prompt: "Nghỉ ngơi trong việc biết. Không cần giữ lại." }
+      },
+      {
+        text: "Cơn buồn có thể quay lại. Ý nghĩ có thể ồn ào trở lại.\nKhông sao cả. Chúng là khách.\nCái biết chúng thì chưa từng rời đi.",
+        pause: { seconds: 8, prompt: "Bạn không phải là cơn buồn. Bạn là nơi nó đi qua." }
+      },
+      {
+        mode: "still",
+        text: "Đang biết."
+      }
+    ],
+    outro: "Mỗi khi nhớ ra, chỉ cần hỏi nhẹ: “Cái gì đang biết?” Ngắn thôi, và nhiều lần trong ngày. Nếu lúc nào thấy quá nặng nề, hãy dùng bài Neo vào thân, hoặc bấm Cần giúp ngay."
+  },
+
   // Các nhãn trong bài "Bầu trời"
   skyLabels: [
     { group: "Sáu cửa", items: ["thấy", "nghe", "ngửi", "nếm", "chạm", "nghĩ"] },

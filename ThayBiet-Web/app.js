@@ -123,6 +123,7 @@
     const journal = store.get("journal", []);
     const goneCount = journal.filter((e) => e.goneAt).length + store.get("sky", { came: 0 }).came;
     const daily = C.lessons[new Date().getDate() % total].summary;
+    const journeyDone = store.get("journey", { done: 0 }).done;
 
     render(`
       <section class="hero" aria-labelledby="heroTitle">
@@ -137,6 +138,25 @@
             ${next ? (read.length ? "Đọc tiếp bài " + next.id : "Bắt đầu bài đầu tiên") : "Sang phần thực hành"} ${icon("arrowRight")}
           </a>
           <a class="btn btn-secondary" href="#bau-troi">${icon("cloud")} Thử “Bầu trời”</a>
+        </div>
+      </section>
+
+      <section class="journey-band" aria-labelledby="jbTitle">
+        <svg class="jb-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+          <circle class="jb-dot" cx="100" cy="100" r="9" fill="currentColor"/>
+        </svg>
+        <div class="jb-body">
+          <div class="jb-eyebrow">Hành trình đọc chậm</div>
+          <h2 id="jbTitle">${esc(C.journey.title)}</h2>
+          <p>${esc(C.journey.intro)}</p>
+          <div class="jb-meta">
+            <span>${C.journey.steps.length} chặng</span><span aria-hidden="true">·</span><span>khoảng 10 phút</span>
+            ${journeyDone ? `<span aria-hidden="true">·</span><span>đã đi ${journeyDone} lần</span>` : ""}
+          </div>
+          <a class="btn jb-btn" href="#hanh-trinh">${journeyDone ? "Đi lại hành trình" : "Bắt đầu hành trình"} ${icon("arrowRight")}</a>
         </div>
       </section>
 
@@ -638,15 +658,206 @@
     }));
   }
 
+  // ---------- Hành trình: chỉ thẳng cái biết ----------
+  const SPEEDS = [
+    { key: "slow", label: "Rất chậm", ms: 480 },
+    { key: "mid", label: "Chậm", ms: 340 },
+    { key: "fast", label: "Vừa", ms: 210 }
+  ];
+
+  function viewJourney() {
+    const J = C.journey;
+    const N = J.steps.length;
+    let speedKey = store.get("journeySpeed", "mid");
+    let i = -1;
+    let timers = [];
+    let revealed = false;
+    let revealAll = () => {};
+
+    const clearTimers = () => { timers.forEach(clearTimeout); timers.forEach(clearInterval); timers = []; };
+    onLeave(clearTimers);
+    document.body.classList.add("immersive");
+
+    render(`<div class="journey" id="journey"></div>`);
+    const root = $("#journey");
+
+    const wordsHtml = (text) => text.split("\n").map((line) =>
+      `<span class="j-line">${line.split(/\s+/).filter(Boolean).map((w) => `<span class="w">${esc(w)}</span>`).join(" ")}</span>`
+    ).join("");
+
+    function intro() {
+      i = -1;
+      clearTimers();
+      root.innerHTML = `
+        <div class="j-top">
+          <a class="back-link" href="#">${icon("arrowLeft", "icon-sm")} Trang chủ</a>
+        </div>
+        <div class="j-stage j-intro">
+          <div>
+            <div class="breath" aria-hidden="true">${icon("sparkle", "icon-lg")}</div>
+            <h1 class="j-title">${esc(J.title)}</h1>
+            <p class="j-lead">${esc(J.intro)}</p>
+            <div class="j-speed" role="group" aria-label="Tốc độ hiện chữ">
+              <span class="muted">Tốc độ chữ:</span>
+              ${SPEEDS.map((sp) => `<button type="button" class="chip" data-speed="${sp.key}" aria-pressed="${sp.key === speedKey}">${sp.label}</button>`).join("")}
+            </div>
+            <ul class="j-tips">
+              <li>Bấm vào chữ, hoặc nhấn phím cách, để hiện ngay cả đoạn.</li>
+              <li>Mũi tên phải hoặc Enter để đi tiếp, mũi tên trái để quay lại.</li>
+            </ul>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn" id="jStart">${icon("play")} Bắt đầu</button>
+            </div>
+          </div>
+        </div>`;
+      $$("[data-speed]", root).forEach((b) => b.addEventListener("click", () => {
+        speedKey = b.dataset.speed;
+        store.set("journeySpeed", speedKey);
+        $$("[data-speed]", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      }));
+      $("#jStart").addEventListener("click", () => go(0));
+      $("#jStart").focus({ preventScroll: true });
+    }
+
+    function go(n) {
+      clearTimers();
+      if (n < 0) return intro();
+      if (n >= N) return finish();
+      i = n;
+      revealed = false;
+      const st = J.steps[i];
+      const mode = st.mode || "read";
+
+      root.innerHTML = `
+        <div class="j-top">
+          <a class="back-link" href="#">${icon("x", "icon-sm")} Thoát</a>
+          <span class="j-count">Chặng ${i + 1}/${N}</span>
+        </div>
+        <div class="progress j-progress" role="progressbar" aria-label="Tiến độ hành trình" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${i + 1}">
+          <span style="width:${((i + 1) / N) * 100}%"></span>
+        </div>
+        <div class="j-stage" id="jStage">
+          <div class="j-inner">
+            <p class="visually-hidden" aria-live="polite">${esc(st.text.replace(/\n/g, " "))}</p>
+            <div class="j-text j-${mode}" id="jText" aria-hidden="true">${wordsHtml(st.text)}</div>
+            ${st.pause ? `
+              <div class="j-pause" id="jPause" hidden>
+                <span class="breath breath-sm" aria-hidden="true"></span>
+                <span>
+                  <span class="j-prompt">${esc(st.pause.prompt)}</span>
+                  <span class="j-left" id="jLeft" aria-live="off">Dừng lại ${st.pause.seconds} giây</span>
+                </span>
+              </div>` : ""}
+          </div>
+        </div>
+        <div class="j-controls">
+          <button class="btn btn-ghost" id="jPrev" aria-label="Chặng trước">${icon("arrowLeft")} <span class="j-hide-sm">Chặng trước</span></button>
+          <button class="btn" id="jNext">Hiện hết chữ</button>
+        </div>`;
+
+      const words = $$(".w", root);
+      const nextBtn = $("#jNext");
+      const base = reduceMotion.matches ? 0 : SPEEDS.find((sp) => sp.key === speedKey).ms * (mode === "point" ? 1.35 : mode === "still" ? 2.5 : 1);
+
+      const done = () => {
+        if (revealed) return;
+        revealed = true;
+        clearTimers();
+        words.forEach((w, k) => {
+          w.classList.add("on");
+          if (mode === "fade" && k < words.length - 3) w.classList.add("past");
+        });
+        nextBtn.innerHTML = i === N - 1 ? `Kết thúc ${icon("check")}` : `Tiếp ${icon("arrowRight")}`;
+        const pause = $("#jPause");
+        if (pause) {
+          pause.hidden = false;
+          let left = st.pause.seconds;
+          const out = $("#jLeft");
+          const t = setInterval(() => {
+            left--;
+            if (left > 0) out.textContent = `Dừng lại ${left} giây`;
+            else { out.textContent = "Khi sẵn sàng, đi tiếp."; clearInterval(t); }
+          }, 1000);
+          timers.push(t);
+        }
+      };
+      revealAll = done;
+
+      if (!base) done();
+      else {
+        let at = 400;
+        words.forEach((w, k) => {
+          timers.push(setTimeout(() => {
+            w.classList.add("on");
+            if (mode === "fade" && k >= 3) words[k - 3].classList.add("past");
+          }, at));
+          const word = w.textContent;
+          let d = base;
+          if (/…$/.test(word)) d *= 3.2;
+          else if (/[.?!”]$/.test(word)) d *= 2.4;
+          else if (/[,:]$/.test(word)) d *= 1.6;
+          if (!w.nextElementSibling) d *= 1.8;
+          at += d;
+        });
+        timers.push(setTimeout(done, at + 500));
+      }
+
+      $("#jStage").addEventListener("click", () => { if (!revealed) done(); });
+      nextBtn.addEventListener("click", () => (revealed ? go(i + 1) : done()));
+      $("#jPrev").addEventListener("click", () => go(i - 1));
+      nextBtn.focus({ preventScroll: true });
+    }
+
+    function finish() {
+      clearTimers();
+      const rec = store.get("journey", { done: 0 });
+      rec.done++; rec.last = Date.now();
+      store.set("journey", rec);
+      i = N;
+      root.innerHTML = `
+        <div class="j-top">
+          <a class="back-link" href="#">${icon("arrowLeft", "icon-sm")} Trang chủ</a>
+        </div>
+        <div class="j-stage">
+          <div class="j-inner" style="text-align:center">
+            <div class="breath" aria-hidden="true">${icon("check", "icon-lg")}</div>
+            <h1 class="j-title">Bạn đã đi hết hành trình</h1>
+            <p class="j-lead">${esc(J.outro)}</p>
+            <div class="btn-row" style="justify-content:center">
+              <a class="btn" href="#nhat-ky">${icon("journal")} Ghi lại điều vừa thấy</a>
+              <button class="btn btn-secondary" id="jAgain">Đi lại</button>
+              <a class="btn btn-ghost" href="#neo">${icon("anchor")} Neo vào thân</a>
+            </div>
+          </div>
+        </div>`;
+      $("#jAgain").addEventListener("click", () => go(0));
+    }
+
+    const onKey = (e) => {
+      if (e.target.closest && e.target.closest("input, textarea, dialog")) return;
+      if (i < 0 || i >= N) return;
+      if (e.key === " " && !revealed) { e.preventDefault(); revealAll(); }
+      else if (e.key === "ArrowRight" || (e.key === "Enter" && e.target === document.body)) {
+        e.preventDefault(); revealed ? go(i + 1) : revealAll();
+      }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(i - 1); }
+    };
+    document.addEventListener("keydown", onKey);
+    onLeave(() => document.removeEventListener("keydown", onKey));
+
+    intro();
+  }
+
   // ---------- Định tuyến ----------
   function route() {
     cleanups.forEach((fn) => fn());
     cleanups = [];
     animateNext = true;
+    document.body.classList.remove("immersive");
 
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")).replace(/\//g, "-");
     const practice = ["bau-troi", "sau-cua", "neo"];
-    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : h;
+    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : h === "hanh-trinh" ? "" : h;
 
     $$("[data-nav]").forEach((a) => {
       if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
@@ -660,6 +871,7 @@
     else if (h === "sau-cua") viewSixDoors();
     else if (h === "neo") viewGrounding();
     else if (h === "nhat-ky") viewJournal();
+    else if (h === "hanh-trinh") viewJourney();
     else viewHome();
 
     window.scrollTo(0, 0);
