@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thấy Biết: cảm xúc đến rồi đi</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">Thấy Biết</a>
+    <nav>
+      <a href="#/doc" data-nav="doc">Đọc hiểu</a>
+      <a href="#/thuc-hanh" data-nav="thuc-hanh">Thực hành</a>
+      <a href="#/nhat-ky" data-nav="nhat-ky">Nhật ký</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <button id="helpBtn" class="help-btn" type="button">Cần giúp ngay</button>
+
+  <dialog id="helpDialog">
+    <div id="helpContent"></div>
+    <form method="dialog"><button class="btn">Đóng</button></form>
+  </dialog>
+
+  <footer class="footer">
+    Thấy Biết đồng hành cùng bạn, không thay thế bác sĩ hay chuyên gia tâm lý. Nhật ký chỉ lưu trên máy của bạn.
+  </footer>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

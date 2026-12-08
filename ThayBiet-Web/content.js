@@ -1,0 +1,224 @@
+// Toàn bộ nội dung chữ của ứng dụng. Sửa ở đây, không cần đụng tới app.js.
+
+window.CONTENT = {
+  help: {
+    title: "Cần giúp ngay",
+    lines: [
+      "Nếu bạn đang nghĩ tới việc làm hại bản thân, hoặc thấy mình không an toàn: hãy gọi ngay <b>115</b> (cấp cứu) hoặc tới cơ sở y tế gần nhất.",
+      "Đường dây hỗ trợ tâm lý <b>Ngày Mai</b>: <b>096 306 1414</b> (hỗ trợ người trầm cảm, khủng hoảng tâm lý).",
+      "Gọi hoặc nhắn tin cho một người bạn tin tưởng ngay bây giờ. Chỉ cần nói: “Mình đang không ổn, ở cạnh mình một chút được không?”",
+      "Ứng dụng này chỉ để đồng hành. Nó không thay thế bác sĩ hay chuyên gia tâm lý. Tìm tới họ là một việc can đảm, không phải yếu đuối."
+    ],
+    note: "Hãy kiểm tra lại các số điện thoại phù hợp với nơi bạn đang sống."
+  },
+
+  lessons: [
+    {
+      id: "1",
+      title: "Bạn không phải là cơn buồn",
+      summary: "Có cơn buồn, và có cái đang biết cơn buồn.",
+      body: [
+        "Khi trầm cảm, ta hay nói: “Tôi buồn”, “Tôi vô dụng”, “Tôi là người thất bại”. Câu nói ấy gộp hai thứ làm một: <b>cái buồn</b> và <b>tôi</b>.",
+        "Thử dừng lại một chút. Ngay lúc cơn buồn có mặt, nó đang <b>được biết</b>. Nếu không có gì biết nó, bạn đã không thể nói “tôi buồn”.",
+        "Cơn buồn có thể nặng, có thể nhẹ, có thể kéo dài cả ngày. Nhưng cái biết cơn buồn thì không nặng, không nhẹ. Nó chỉ biết.",
+        "Bài học đầu tiên không yêu cầu bạn hết buồn. Chỉ mời bạn nhận ra: <b>có buồn, và có biết buồn</b>. Hai thứ ấy không phải là một."
+      ],
+      tryNow: "Nói thầm trong lòng: “Buồn đang có mặt, và nó đang được biết.” Thay vì “Tôi buồn”. Để ý xem có gì khác đi một chút không.",
+      quiz: [
+        {
+          q: "Theo bài đọc, khi nói “Tôi buồn”, ta đã gộp hai thứ nào làm một?",
+          options: ["Buồn và vui", "Cái buồn và cái tôi (cái biết)", "Suy nghĩ và thân thể"],
+          answer: 1,
+          explain: "Câu “Tôi buồn” đồng nhất mình với cơn buồn. Thật ra có cơn buồn, và có cái đang biết nó."
+        },
+        {
+          q: "Bài học này yêu cầu bạn phải hết buồn ngay, đúng không?",
+          options: ["Đúng", "Không, chỉ cần nhận ra có buồn và có biết buồn"],
+          answer: 1,
+          explain: "Không cần đuổi cơn buồn đi. Chỉ cần thấy nó là thứ được biết."
+        }
+      ]
+    },
+    {
+      id: "2",
+      title: "Cảm xúc: khách đến rồi đi",
+      summary: "Không cảm xúc nào ở lại mãi, kể cả cảm xúc nặng nhất.",
+      body: [
+        "Hãy hình dung tâm như một ngôi nhà, còn cảm xúc là khách. Có khách vui, có khách buồn, có khách giận, có khách lo âu. Khách nào cũng có lúc <b>đến</b>, lúc <b>ở</b>, và lúc <b>đi</b>.",
+        "Khi trầm cảm, ta tin rằng nỗi buồn này sẽ ở mãi. Nhưng nếu quan sát kỹ, nó thay đổi từng chút: lúc dâng lên, lúc lắng xuống, lúc bị xen ngang bởi cơn đói, tiếng xe, một ý nghĩ khác.",
+        "Cảm xúc luôn có chỗ trong thân: nặng ở ngực, thắt ở cổ họng, mỏi ở vai. Thử tìm xem nó đang ở đâu, nó nóng hay lạnh, đứng yên hay chuyển động. Khi nhìn nó như vậy, ta đang <b>đứng ở chỗ biết</b>, thay vì bị cuốn vào trong.",
+        "Không cần thích cảm xúc. Không cần ghét nó. Chỉ cần mở cửa, biết khách đã đến, và để khách đi khi tới lúc."
+      ],
+      tryNow: "Nhắm mắt 1 phút. Cảm xúc nào đang có mặt? Nó nằm ở đâu trong thân? Sau 1 phút, nó vẫn y hệt hay đã thay đổi chút nào?",
+      quiz: [
+        {
+          q: "Ba giai đoạn của một cảm xúc được nhắc tới trong bài là gì?",
+          options: ["Sinh, già, chết", "Đến, ở, đi", "Vui, buồn, giận"],
+          answer: 1,
+          explain: "Cảm xúc nào cũng đến, ở một lúc, rồi đi."
+        },
+        {
+          q: "Tìm xem cảm xúc nằm ở đâu trong thân giúp gì cho ta?",
+          options: [
+            "Giúp ta đứng ở chỗ biết, thay vì bị cuốn vào cảm xúc",
+            "Giúp cảm xúc biến mất ngay lập tức",
+            "Không giúp gì cả"
+          ],
+          answer: 0,
+          explain: "Quan sát cảm xúc như một hiện tượng trong thân giúp ta ở vị trí người biết, không phải người bị cuốn đi."
+        }
+      ]
+    },
+    {
+      id: "3",
+      title: "Suy nghĩ: mây trôi trên trời",
+      summary: "“Tôi vô dụng” là một ý nghĩ, không phải sự thật.",
+      body: [
+        "Suy nghĩ đến rất nhanh, và thường đến cùng một giọng rất chắc chắn: “Mọi thứ sẽ không bao giờ tốt lên”, “Không ai cần mình”. Vì nó vang lên bên trong, ta tưởng đó là sự thật.",
+        "Nhưng một ý nghĩ chỉ là một ý nghĩ. Nó <b>khởi lên</b>, nó <b>nói</b>, rồi nó <b>tan</b>, nhường chỗ cho ý nghĩ tiếp theo. Giống như mây: mây có thể đen kịt, nhưng mây không phải là bầu trời.",
+        "Khi nhận ra mình đang nghĩ, chỉ cần ghi nhận nhẹ nhàng: <b>“đang nghĩ”</b>. Không cần cãi lại ý nghĩ, không cần đẩy nó ra. Chỉ cần biết nó là ý nghĩ.",
+        "Bạn sẽ thấy: ngay khoảnh khắc biết “đang nghĩ”, ý nghĩ ấy đã không còn nắm chặt bạn như trước."
+      ],
+      tryNow: "Ngồi yên 1 phút. Mỗi khi có ý nghĩ xuất hiện, nói thầm “đang nghĩ”. Đếm xem có bao nhiêu ý nghĩ đã đến, và có ý nghĩ nào ở lại mãi không.",
+      quiz: [
+        {
+          q: "Theo bài, ý nghĩ “Không ai cần mình” nên được nhìn như thế nào?",
+          options: [
+            "Là sự thật vì nó vang lên rất chắc chắn",
+            "Là một ý nghĩ: khởi lên, nói, rồi tan",
+            "Là điều phải cãi lại bằng mọi giá"
+          ],
+          answer: 1,
+          explain: "Ý nghĩ nghe có chắc chắn đến đâu thì vẫn là ý nghĩ. Nó đến rồi đi."
+        },
+        {
+          q: "Trong ẩn dụ của bài, bầu trời tượng trưng cho điều gì?",
+          options: ["Những ý nghĩ", "Cái biết, nơi ý nghĩ đi qua", "Nỗi buồn"],
+          answer: 1,
+          explain: "Mây là ý nghĩ, còn bầu trời là cái biết. Mây đen tới đâu cũng không làm bẩn bầu trời."
+        }
+      ]
+    },
+    {
+      id: "4",
+      title: "Lục căn: sáu cánh cửa",
+      summary: "Mắt, tai, mũi, lưỡi, thân, ý. Mọi thứ đến qua sáu cửa này, rồi đi.",
+      body: [
+        "Mọi trải nghiệm của ta đều đi vào qua sáu cửa, gọi là <b>lục căn</b>: <b>mắt</b> thấy hình sắc, <b>tai</b> nghe âm thanh, <b>mũi</b> ngửi mùi, <b>lưỡi</b> nếm vị, <b>thân</b> cảm nhận nóng lạnh, cứng mềm, đau nhức, và <b>ý</b> biết suy nghĩ, ký ức, cảm xúc.",
+        "Hãy lắng nghe một âm thanh: tiếng xe, tiếng quạt. Nó đến, rồi tắt. Âm thanh mới lại đến. Không âm thanh nào ở lại. Cửa mắt, cửa mũi, cửa thân cũng vậy.",
+        "Cửa <b>ý</b> cũng không khác. Suy nghĩ và cảm xúc đi qua cửa ý, giống hệt tiếng xe đi qua cửa tai. Chúng chỉ là những thứ đi qua.",
+        "Ở cửa nào cũng có <b>biết</b>: biết thấy, biết nghe, biết nghĩ. Thứ đi qua thì thay đổi liên tục; việc biết thì lúc nào cũng có mặt khi ta để ý."
+      ],
+      tryNow: "Đi qua từng cửa, mỗi cửa vài hơi thở: đang thấy gì? Đang nghe gì? Có mùi gì? Trong miệng có vị gì? Thân đang cảm thấy gì? Ý đang nghĩ gì? (Bạn có thể làm bài “Sáu cửa” trong phần Thực hành.)",
+      quiz: [
+        {
+          q: "Sáu căn gồm những gì?",
+          options: [
+            "Mắt, tai, mũi, lưỡi, thân, ý",
+            "Tim, gan, phổi, thận, dạ dày, não",
+            "Vui, buồn, giận, sợ, thương, ghét"
+          ],
+          answer: 0,
+          explain: "Lục căn là sáu cửa giác quan: mắt, tai, mũi, lưỡi, thân, và ý."
+        },
+        {
+          q: "Theo bài, suy nghĩ và cảm xúc đi qua cửa nào?",
+          options: ["Cửa thân", "Cửa ý", "Không qua cửa nào cả"],
+          answer: 1,
+          explain: "Suy nghĩ và cảm xúc đi qua cửa ý, cũng đến và đi như âm thanh qua cửa tai."
+        }
+      ]
+    },
+    {
+      id: "5",
+      title: "Tâm: cái biết",
+      summary: "Thứ được biết thì đến và đi. Cái biết thì không phải là chúng.",
+      body: [
+        "Qua bốn bài trước, bạn đã thấy cảm xúc đến rồi đi, suy nghĩ đến rồi đi, những gì qua sáu cửa cũng đến rồi đi. Vậy cái gì <b>biết</b> tất cả chúng?",
+        "Thử đi tìm cái biết như tìm một đồ vật: nó có màu không? Có hình dạng không? Nằm ở đâu? Bạn sẽ không tìm ra nó như một vật. Vậy mà việc biết vẫn đang xảy ra ngay lúc này.",
+        "Đừng cố tạo ra một cái tâm yên lặng hay trong sáng. Bồn chồn có mặt thì <b>biết bồn chồn</b>. Mơ hồ có mặt thì <b>biết mơ hồ</b>. Chỉ cần biết đúng cái đang có, đó đã là tâm đang thấy chính nó.",
+        "Không cần giữ nó lại. Mỗi lần bạn nhớ ra, “à, đang biết”, như vậy là đủ. Nhớ ra nhiều lần, mỗi lần ngắn thôi, quý hơn cố gắng một lần thật lâu."
+      ],
+      tryNow: "Hỏi nhẹ: “Ngay bây giờ, cái gì đang biết?” Không cần trả lời bằng lời. Chỉ để ý khoảnh khắc ngay sau câu hỏi.",
+      quiz: [
+        {
+          q: "Khi đang bồn chồn, bài học khuyên làm gì?",
+          options: [
+            "Cố ép mình phải bình yên",
+            "Biết là đang bồn chồn",
+            "Bỏ thực hành vì tâm không yên"
+          ],
+          answer: 1,
+          explain: "Không cần tạo ra trạng thái đẹp. Biết đúng cái đang có là đủ."
+        },
+        {
+          q: "Cách thực hành được khuyến khích là gì?",
+          options: [
+            "Một lần thật lâu, thật cố gắng",
+            "Ngắn mà nhiều lần, mỗi lần nhớ ra là đang biết",
+            "Chỉ thực hành khi thấy vui"
+          ],
+          answer: 1,
+          explain: "Nhớ ra nhiều lần, mỗi lần ngắn, là cách nuôi dưỡng sự biết tự nhiên."
+        }
+      ]
+    },
+    {
+      id: "6",
+      title: "Khi tâm trĩu nặng",
+      summary: "Trầm cảm là thời tiết xấu kéo dài, không phải con người bạn.",
+      body: [
+        "Có những ngày nặng đến mức không muốn quan sát gì cả. Điều đó bình thường. Vào những ngày ấy, đừng quán sát sâu. Hãy <b>neo vào thân</b>: cảm nhận bàn chân trên sàn, hơi thở ra dài hơn hơi thở vào, kể tên 5 thứ bạn đang nhìn thấy.",
+        "Trầm cảm giống một mùa mưa dài. Mưa có thật, lạnh có thật, nhưng mưa không phải là bầu trời. Bạn không phải là cơn trầm cảm. Bạn là người đang trải qua nó, và nó cũng đang được biết.",
+        "Hãy chăm sóc phần thân: ngủ đủ, ăn một bữa tử tế, đi bộ mười phút ngoài trời, nói chuyện với một người. Những việc nhỏ ấy là một phần của thực hành.",
+        "Nếu nỗi buồn kéo dài nhiều tuần, ảnh hưởng tới ăn, ngủ, làm việc, hoặc bạn có ý nghĩ làm hại bản thân, hãy tìm tới bác sĩ hoặc chuyên gia tâm lý. Thực hành <b>đi cùng</b> điều trị, không thay thế điều trị. Nút “Cần giúp ngay” luôn ở góc màn hình."
+      ],
+      tryNow: "Đặt hai bàn chân xuống sàn. Cảm nhận sức nặng của chúng. Thở ra thật chậm 3 lần. Bạn vẫn đang ở đây.",
+      quiz: [
+        {
+          q: "Vào ngày quá nặng nề, bài học khuyên làm gì?",
+          options: [
+            "Cố quán sát thật sâu cho bằng được",
+            "Neo vào thân: bàn chân, hơi thở, nhìn quanh",
+            "Tự trách vì không thực hành được"
+          ],
+          answer: 1,
+          explain: "Lúc quá nặng, neo vào thân an toàn và hữu ích hơn quán sát sâu."
+        },
+        {
+          q: "Thực hành trong ứng dụng này có thay thế điều trị không?",
+          options: ["Có", "Không, nó đi cùng điều trị"],
+          answer: 1,
+          explain: "Thực hành hỗ trợ, đi cùng sự giúp đỡ của bác sĩ và chuyên gia."
+        }
+      ]
+    }
+  ],
+
+  // Các nhãn trong bài "Bầu trời"
+  skyLabels: [
+    { group: "Sáu cửa", items: ["thấy", "nghe", "ngửi", "nếm", "chạm", "nghĩ"] },
+    { group: "Cảm xúc", items: ["buồn", "lo", "giận", "sợ", "mệt", "trống rỗng", "dễ chịu", "bình yên"] }
+  ],
+
+  // Bài "Sáu cửa": mỗi bước một căn
+  sixDoors: [
+    { door: "Mắt", text: "Mở mắt nhẹ nhàng. Màu sắc, ánh sáng, hình dạng đang hiện ra. Không cần gọi tên. Chỉ biết: đang thấy." },
+    { door: "Tai", text: "Lắng nghe. Âm thanh gần, âm thanh xa. Âm thanh nào đến, âm thanh nào vừa tắt? Biết: đang nghe." },
+    { door: "Mũi", text: "Hít vào nhẹ nhàng. Có mùi gì không? Không có mùi cũng được. Biết: không khí đi qua mũi." },
+    { door: "Lưỡi", text: "Để ý trong miệng. Vị gì đang có? Lưỡi đang chạm vào đâu? Biết: đang nếm, đang cảm nhận." },
+    { door: "Thân", text: "Cảm nhận chỗ thân chạm ghế, chạm sàn. Ấm, mát, nặng, nhẹ, căng, mỏi. Từng cảm giác đến rồi đổi." },
+    { door: "Ý", text: "Ý nghĩ nào đang có? Cảm xúc nào đang có? Chúng đi qua cửa ý như âm thanh đi qua cửa tai. Biết: đang nghĩ, đang cảm." },
+    { door: "Cái biết", text: "Cả sáu cửa, thứ đi qua đều đã đổi khác. Còn việc biết thì vẫn đang có mặt. Nghỉ ngơi một chút ở đây." }
+  ],
+
+  // Bài neo vào thân 5-4-3-2-1
+  grounding: [
+    "Kể tên 5 thứ bạn đang nhìn thấy.",
+    "Chạm vào 4 thứ quanh bạn, cảm nhận chúng (áo, bàn, ghế, tay mình...).",
+    "Lắng nghe 3 âm thanh.",
+    "Tìm 2 mùi hương (hoặc nhớ lại 2 mùi bạn thích).",
+    "Nhận ra 1 vị trong miệng, hoặc uống một ngụm nước.",
+    "Thở ra thật chậm. Bạn đang ở đây, ngay lúc này. Bạn đã làm được."
+  ]
+};

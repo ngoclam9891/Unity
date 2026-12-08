@@ -1,0 +1,71 @@
+# Thấy Biết — Kế hoạch dự án
+
+> Một ứng dụng đọc hiểu và thực hành nhỏ, giúp người đang buồn, đang trầm cảm nhận ra:
+> **cảm xúc đến rồi đi, suy nghĩ đến rồi đi, những gì đi qua sáu căn cũng đến rồi đi.
+> Còn cái biết những thứ đó, tức tâm, thì không phải là chúng.**
+
+## 0. Nguyên tắc an toàn (bắt buộc, áp dụng cho mọi phiên bản)
+
+- Ứng dụng **hỗ trợ**, không thay thế bác sĩ, chuyên gia tâm lý hay thuốc. Không dùng chữ "chữa khỏi" trong sản phẩm.
+- Trên mọi trang luôn có nút **"Cần giúp ngay"** dẫn tới số khẩn cấp (115), đường dây hỗ trợ tâm lý và lời khuyên tìm người thân.
+- Khi người dùng nói đang rất nặng nề, ứng dụng chuyển sang bài **neo vào thân** (bàn chân, hơi thở, nhìn 5 vật quanh mình) thay vì bài quán sát sâu, vì quán sâu lúc khủng hoảng có thể làm tệ hơn.
+- Dữ liệu nhật ký chỉ lưu **trên máy người dùng** (localStorage). Không có tài khoản, không gửi đi đâu.
+- Trước khi phát hành rộng: nhờ một chuyên gia tâm lý hoặc bác sĩ tâm thần đọc lại nội dung, và kiểm tra lại các số đường dây nóng.
+
+## 1. Ý tưởng cốt lõi → tính năng
+
+| Ý tưởng | Người dùng trải nghiệm qua |
+|---|---|
+| Tâm là **cái biết**, không phải thứ được biết | Bài đọc 1 và 5, ẩn dụ *bầu trời và mây* |
+| **Cảm xúc** đến, ở, rồi đi | Bài đọc 2 + nhật ký "đến lúc nào, đi lúc nào" |
+| **Suy nghĩ** đến rồi đi; ý nghĩ "tôi vô dụng" chỉ là ý nghĩ | Bài đọc 3 + bài tập ghi nhận "đang nghĩ" |
+| **Lục căn**: mắt, tai, mũi, lưỡi, thân, ý | Bài đọc 4 + bài tập có hướng dẫn "Sáu cửa" |
+| Trầm cảm là thời tiết nặng, không phải bản chất của mình | Bài đọc 6 + nút "Tôi đang không ổn" |
+
+## 2. Lộ trình
+
+### Giai đoạn 1: Bản web thử nghiệm (MVP) ← **đã làm trong thư mục này**
+Web tĩnh (HTML/CSS/JS thuần), không cần cài đặt, mở là chạy, dễ đưa lên GitHub Pages.
+
+1. **Trang chủ**: giới thiệu ngắn, lời nhắc an toàn, đường vào 3 phần chính.
+2. **Đọc hiểu**: 6 bài ngắn. Mỗi bài có:
+   - phần đọc (3–5 phút),
+   - mục **"Thử ngay"** (một việc làm trong 1 phút),
+   - **câu hỏi đọc hiểu** có giải thích, để kiểm tra người đọc đã thật sự hiểu.
+   - Đánh dấu bài đã đọc (lưu trên máy).
+3. **Thực hành**
+   - **Bầu trời**: bấm vào thứ đang xuất hiện (thấy, nghe, ngửi, nếm, chạm, nghĩ, buồn, lo...). Mỗi lần bấm, một đám mây trôi qua rồi tan. Bộ đếm cho thấy: *đã đến N, đã đi N, cái biết vẫn ở đây*.
+   - **Sáu cửa**: đi lần lượt qua 6 căn, mỗi căn khoảng 40 giây, có lời hướng dẫn.
+   - **Neo vào thân**: bài 5-4-3-2-1 cho lúc quá nặng nề.
+4. **Nhật ký quan sát**: ghi một cảm xúc hoặc suy nghĩ vừa đến, cường độ 1–10, rồi sau đó bấm **"Nó đã đi"**. Theo thời gian, người dùng tự thấy bằng chứng rằng thứ gì cũng đến rồi đi.
+5. **Cần giúp ngay**: bảng thông tin khẩn cấp, mở được từ mọi trang.
+
+### Giai đoạn 2: Hoàn thiện web
+- Âm thanh chuông và giọng đọc hướng dẫn (Web Speech API hoặc file ghi âm).
+- Chế độ PWA: cài lên điện thoại, dùng không cần mạng, nhắc nhở hằng ngày.
+- Thống kê nhẹ nhàng: "tuần này bạn đã thấy 23 cảm xúc đến và đi".
+- Thêm bài đọc: giấc ngủ, cô đơn, tự trách, lòng tử tế với chính mình.
+- Kiểm thử với 5–10 người dùng thật, có chuyên gia đồng hành.
+
+### Giai đoạn 3: Ứng dụng di động (có thể dùng Unity hoặc Flutter/React Native)
+- Đưa phần "Bầu trời" thành trải nghiệm hình ảnh/âm thanh phong phú hơn (repo này đang là Unity, có thể tái dùng).
+- Đồng bộ dữ liệu tùy chọn (mã hóa đầu cuối), chỉ khi người dùng muốn.
+
+## 3. Cấu trúc mã (Giai đoạn 1)
+
+```
+ThayBiet-Web/
+├── index.html     # khung trang + điều hướng
+├── styles.css     # giao diện dịu mắt, hỗ trợ chế độ tối
+├── content.js     # toàn bộ nội dung bài đọc, câu hỏi, hướng dẫn (dễ sửa, không cần biết code)
+├── app.js         # định tuyến, bài tập, nhật ký, lưu localStorage
+└── PLAN.md        # tài liệu này
+```
+
+Chạy thử: mở `index.html` bằng trình duyệt, hoặc chạy `python3 -m http.server` trong thư mục rồi vào `http://localhost:8000`.
+
+## 4. Việc tiếp theo nên làm
+1. Bạn đọc lại 6 bài trong `content.js` và sửa giọng văn cho đúng ý mình (đây là phần quan trọng nhất).
+2. Xác minh lại số điện thoại hỗ trợ tại nơi bạn ở.
+3. Bật GitHub Pages để có link chia sẻ cho vài người dùng thử.
+4. Thu thập phản hồi, rồi làm Giai đoạn 2.
