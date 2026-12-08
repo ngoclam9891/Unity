@@ -237,6 +237,78 @@ window.CONTENT = {
           explain: "Thực hành hỗ trợ, đi cùng sự giúp đỡ của bác sĩ và chuyên gia."
         }
       ]
+    },
+    {
+      id: "7",
+      title: "Sống ở thực tại là gì",
+      summary: "Không phải ngừng nghĩ. Là biết mình đang ở đâu, ngay lúc này.",
+      body: [
+        "Ta hay nghe “hãy sống ở hiện tại”, rồi hiểu lầm rằng phải ngừng nghĩ, không được lo cho tương lai, không được nhớ chuyện cũ. Làm vậy là không thể, và cũng không cần.",
+        "Thực tại đơn giản là <b>cái đang xảy ra ngay lúc này</b>: thân đang ngồi hay đang đi, hơi thở đang ra hay vào, mắt đang thấy gì, tai đang nghe gì, và trong đầu đang có ý nghĩ gì.",
+        "Một ý nghĩ về ngày mai cũng đang xảy ra <b>bây giờ</b>. Sống ở thực tại không phải là đuổi ý nghĩ ấy đi, mà là <b>biết</b>: “à, đang nghĩ về ngày mai.” Ngay khoảnh khắc biết, bạn đã trở về.",
+        "Lạc khỏi thực tại là khi ý nghĩ cuốn ta đi mà ta không hay biết: tay vẫn rửa bát, mà đầu đang cãi nhau với một người trong tưởng tượng. Thân ở đây, còn tâm ở một nơi khác.",
+        "Lên kế hoạch cũng là sống ở thực tại, nếu ta <b>chủ động</b> nghĩ, có điểm dừng, và kết thúc bằng một việc làm được. Thứ làm ta kiệt sức là những vòng nghĩ không có điểm dừng."
+      ],
+      examples: [
+        {
+          title: "Đang rửa bát",
+          text: "Tay rửa bát mà đầu đã chạy tới cuộc họp ngày mai. Lúc nhận ra, chỉ cần cảm nhận nước ấm trên tay, nghe tiếng chén chạm nhau. Không cần trách mình đã đi lạc. <b>Nhận ra chính là đã trở về.</b>"
+        },
+        {
+          title: "Nằm mãi không ngủ được",
+          text: "Nửa đêm, đầu liệt kê đủ thứ chưa làm. Thay vì cố ép mình ngủ, cảm nhận sức nặng của thân trên nệm, để hơi thở ra dài hơn hơi thở vào. Nỗi lo không cần được giải quyết lúc 2 giờ sáng. <b>Nó có thể chờ tới sáng mai.</b>"
+        },
+        {
+          title: "Nghe người thân nói chuyện",
+          text: "Người thân đang kể chuyện, mình gật đầu, nhưng đầu đang ở chỗ khác. Thực tại lúc ấy là gương mặt, là giọng nói của người ấy. <b>Trở về, và nghe trọn một câu họ nói.</b>"
+        },
+        {
+          title: "Đi bộ ra đầu ngõ",
+          text: "Bình thường ta đi trong suy nghĩ, tới nơi mà không nhớ đường. Thử đi bằng bàn chân: cảm nhận từng bước chạm đất, gió trên da, màu của bầu trời. Vẫn là quãng đường cũ, nhưng <b>lần này bạn có mặt</b>."
+        },
+        {
+          title: "Lên kế hoạch có chủ đích",
+          text: "Ngồi xuống 10 phút, viết ra ba việc cần làm cho ngày mai, rồi gấp giấy lại. Đó là một chuyến <b>tàu có vé</b>: chủ động lên, có ga cuối. Xong rồi, trở về với bữa cơm đang ăn."
+        }
+      ],
+      reframes: [
+        ["Mình phải ngừng nghĩ mới sống ở hiện tại được.", "Đang nghĩ thì biết đang nghĩ. Vậy là đang ở hiện tại."],
+        ["Mình lại đi lạc rồi, tệ thật.", "Mình vừa nhận ra mình đi lạc. Mình đã trở về."],
+        ["Phải nghĩ cho xong chuyện này mới yên được.", "Chuyện này có việc gì làm được hôm nay không? Nếu không, để nó đi."]
+      ],
+      tryNow: "Ngay bây giờ, kể tên ba thứ đang thật sự xảy ra: một thứ bạn thấy, một âm thanh bạn nghe, một cảm giác trong thân. Đó là thực tại của bạn lúc này.",
+      quiz: [
+        {
+          q: "Theo bài, sống ở thực tại có nghĩa là gì?",
+          options: [
+            "Không bao giờ nghĩ về tương lai",
+            "Biết cái đang xảy ra lúc này, kể cả biết mình đang nghĩ",
+            "Lúc nào cũng phải thấy bình yên"
+          ],
+          answer: 1,
+          explain: "Thực tại gồm cả ý nghĩ đang có. Biết mình đang nghĩ, ngay lúc đang nghĩ, là đang ở thực tại."
+        },
+        {
+          q: "Đang rửa bát, bạn nhận ra đầu mình đang ở cuộc họp ngày mai. Nên làm gì?",
+          options: [
+            "Trách mình vì lại mất tập trung",
+            "Cảm nhận lại nước ấm trên tay, tiếng chén. Nhận ra là đã trở về",
+            "Cố nghĩ cho xong chuyện cuộc họp rồi mới rửa tiếp"
+          ],
+          answer: 1,
+          explain: "Không cần trách mình. Khoảnh khắc nhận ra mình đi lạc cũng là khoảnh khắc trở về."
+        },
+        {
+          q: "Điều nào cho thấy một suy nghĩ là “tàu có vé”, không phải “tàu chạy vòng”?",
+          options: [
+            "Nó lặp đi lặp lại nhiều lần",
+            "Mình chủ động nghĩ, có điểm dừng, và nó dẫn tới một việc làm được",
+            "Nó làm mình lo hơn"
+          ],
+          answer: 1,
+          explain: "Tàu có vé thì chủ động, có ga cuối, và kết thúc bằng hành động. Tàu chạy vòng thì không có ga cuối."
+        }
+      ]
     }
   ],
 
@@ -321,7 +393,9 @@ window.CONTENT = {
   // input: người đọc tự gõ suy nghĩ của mình rồi để tàu đi (không lưu lại)
   trainJourney: {
     title: "Suy nghĩ là tàu, bạn là trạm",
-    intro: "Dành cho những lúc đầu óc chạy không ngừng. Hành trình này không bắt bạn ngừng nghĩ. Nó chỉ chỉ cho bạn chỗ đứng: không phải trên tàu, mà ở trạm.",
+    intro: "Dành cho những lúc đầu óc chạy không ngừng. Hành trình này không bắt bạn ngừng nghĩ. Nó chỉ cho bạn chỗ đứng: không phải trên tàu, mà ở trạm, ngay lúc này.",
+    // Chấm điểm trước và sau hành trình để người dùng tự thấy thay đổi
+    rate: { question: "Lúc này đầu óc bạn ồn cỡ nào?", low: "yên", high: "rất ồn" },
     steps: [
       {
         text: "Đầu bạn có đang ồn không?\nNếu có, không sao cả.\nỞ đây không ai bắt bạn phải ngừng nghĩ.",
@@ -341,6 +415,10 @@ window.CONTENT = {
         text: "Nhưng bạn không phải là đoàn tàu.\nBạn là trạm.\nTàu đến trạm, tàu rời trạm. Trạm vẫn ở đây."
       },
       {
+        text: "Trạm không ở đâu xa xôi.\nTrạm là lúc này: bàn chân đang chạm sàn, hơi thở đang ra vào, âm thanh đang có quanh bạn.\nTàu nào cũng chạy về ngày mai, hoặc về hôm qua. Chỉ có trạm là ở bây giờ.",
+        pause: { seconds: 15, prompt: "Cảm nhận bàn chân. Nghe một âm thanh. Đây là trạm." }
+      },
+      {
         text: "Thử nhìn một đoàn tàu quen thuộc.\nNó chạy vào trạm, kéo theo một cảm giác thắt lại trong ngực.\nKhông cần nhảy lên. Không cần đẩy nó đi. Chỉ thấy: “à, tàu lo lắng vừa vào trạm.”",
         trains: ["Lỡ mình làm hỏng thì sao?"],
         pause: { seconds: 10, prompt: "Thấy tàu. Không lên tàu." }
@@ -351,10 +429,31 @@ window.CONTENT = {
         pause: { seconds: 10, prompt: "Đoàn tàu nào hay chạy qua trạm của bạn nhất?" }
       },
       {
+        text: "Vì sao ta cứ nhảy lên tàu?\nVì trong lòng có một niềm tin nhỏ: “nghĩ thật kỹ thì mới an toàn.”\nThử hỏi thật lòng: lần trước nghĩ suốt đêm, ngày hôm sau có tốt hơn không? Hay chỉ mệt hơn?",
+        pause: { seconds: 12, prompt: "Nghĩ thêm một giờ nữa có giúp được gì không?" }
+      },
+      {
+        text: "Cũng có lúc ta sợ điều ngược lại: “đầu mình không dừng được, mình mất kiểm soát rồi.”\nNhưng hãy nhìn lại: bạn không làm gì cả, mà tàu vẫn tự rời trạm.\nSuy nghĩ không cần bạn đuổi mới chịu đi.",
+        trains: ["Mình không dừng được"],
+        pause: { seconds: 8, prompt: "Tàu tự đến. Tàu cũng tự đi." }
+      },
+      {
         text: "Có những lúc tàu đến dồn dập, chuyến này nối chuyến kia.\nTrạm đông không có nghĩa là trạm hỏng.\nĐông thì biết là đông. Vậy là đủ.",
         trains: ["Mai phải làm gì?", "Tiền thì sao?", "Họ nghĩ gì về mình?", "Lỡ như…"],
         rush: true,
         pause: { seconds: 10, prompt: "Không cần đếm tàu. Chỉ đứng yên ở trạm." }
+      },
+      {
+        text: "Không phải đoàn tàu nào cũng xấu.\nCó những chuyến tàu có vé: bạn chủ động lên, nó có ga cuối, và đưa bạn tới một việc làm được. Đó là lên kế hoạch.\nCòn tàu chạy vòng thì tự kéo bạn lên, chạy mãi không có ga cuối. Đó là nghĩ quá nhiều.",
+        trains: [
+          { text: "Mai 8 giờ gọi điện hẹn khám", kind: "ticket" },
+          { text: "Lỡ mọi thứ hỏng hết thì sao…", kind: "loop" }
+        ],
+        pause: { seconds: 10, prompt: "Tàu có vé thì có ga cuối. Tàu chạy vòng thì không." }
+      },
+      {
+        text: "Khi một đoàn tàu đến, hỏi nhẹ một câu:\n“Suy nghĩ này có dẫn tới một việc mình làm được trong hôm nay không?”\nNếu có: ghi việc đó ra, rồi bước xuống tàu. Nếu không: để tàu đi.",
+        pause: { seconds: 10, prompt: "Có việc làm được thì ghi ra. Không có thì để tàu đi." }
       },
       {
         text: "Nếu bạn lỡ nhảy lên tàu, và chỉ nhận ra khi đã đi rất xa… không sao cả.\nKhoảnh khắc nhận ra “mình đang ở trên tàu” chính là lúc bạn đã trở về trạm.\nKhông cần trách mình. Chỉ cần bước xuống.",
@@ -367,6 +466,10 @@ window.CONTENT = {
       {
         text: "Bạn vừa nhìn đoàn tàu của chính mình rời trạm.\nNó có thể quay lại. Tàu vẫn hay quay lại.\nMỗi lần nó đến, bạn chỉ cần lại đứng ở trạm mà nhìn.",
         pause: { seconds: 8, prompt: "Không cần tàu biến mất. Chỉ cần đứng đúng chỗ." }
+      },
+      {
+        text: "Sống ở thực tại không có nghĩa là không bao giờ nghĩ về ngày mai.\nNó có nghĩa là: ngay lúc đang nghĩ, biết mình đang nghĩ.\nĐang rửa bát thì biết đang rửa bát. Đang lo thì biết đang lo. Có mặt với cái đang có.",
+        pause: { seconds: 12, prompt: "Ngay lúc này, điều gì đang thật sự xảy ra?" }
       },
       {
         text: "Hãy để ý: suốt hành trình này, đã có bao nhiêu đoàn tàu đến rồi đi?\nKhông đoàn tàu nào ở lại mãi.\nCòn trạm, nơi thấy tàu đến và tàu đi, chưa hề rời chỗ.",
@@ -382,7 +485,26 @@ window.CONTENT = {
         text: "Tàu đến. Tàu đi. Trạm vẫn ở đây."
       }
     ],
-    outro: "Khi đầu óc lại ồn, hỏi nhẹ: “Mình đang đứng ở trạm, hay đang ngồi trên tàu?” Nếu suy nghĩ dồn dập làm bạn mất ngủ, hoảng sợ hay thấy không chịu nổi, hãy làm bài Neo vào thân, nói chuyện với một người bạn tin, hoặc bấm Cần giúp ngay."
+    outro: "Khi đầu óc lại ồn, hỏi nhẹ: “Mình đang đứng ở trạm, hay đang ngồi trên tàu?” Các bài dưới đây giúp bạn mang trạm theo vào từng ngày. Nếu suy nghĩ dồn dập làm bạn mất ngủ kéo dài, hoảng sợ hay thấy không chịu nổi, hãy nói chuyện với một người bạn tin, gặp chuyên gia, hoặc bấm Cần giúp ngay."
+  },
+
+  // Bài "Trạm 1 phút": dùng ngay lúc đang nghĩ quá nhiều, kể cả nửa đêm
+  oneMinute: [
+    { door: "Thấy tàu", text: "Gọi tên đoàn tàu đang chạy, thầm thôi: “đang lo về…”, “đang nghĩ về…”. Chỉ cần gọi tên, không cần giải quyết." },
+    { door: "Không lên tàu", text: "Thở ra thật dài, dài hơn hơi thở vào. Để đoàn tàu đứng đó. Bạn không cần đi theo nó." },
+    { door: "Đứng ở trạm", text: "Cảm nhận bàn chân, hoặc lưng chạm nệm. Nghe ba âm thanh quanh bạn. Đây là lúc này. Đây là trạm." },
+    { door: "Một câu hỏi", text: "Suy nghĩ này có dẫn tới một việc làm được hôm nay không? Có thì ghi ra. Không thì để tàu đi, hoặc cất vào “Hẹn giờ cho nỗi lo”." }
+  ],
+
+  // Hẹn giờ cho nỗi lo (trì hoãn nỗi lo): cất nỗi lo vào hộp, hẹn một giờ trong ngày để xem lại
+  worry: {
+    intro: "Khi một nỗi lo đến, bạn không cần nghĩ về nó ngay. Ghi nó vào hộp, rồi hẹn một khoảng 15 phút trong ngày để nghĩ cho đàng hoàng. Đến giờ hẹn, bạn sẽ thấy nhiều nỗi lo đã tự đi rồi.",
+    how: [
+      "Chọn một giờ cố định mỗi ngày, nên vào buổi chiều, đừng sát giờ ngủ.",
+      "Khi nỗi lo đến ngoài giờ hẹn: ghi một dòng vào hộp, rồi quay về việc đang làm.",
+      "Đến giờ hẹn: mở hộp. Nỗi lo nào vẫn còn quan trọng thì tìm một việc làm được. Nỗi lo nào đã tự đi thì đánh dấu.",
+      "Hết 15 phút thì đóng hộp lại, kể cả khi chưa nghĩ xong."
+    ]
   },
 
   // Các nhãn trong bài "Bầu trời"

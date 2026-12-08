@@ -30,6 +30,9 @@
     play: '<path d="M7 4.5v15l12-7.5z"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
     train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14M9.5 6.5h5"/><circle cx="9" cy="13.5" r=".6"/><circle cx="15" cy="13.5" r=".6"/><path d="m8 21 1.5-4M16 21l-1.5-4"/>',
+    ticket: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v2M15 11v2M15 15v2"/>',
+    loop: '<path d="M17 2.5 20 5.5l-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5 4 18.5l3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/>',
+    box: '<path d="M3 8 12 3l9 5v8l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
   };
   const icon = (name, cls = "") =>
@@ -119,7 +122,12 @@
   // ---------- Danh sách hành trình ----------
   const JOURNEYS = [
     { id: "hanh-trinh", key: "journey", icon: "sparkle", art: "rings", minutes: 10, ...C.journey },
-    { id: "tram-tau", key: "journey-tram-tau", icon: "train", art: "train", minutes: 8, ...C.trainJourney }
+    { id: "tram-tau", key: "journey-tram-tau", icon: "train", art: "train", minutes: 12, ...C.trainJourney,
+      links: [
+        { href: "#tram-1-phut", icon: "train", label: "Trạm 1 phút", primary: true },
+        { href: "#hen-gio-lo", icon: "box", label: "Hẹn giờ cho nỗi lo" },
+        { href: "#doc-7", icon: "book", label: "Đọc: Sống ở thực tại" }
+      ] }
   ];
 
   const ART = {
@@ -245,7 +253,7 @@
     const total = C.lessons.length;
     render(`
       <div class="eyebrow">${icon("book", "icon-sm")} Đọc hiểu</div>
-      <h1>Sáu bài, đọc chậm theo thứ tự</h1>
+      <h1>${C.lessons.length} bài, đọc chậm theo thứ tự</h1>
       <p class="lead" style="margin-top:12px">Mỗi bài có một việc nhỏ để thử, và vài câu hỏi để tự kiểm tra xem mình đã hiểu chưa.</p>
       <div class="progress" style="margin-top:24px" role="progressbar" aria-label="Tiến độ đọc" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${read.length}">
         <span style="width:${(read.length / total) * 100}%"></span>
@@ -385,7 +393,11 @@
       { href: "#sau-cua", icon: "doors", tone: "", title: "Sáu cửa", time: "Khoảng 5 phút",
         text: "Đi lần lượt qua mắt, tai, mũi, lưỡi, thân, ý. Thấy mọi thứ đến rồi đi." },
       { href: "#neo", icon: "anchor", tone: "green", title: "Neo vào thân", time: "2–3 phút",
-        text: "Dành cho lúc quá nặng nề. Đưa sự chú ý về với thân và xung quanh." }
+        text: "Dành cho lúc quá nặng nề. Đưa sự chú ý về với thân và xung quanh." },
+      { href: "#tram-1-phut", icon: "train", tone: "", title: "Trạm 1 phút", time: "1 phút",
+        text: "Khi đầu óc chạy không ngừng, kể cả nửa đêm. Thấy tàu, không lên tàu, trở về trạm." },
+      { href: "#hen-gio-lo", icon: "box", tone: "green", title: "Hẹn giờ cho nỗi lo", time: "Mỗi ngày",
+        text: "Cất nỗi lo vào hộp, hẹn 15 phút trong ngày để lo. Nhiều nỗi lo sẽ tự đi trước giờ hẹn." }
     ];
     render(`
       <div class="eyebrow">${icon("cloud", "icon-sm")} Thực hành</div>
@@ -470,9 +482,9 @@
     });
   }
 
-  function viewSixDoors() {
-    const steps = C.sixDoors;
-    const STEP_SECONDS = 40;
+  function timedSession(cfg) {
+    const steps = cfg.steps;
+    const STEP_SECONDS = cfg.seconds;
     let i = -1, left = 0, timer = null, paused = false;
 
     render(`
@@ -482,9 +494,9 @@
 
     function intro() {
       box.innerHTML = `
-        <div class="breath" aria-hidden="true">${icon("doors", "icon-lg")}</div>
-        <h1 class="session-title">Sáu cửa</h1>
-        <p class="session-text">Ngồi hoặc nằm thoải mái. Bạn sẽ đi qua từng cửa giác quan, mỗi cửa khoảng ${STEP_SECONDS} giây. Không có đúng hay sai. Chỉ cần biết.</p>
+        <div class="breath" aria-hidden="true">${icon(cfg.icon, "icon-lg")}</div>
+        <h1 class="session-title">${esc(cfg.title)}</h1>
+        <p class="session-text">${esc(cfg.intro)}</p>
         <div class="btn-row"><button class="btn" id="start">${icon("play")} Bắt đầu</button></div>`;
       $("#start").addEventListener("click", () => go(0));
     }
@@ -505,28 +517,28 @@
         box.innerHTML = `
           <div class="breath" aria-hidden="true">${icon("check", "icon-lg")}</div>
           <h2 class="session-title">Xong rồi</h2>
-          <p class="session-text">Mọi thứ qua sáu cửa đều đã đến và đi. Việc biết thì vẫn ở đây, ngay lúc này.</p>
+          <p class="session-text">${esc(cfg.finishText)}</p>
           <div class="btn-row">
             <button class="btn btn-secondary" id="again">Làm lại</button>
-            <a class="btn" href="#nhat-ky">Ghi vào nhật ký ${icon("arrowRight")}</a>
+            ${cfg.finishLinks.map((l) => `<a class="btn" href="${l.href}">${esc(l.label)} ${icon("arrowRight")}</a>`).join("")}
           </div>`;
         $("#again").addEventListener("click", () => go(0));
         $("#again").focus();
         return;
       }
-      const s = steps[i];
+      const st = steps[i];
       left = STEP_SECONDS;
       box.innerHTML = `
         <div class="dots" aria-hidden="true">${steps.map((_, k) => `<span class="${k === i ? "on" : k < i ? "past" : ""}"></span>`).join("")}</div>
         <div class="breath" id="breath" aria-hidden="true"></div>
-        <div class="session-step">Cửa ${i + 1}/${steps.length}</div>
-        <h2 class="session-title">${esc(s.door)}</h2>
-        <p class="session-text">${esc(s.text)}</p>
-        <div class="progress" role="progressbar" aria-label="Thời gian ở cửa này" aria-valuemin="0" aria-valuemax="100"><span id="bar" style="width:0"></span></div>
+        <div class="session-step">${esc(cfg.unit)} ${i + 1}/${steps.length}</div>
+        <h2 class="session-title">${esc(st.door)}</h2>
+        <p class="session-text">${esc(st.text)}</p>
+        <div class="progress" role="progressbar" aria-label="Thời gian ở bước này" aria-valuemin="0" aria-valuemax="100"><span id="bar" style="width:0"></span></div>
         <div class="time-left" id="timeLeft">còn ${left} giây</div>
         <div class="btn-row">
           <button class="btn btn-ghost" id="pause">${icon("pause")} Tạm dừng</button>
-          <button class="btn btn-secondary" id="skip">Sang cửa tiếp ${icon("arrowRight")}</button>
+          <button class="btn btn-secondary" id="skip">${esc(cfg.nextLabel)} ${icon("arrowRight")}</button>
         </div>`;
       $("#skip").addEventListener("click", () => go(i + 1));
       $("#pause").addEventListener("click", (e) => {
@@ -539,6 +551,191 @@
 
     intro();
     onLeave(() => clearInterval(timer));
+  }
+
+  function viewSixDoors() {
+    timedSession({
+      title: "Sáu cửa", icon: "doors", unit: "Cửa", nextLabel: "Sang cửa tiếp",
+      steps: C.sixDoors, seconds: 40,
+      intro: "Ngồi hoặc nằm thoải mái. Bạn sẽ đi qua từng cửa giác quan, mỗi cửa khoảng 40 giây. Không có đúng hay sai. Chỉ cần biết.",
+      finishText: "Mọi thứ qua sáu cửa đều đã đến và đi. Việc biết thì vẫn ở đây, ngay lúc này.",
+      finishLinks: [{ href: "#nhat-ky", label: "Ghi vào nhật ký" }]
+    });
+  }
+
+  function viewOneMinute() {
+    timedSession({
+      title: "Trạm 1 phút", icon: "train", unit: "Bước", nextLabel: "Bước tiếp",
+      steps: C.oneMinute, seconds: 15,
+      intro: "Dùng ngay lúc đầu óc đang chạy, kể cả khi nằm không ngủ được. Bốn bước, mỗi bước 15 giây. Bạn không cần dừng suy nghĩ, chỉ cần trở về trạm.",
+      finishText: "Bạn vừa trở về trạm. Tàu có thể còn chạy, nhưng bạn không còn ở trên tàu. Làm lại bất cứ khi nào cần, bao nhiêu lần cũng được.",
+      finishLinks: [{ href: "#hen-gio-lo", label: "Cất nỗi lo vào hộp" }]
+    });
+  }
+
+  // ---------- Hẹn giờ cho nỗi lo ----------
+  function viewWorry() {
+    const W = C.worry;
+    const settings = store.get("worrySettings", { time: "17:00", minutes: 15 });
+    const items = store.get("worries", []);
+    let reviewEarly = false;
+
+    const windowInfo = () => {
+      const now = new Date();
+      const [hh, mm] = settings.time.split(":").map(Number);
+      const start = new Date(now); start.setHours(hh, mm, 0, 0);
+      const end = new Date(start.getTime() + settings.minutes * 60000);
+      if (now >= start && now < end) return { inWindow: true, minsLeft: Math.ceil((end - now) / 60000) };
+      const next = now < start ? start : new Date(start.getTime() + 86400000);
+      return { inWindow: false, next, untilMs: next - now };
+    };
+
+    const save = () => store.set("worries", items);
+
+    function draw() {
+      const w = windowInfo();
+      const review = w.inWindow || reviewEarly;
+      const waiting = items.filter((x) => x.status === "waiting");
+      const done = items.filter((x) => x.status !== "waiting");
+      const goneCount = done.filter((x) => x.status === "gone").length;
+
+      const waitingHtml = (x) => `
+        <li class="card entry" data-id="${x.id}">
+          <span class="entry-dot" aria-hidden="true"></span>
+          <div class="entry-body">
+            <div class="entry-text">${esc(x.text)}</div>
+            <div class="entry-when">Cất vào lúc ${fmtTime(x.at)}</div>
+            ${review ? `
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn btn-secondary" data-gone="${x.id}">${icon("check")} Đã tự đi</button>
+                <button class="btn btn-ghost" data-still="${x.id}">Vẫn còn quan trọng</button>
+              </div>
+              <form class="inline-form w-action" data-actform="${x.id}" hidden style="margin-top:12px">
+                <label class="visually-hidden" for="act-${x.id}">Một việc làm được</label>
+                <input id="act-${x.id}" type="text" maxlength="120" placeholder="Một việc nhỏ làm được, vd: tối nay gọi cho chị" autocomplete="off">
+                <button class="btn" type="submit">Lưu việc này</button>
+              </form>` : ""}
+          </div>
+        </li>`;
+
+      const doneHtml = (x) => `
+        <li class="card entry gone">
+          <span class="entry-dot" aria-hidden="true"></span>
+          <div class="entry-body">
+            <div class="entry-text">${esc(x.text)}</div>
+            ${x.status === "action"
+              ? `<div class="w-act">${icon("ticket", "icon-sm")} Việc làm được: ${esc(x.action)}</div>`
+              : `<div class="entry-when">Đã tự đi trước giờ hẹn</div>`}
+          </div>
+          <button class="icon-btn" data-del="${x.id}" aria-label="Xóa mục này">${icon("trash")}</button>
+        </li>`;
+
+      render(`
+        <a class="back-link" href="#thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
+        <div class="eyebrow">${icon("box", "icon-sm")} Hẹn giờ cho nỗi lo</div>
+        <h1>Cất nỗi lo vào hộp, hẹn giờ để lo</h1>
+        <p class="lead" style="margin-top:12px">${esc(W.intro)}</p>
+
+        <div class="card w-status ${w.inWindow ? "open" : ""}" style="margin-top:24px">
+          <div class="w-status-main" id="wStatus">
+            ${w.inWindow
+              ? `<b>Đang là giờ lo của bạn.</b> Còn ${w.minsLeft} phút. Mở hộp ra, xem từng nỗi lo một.`
+              : `Giờ lo tiếp theo: <b>${settings.time}</b>, còn ${fmtDuration(w.untilMs)}.`}
+          </div>
+          <div class="w-settings">
+            <label for="wTime">Giờ hẹn mỗi ngày</label>
+            <input id="wTime" type="time" value="${settings.time}">
+            <label for="wMin">Kéo dài</label>
+            <select id="wMin">${[10, 15, 20, 30].map((m) => `<option value="${m}" ${m === settings.minutes ? "selected" : ""}>${m} phút</option>`).join("")}</select>
+          </div>
+          <p class="muted" style="margin:8px 0 0;font-size:.88rem">Ứng dụng chưa tự nhắc được. Hãy đặt báo thức trên điện thoại cho giờ hẹn này.</p>
+        </div>
+
+        <form class="card" id="wForm" style="margin-top:16px">
+          <label class="field-label" for="wText">Nỗi lo vừa đến</label>
+          <div class="inline-form">
+            <input id="wText" type="text" maxlength="140" placeholder="vd: lỡ mai sếp không hài lòng" autocomplete="off">
+            <button class="btn" type="submit">${icon("box")} Cất vào hộp</button>
+          </div>
+          <p class="field-help" id="wSaved" role="status"></p>
+        </form>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>Trong hộp (${waiting.length})</h2>
+            ${!review && waiting.length ? `<button class="btn btn-ghost" id="wEarly">Mở hộp sớm</button>` : ""}
+          </div>
+          ${review && !w.inWindow ? `<p class="muted">Bạn đang mở hộp sớm. Tốt nhất là chờ tới giờ hẹn, nhưng bạn tự quyết.</p>` : ""}
+          ${waiting.length ? `<ul class="entries">${waiting.slice().reverse().map(waitingHtml).join("")}</ul>`
+            : `<p class="muted">Hộp đang trống.</p>`}
+        </section>
+
+        ${done.length ? `
+          <section class="section">
+            <h2>Đã xem lại</h2>
+            <p class="muted" style="margin:6px 0 16px">${goneCount} nỗi lo đã tự đi trước giờ hẹn. ${done.length - goneCount} nỗi lo đã thành một việc làm được.</p>
+            <ul class="entries">${done.slice().reverse().map(doneHtml).join("")}</ul>
+          </section>` : ""}
+
+        <details class="card w-how" style="margin-top:32px">
+          <summary>Cách dùng</summary>
+          <ol>${W.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
+        </details>`);
+
+      $("#wTime").addEventListener("change", (e) => { if (e.target.value) { settings.time = e.target.value; store.set("worrySettings", settings); draw(); } });
+      $("#wMin").addEventListener("change", (e) => { settings.minutes = +e.target.value; store.set("worrySettings", settings); draw(); });
+      $("#wForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = $("#wText").value.trim();
+        if (!v) { $("#wText").focus(); return; }
+        items.push({ id: Date.now().toString(36), text: v, at: Date.now(), status: "waiting" });
+        save();
+        draw();
+        const info = windowInfo();
+        $("#wSaved").textContent = info.inWindow
+          ? "Đã cất vào hộp. Đang là giờ lo, bạn có thể xem nó ngay bên dưới."
+          : `Đã cất vào hộp. Hẹn gặp lại lúc ${settings.time}. Giờ quay về việc đang làm nhé.`;
+        $("#wText").focus();
+      });
+      if ($("#wEarly")) $("#wEarly").addEventListener("click", () => { reviewEarly = true; draw(); });
+      $$("[data-gone]").forEach((b) => b.addEventListener("click", () => {
+        const x = items.find((y) => y.id === b.dataset.gone);
+        if (x) { x.status = "gone"; x.closedAt = Date.now(); save(); draw(); }
+      }));
+      $$("[data-still]").forEach((b) => b.addEventListener("click", () => {
+        const f = $(`[data-actform="${b.dataset.still}"]`);
+        f.hidden = false; f.querySelector("input").focus();
+      }));
+      $$("[data-actform]").forEach((f) => f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = f.querySelector("input").value.trim();
+        if (!v) { f.querySelector("input").focus(); return; }
+        const x = items.find((y) => y.id === f.dataset.actform);
+        if (x) { x.status = "action"; x.action = v; x.closedAt = Date.now(); save(); draw(); }
+      }));
+      $$("[data-del]").forEach((b) => b.addEventListener("click", () => {
+        if (b.dataset.armed !== "1") {
+          b.dataset.armed = "1"; b.classList.add("armed");
+          b.setAttribute("aria-label", "Bấm lần nữa để xóa");
+          b.innerHTML = `<span style="font-size:.8rem;font-weight:700">Xóa?</span>`;
+          return;
+        }
+        const k = items.findIndex((y) => y.id === b.dataset.del);
+        if (k >= 0) { items.splice(k, 1); save(); draw(); }
+      }));
+    }
+
+    let lastIn = windowInfo().inWindow;
+    const t = setInterval(() => {
+      const w = windowInfo();
+      if (w.inWindow !== lastIn) { lastIn = w.inWindow; if (!document.activeElement || document.activeElement.tagName !== "INPUT") draw(); return; }
+      const el = $("#wStatus");
+      if (el) el.innerHTML = w.inWindow
+        ? `<b>Đang là giờ lo của bạn.</b> Còn ${w.minsLeft} phút. Mở hộp ra, xem từng nỗi lo một.`
+        : `Giờ lo tiếp theo: <b>${settings.time}</b>, còn ${fmtDuration(w.untilMs)}.`;
+    }, 30000);
+    onLeave(() => clearInterval(t));
+    draw();
   }
 
   function viewGrounding() {
@@ -691,13 +888,32 @@
     { key: "fast", label: "Vừa", ms: 210 }
   ];
 
+  const rateHtml = (R, id, value) => `
+    <div class="j-rate">
+      <label class="field-label" for="${id}">${esc(R.question)}</label>
+      <div class="range-row">
+        <input id="${id}" type="range" min="1" max="10" value="${value}">
+        <output class="range-value" id="${id}Val" for="${id}">${value}/10</output>
+      </div>
+      <div class="range-scale" aria-hidden="true"><span>${esc(R.low)}</span><span>${esc(R.high)}</span></div>
+    </div>`;
+  const wireRate = (id) => {
+    const el = $("#" + id);
+    el.addEventListener("input", () => ($("#" + id + "Val").textContent = el.value + "/10"));
+    return el;
+  };
+
   function playTrains(rail, labels, rush) {
     if (!rail) return;
-    labels.forEach((t, k) => {
+    labels.forEach((item, k) => {
+      const t = typeof item === "string" ? item : item.text;
+      const kind = typeof item === "string" ? "" : item.kind || "";
       const tr = document.createElement("div");
-      tr.className = "train" + (rush ? " rush" : "");
-      tr.innerHTML = `<span class="loco">${icon("train", "icon-sm")}</span><span class="car">${esc(t)}</span>`;
-      tr.style.animationDelay = (k * (rush ? 1.7 : 0)) + "s";
+      tr.className = "train" + (rush ? " rush" : "") + (kind ? " " + kind : "");
+      const tag = kind === "ticket" ? `<span class="car-tag">${icon("ticket", "icon-sm")} có vé</span>`
+        : kind === "loop" ? `<span class="car-tag">${icon("loop", "icon-sm")} chạy vòng</span>` : "";
+      tr.innerHTML = `<span class="loco">${icon("train", "icon-sm")}</span><span class="car">${tag}${esc(t)}</span>`;
+      tr.style.animationDelay = (k * (rush ? 1.7 : kind ? 4.2 : 0)) + "s";
       tr.addEventListener("animationend", () => tr.remove());
       rail.appendChild(tr);
     });
@@ -710,6 +926,7 @@
     let timers = [];
     let revealed = false;
     let revealAll = () => {};
+    let beforeScore = null;
 
     const clearTimers = () => { timers.forEach(clearTimeout); timers.forEach(clearInterval); timers = []; };
     onLeave(clearTimers);
@@ -738,6 +955,7 @@
               <span class="muted">Tốc độ chữ:</span>
               ${SPEEDS.map((sp) => `<button type="button" class="chip" data-speed="${sp.key}" aria-pressed="${sp.key === speedKey}">${sp.label}</button>`).join("")}
             </div>
+            ${J.rate ? rateHtml(J.rate, "jBefore", 5) : ""}
             <ul class="j-tips">
               <li>Bấm vào chữ, hoặc nhấn phím cách, để hiện ngay cả đoạn.</li>
               <li>Mũi tên phải hoặc Enter để đi tiếp, mũi tên trái để quay lại.</li>
@@ -752,7 +970,11 @@
         store.set("journeySpeed", speedKey);
         $$("[data-speed]", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       }));
-      $("#jStart").addEventListener("click", () => go(0));
+      const before = J.rate ? wireRate("jBefore") : null;
+      $("#jStart").addEventListener("click", () => {
+        if (before) beforeScore = +before.value;
+        go(0);
+      });
       $("#jStart").focus({ preventScroll: true });
     }
 
@@ -775,7 +997,7 @@
         </div>
         <div class="j-stage" id="jStage">
           <div class="j-inner">
-            <p class="visually-hidden" aria-live="polite">${esc(st.text.replace(/\n/g, " "))}${st.trains ? " Đoàn tàu đi qua: " + esc(st.trains.join("; ")) : ""}</p>
+            <p class="visually-hidden" aria-live="polite">${esc(st.text.replace(/\n/g, " "))}${st.trains ? " Đoàn tàu đi qua: " + esc(st.trains.map((t) => typeof t === "string" ? t : t.text + (t.kind === "ticket" ? " (tàu có vé)" : t.kind === "loop" ? " (tàu chạy vòng)" : "")).join("; ")) : ""}</p>
             <div class="j-text j-${mode}" id="jText" aria-hidden="true">${wordsHtml(st.text)}</div>
             ${st.trains || st.input ? `<div class="rail" id="jRail" aria-hidden="true"><span class="rail-station">${icon("train", "icon-sm")} Trạm của bạn</span></div>` : ""}
             ${st.input ? `
@@ -884,15 +1106,47 @@
           <div class="j-inner" style="text-align:center">
             <div class="breath" aria-hidden="true">${icon("check", "icon-lg")}</div>
             <h1 class="j-title">Bạn đã đi hết hành trình</h1>
+            ${J.rate && beforeScore !== null ? `
+              <div class="card j-after" id="jAfterBox">
+                ${rateHtml(J.rate, "jAfter", beforeScore)}
+                <button class="btn" id="jSaveRate">${icon("check")} Xem thay đổi</button>
+              </div>` : ""}
             <p class="j-lead">${esc(J.outro)}</p>
             <div class="btn-row" style="justify-content:center">
-              <a class="btn" href="#nhat-ky">${icon("journal")} Ghi lại điều vừa thấy</a>
-              <button class="btn btn-secondary" id="jAgain">Đi lại</button>
-              <a class="btn btn-ghost" href="#neo">${icon("anchor")} Neo vào thân</a>
+              ${(J.links || [
+                { href: "#nhat-ky", icon: "journal", label: "Ghi lại điều vừa thấy", primary: true },
+                { href: "#neo", icon: "anchor", label: "Neo vào thân" }
+              ]).map((l) => `<a class="btn ${l.primary ? "" : "btn-secondary"}" href="${l.href}">${icon(l.icon)} ${esc(l.label)}</a>`).join("")}
+              <button class="btn btn-ghost" id="jAgain">Đi lại</button>
             </div>
           </div>
         </div>`;
-      $("#jAgain").addEventListener("click", () => go(0));
+      $("#jAgain").addEventListener("click", () => intro());
+      if ($("#jSaveRate")) {
+        const after = wireRate("jAfter");
+        $("#jSaveRate").addEventListener("click", () => {
+          const a = +after.value, b = beforeScore, d = b - a;
+          const r = store.get(J.key, { done: 0 });
+          r.ratings = (r.ratings || []).concat([{ before: b, after: a, at: Date.now() }]).slice(-60);
+          store.set(J.key, r);
+          const avg = r.ratings.length > 1
+            ? (r.ratings.reduce((sum, x) => sum + (x.before - x.after), 0) / r.ratings.length).toFixed(1) : null;
+          $("#jAfterBox").innerHTML = `
+            <div class="j-compare" role="status">
+              <div><span class="stat-num">${b}</span><span class="stat-label">trước</span></div>
+              <span aria-hidden="true">${icon("arrowRight")}</span>
+              <div><span class="stat-num" style="color:var(--color-accent)">${a}</span><span class="stat-label">sau</span></div>
+            </div>
+            <p style="margin:12px 0 0">${d > 0
+              ? `Đầu óc đã lắng xuống ${d} bậc. Bạn vừa tự thấy: đứng ở trạm thì tàu tự đi.`
+              : d === 0
+                ? "Tàu vẫn đông như lúc đầu. Không sao cả. Việc bạn đã đứng ở trạm suốt hành trình mới là điều quan trọng."
+                : "Hôm nay tàu đông hơn. Không sao cả. Hãy thử bài Neo vào thân, hoặc nói chuyện với một người bạn tin."}</p>
+            ${avg !== null ? `<p class="muted" style="margin:8px 0 0;font-size:.92rem">Qua ${r.ratings.length} lần đi, trung bình đầu óc lắng xuống ${avg} bậc mỗi lần.</p>` : ""}
+            ${a >= 9 ? `<p style="margin:8px 0 0"><button class="btn btn-secondary" id="jHelp">${icon("lifebuoy")} Mở Cần giúp ngay</button></p>` : ""}`;
+          if ($("#jHelp")) $("#jHelp").addEventListener("click", openHelp);
+        });
+      }
     }
 
     const onKey = (e) => {
@@ -918,7 +1172,7 @@
     document.body.classList.remove("immersive");
 
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")).replace(/\//g, "-");
-    const practice = ["bau-troi", "sau-cua", "neo"];
+    const practice = ["bau-troi", "sau-cua", "neo", "tram-1-phut", "hen-gio-lo"];
     const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : JOURNEYS.some((j) => j.id === h) ? "" : h;
 
     $$("[data-nav]").forEach((a) => {
@@ -932,6 +1186,8 @@
     else if (h === "bau-troi") viewSky();
     else if (h === "sau-cua") viewSixDoors();
     else if (h === "neo") viewGrounding();
+    else if (h === "tram-1-phut") viewOneMinute();
+    else if (h === "hen-gio-lo") viewWorry();
     else if (h === "nhat-ky") viewJournal();
     else if (JOURNEYS.some((j) => j.id === h)) viewJourney(JOURNEYS.find((j) => j.id === h));
     else viewHome();

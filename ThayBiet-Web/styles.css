@@ -303,7 +303,7 @@ main:focus, main:focus-visible { outline: none; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
 
 .back-link {
-  display: inline-flex; align-items: center; gap: var(--space-1);
+  display: flex; width: fit-content; align-items: center; gap: var(--space-1);
   min-height: 44px; margin-bottom: var(--space-3);
   color: var(--color-muted-foreground); text-decoration: none; font-weight: 600;
 }
@@ -812,6 +812,37 @@ dialog[open] { animation: dialogIn 220ms var(--ease); }
   .train, .train.rush { transform: translateX(-50%); animation: trainFade 4s linear forwards !important; animation-duration: 4s !important; }
   @keyframes trainFade { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* ---------- Tàu có vé / chạy vòng, chấm điểm, hẹn giờ lo ---------- */
+.car-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin-right: 10px;
+  padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700;
+}
+.train.ticket .car { border-color: var(--color-accent); }
+.train.ticket .loco { background: var(--color-accent); }
+.train.ticket .car-tag { background: var(--color-accent-soft); color: var(--color-accent); }
+.train.loop .car { border-style: dashed; }
+.train.loop .car-tag { background: var(--color-primary-soft); color: var(--color-primary); }
+
+.j-rate { text-align: left; max-width: 420px; margin: 0 auto var(--space-5); }
+.j-after { max-width: 480px; margin: 0 auto var(--space-5); text-align: left; }
+.j-after .j-rate { margin-bottom: var(--space-4); }
+.j-compare { display: flex; align-items: center; justify-content: center; gap: var(--space-5); text-align: center; }
+.j-compare .stat-label { display: block; }
+
+select, input[type="time"] {
+  min-height: 44px; padding: 0 var(--space-3);
+  font: inherit; color: var(--color-foreground);
+  background: var(--color-card); border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+}
+.w-status.open { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.w-status-main { font-size: 1.05rem; }
+.w-settings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.w-settings label { font-weight: 600; font-size: .92rem; }
+.w-act { display: flex; align-items: center; gap: 6px; color: var(--color-accent); font-weight: 600; font-size: .95rem; margin-top: 2px; }
+.w-how summary { cursor: pointer; font-weight: 700; min-height: 28px; }
+.w-how ol { margin: var(--space-3) 0 0; padding-left: 1.2em; }
+.w-how li { margin: var(--space-2) 0; }
 
 /* ---------- Giảm chuyển động ---------- */
 @media (prefers-reduced-motion: reduce) {

@@ -41,6 +41,10 @@ Web tĩnh (HTML/CSS/JS thuần), không cần cài đặt, mở là chạy, dễ
 5. **Cần giúp ngay**: bảng thông tin khẩn cấp, mở được từ mọi trang.
 6. **Hành trình "Chỉ thẳng cái biết"** (ở trang chủ): 15 chặng đọc chậm, chữ hiện từng chữ một, sau mỗi đoạn có khoảng dừng để tự nghiệm. Đi dần từ chữ trên màn hình, âm thanh, thân, cảm xúc, suy nghĩ, rồi chỉ thẳng vào cái đang biết. Nội dung nằm trong `content.js` (mục `journey`).
 7. **Hành trình "Suy nghĩ là tàu, bạn là trạm"** (ở trang chủ), cho người hay nghĩ quá nhiều: 13 chặng. Đoàn tàu mang suy nghĩ chạy vào trạm, dừng, rồi rời đi; có chặng tàu dồn dập, và chặng người dùng tự gõ suy nghĩ của mình để nhìn nó rời trạm (không lưu lại). Nội dung trong `content.js` (mục `trainJourney`).
+   - Bản 2: 19 chặng, thêm "trạm là lúc này", "vì sao ta cứ nhảy lên tàu", "tàu có vé và tàu chạy vòng", câu tự kiểm tra, và chấm điểm độ ồn của đầu óc trước và sau hành trình (lưu trên máy để xem xu hướng).
+8. **Bài đọc 7 "Sống ở thực tại là gì"**: sống ở thực tại không phải ngừng nghĩ, mà là biết mình đang nghĩ; phân biệt lên kế hoạch có chủ đích với nghĩ vòng vòng.
+9. **Trạm 1 phút** (Thực hành): 4 bước x 15 giây, dùng ngay lúc nghĩ quá nhiều, kể cả nửa đêm.
+10. **Hẹn giờ cho nỗi lo** (Thực hành): cất nỗi lo vào hộp, hẹn 15 phút mỗi ngày để xem lại; đánh dấu nỗi lo đã tự đi hoặc chuyển thành một việc làm được. Chưa có thông báo nhắc (trình xem chặn), người dùng đặt báo thức riêng.
 
 ### Giai đoạn 2: Hoàn thiện web
 - Âm thanh chuông và giọng đọc hướng dẫn (Web Speech API hoặc file ghi âm).
