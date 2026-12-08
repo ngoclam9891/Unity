@@ -82,10 +82,10 @@
 
   // ---------- Điều hướng ----------
   const NAV = [
-    { key: "", href: "#/", label: "Trang chủ", icon: "home" },
-    { key: "doc", href: "#/doc", label: "Đọc hiểu", icon: "book" },
-    { key: "thuc-hanh", href: "#/thuc-hanh", label: "Thực hành", icon: "cloud" },
-    { key: "nhat-ky", href: "#/nhat-ky", label: "Nhật ký", icon: "journal" }
+    { key: "", href: "#", label: "Trang chủ", icon: "home" },
+    { key: "doc", href: "#doc", label: "Đọc hiểu", icon: "book" },
+    { key: "thuc-hanh", href: "#thuc-hanh", label: "Thực hành", icon: "cloud" },
+    { key: "nhat-ky", href: "#nhat-ky", label: "Nhật ký", icon: "journal" }
   ];
   const navHtml = NAV.map((n) =>
     `<a href="${n.href}" data-nav="${n.key}">${icon(n.icon)}<span>${n.label}</span></a>`).join("");
@@ -131,10 +131,10 @@
         <h1 id="heroTitle">Cảm xúc đến rồi đi. Suy nghĩ đến rồi đi. Cái biết chúng vẫn ở đây.</h1>
         <p class="lead">Một nơi nhỏ, yên tĩnh để tập nhìn lại: đâu là tâm mình, và đâu chỉ là những thứ đi ngang qua tâm.</p>
         <div class="btn-row">
-          <a class="btn" href="${next ? "#/doc/" + next.id : "#/thuc-hanh"}">
+          <a class="btn" href="${next ? "#doc-" + next.id : "#thuc-hanh"}">
             ${next ? (read.length ? "Đọc tiếp bài " + next.id : "Bắt đầu bài đầu tiên") : "Sang phần thực hành"} ${icon("arrowRight")}
           </a>
-          <a class="btn btn-secondary" href="#/thuc-hanh/bau-troi">${icon("cloud")} Thử “Bầu trời”</a>
+          <a class="btn btn-secondary" href="#bau-troi">${icon("cloud")} Thử “Bầu trời”</a>
         </div>
       </section>
 
@@ -159,7 +159,7 @@
       <section class="section" aria-labelledby="journeyTitle">
         <div class="section-head">
           <h2 id="journeyTitle">Hành trình của bạn</h2>
-          <a href="#/doc">Xem tất cả bài</a>
+          <a href="#doc">Xem tất cả bài</a>
         </div>
         <div class="grid grid-2">
           <div class="card">
@@ -185,8 +185,8 @@
 
     $$("[data-mood]").forEach((b) => b.addEventListener("click", () => {
       const m = b.dataset.mood;
-      if (m === "ok") location.hash = next ? "#/doc/" + next.id : "#/doc";
-      else if (m === "heavy") location.hash = "#/thuc-hanh/neo";
+      if (m === "ok") location.hash = next ? "#doc-" + next.id : "#doc";
+      else if (m === "heavy") location.hash = "#neo";
       else openHelp();
     }));
   }
@@ -206,7 +206,7 @@
       <ol class="lesson-list">
         ${C.lessons.map((l) => {
           const done = read.includes(l.id);
-          return `<li><a class="card lesson-item" href="#/doc/${l.id}">
+          return `<li><a class="card lesson-item" href="#doc-${l.id}">
             <span class="lesson-num ${done ? "done" : ""}" aria-hidden="true">${done ? icon("check") : l.id}</span>
             <span>
               <span class="card-title" style="display:block">${esc(l.title)}</span>
@@ -231,7 +231,7 @@
 
     render(`
       <div class="reading-progress" aria-hidden="true"><span id="readBar"></span></div>
-      <a class="back-link" href="#/doc">${icon("arrowLeft", "icon-sm")} Tất cả bài</a>
+      <a class="back-link" href="#doc">${icon("arrowLeft", "icon-sm")} Tất cả bài</a>
       <article class="article">
         <div class="eyebrow">Bài ${l.id}/${C.lessons.length} · ${readMinutes(l)} phút đọc</div>
         <h1>${esc(l.title)}</h1>
@@ -263,9 +263,9 @@
       </section>
 
       <nav class="pager" aria-label="Chuyển bài">
-        ${prev ? `<a class="btn btn-secondary" href="#/doc/${prev.id}">${icon("arrowLeft")} Bài trước</a>` : "<span></span>"}
-        ${next ? `<a class="btn" href="#/doc/${next.id}">Bài tiếp ${icon("arrowRight")}</a>`
-               : `<a class="btn" href="#/thuc-hanh">Sang thực hành ${icon("arrowRight")}</a>`}
+        ${prev ? `<a class="btn btn-secondary" href="#doc-${prev.id}">${icon("arrowLeft")} Bài trước</a>` : "<span></span>"}
+        ${next ? `<a class="btn" href="#doc-${next.id}">Bài tiếp ${icon("arrowRight")}</a>`
+               : `<a class="btn" href="#thuc-hanh">Sang thực hành ${icon("arrowRight")}</a>`}
       </nav>`, { reading: true });
 
     // Thanh tiến độ đọc
@@ -312,11 +312,11 @@
   // ---------- Thực hành ----------
   function viewPracticeHub() {
     const items = [
-      { href: "#/thuc-hanh/bau-troi", icon: "cloud", tone: "", title: "Bầu trời", time: "Tùy ý",
+      { href: "#bau-troi", icon: "cloud", tone: "", title: "Bầu trời", time: "Tùy ý",
         text: "Bấm vào thứ đang xuất hiện. Nhìn nó trôi qua như mây. Bầu trời vẫn còn đó." },
-      { href: "#/thuc-hanh/sau-cua", icon: "doors", tone: "", title: "Sáu cửa", time: "Khoảng 5 phút",
+      { href: "#sau-cua", icon: "doors", tone: "", title: "Sáu cửa", time: "Khoảng 5 phút",
         text: "Đi lần lượt qua mắt, tai, mũi, lưỡi, thân, ý. Thấy mọi thứ đến rồi đi." },
-      { href: "#/thuc-hanh/neo", icon: "anchor", tone: "green", title: "Neo vào thân", time: "2–3 phút",
+      { href: "#neo", icon: "anchor", tone: "green", title: "Neo vào thân", time: "2–3 phút",
         text: "Dành cho lúc quá nặng nề. Đưa sự chú ý về với thân và xung quanh." }
     ];
     render(`
@@ -339,7 +339,7 @@
     let came = 0, gone = 0;
 
     render(`
-      <a class="back-link" href="#/thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
+      <a class="back-link" href="#thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
       <h1>Bầu trời</h1>
       <p class="lead" style="margin-top:12px">Ngồi yên. Khi để ý thấy điều gì xuất hiện, bấm vào tên của nó, rồi nhìn nó trôi đi. Không cần giữ, không cần đẩy.</p>
 
@@ -408,7 +408,7 @@
     let i = -1, left = 0, timer = null, paused = false;
 
     render(`
-      <a class="back-link" href="#/thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
+      <a class="back-link" href="#thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
       <div class="card session" id="door" aria-live="polite"></div>`);
     const box = $("#door");
 
@@ -440,7 +440,7 @@
           <p class="session-text">Mọi thứ qua sáu cửa đều đã đến và đi. Việc biết thì vẫn ở đây, ngay lúc này.</p>
           <div class="btn-row">
             <button class="btn btn-secondary" id="again">Làm lại</button>
-            <a class="btn" href="#/nhat-ky">Ghi vào nhật ký ${icon("arrowRight")}</a>
+            <a class="btn" href="#nhat-ky">Ghi vào nhật ký ${icon("arrowRight")}</a>
           </div>`;
         $("#again").addEventListener("click", () => go(0));
         $("#again").focus();
@@ -477,7 +477,7 @@
     const steps = C.grounding;
     let i = 0;
     render(`
-      <a class="back-link" href="#/thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
+      <a class="back-link" href="#thuc-hanh">${icon("arrowLeft", "icon-sm")} Thực hành</a>
       <div class="card session" aria-live="polite">
         <div class="dots" id="gDots" aria-hidden="true"></div>
         <div class="breath" aria-hidden="true">${icon("anchor", "icon-lg")}</div>
@@ -603,7 +603,14 @@
       if (e) { e.goneAt = Date.now(); store.set("journal", entries); viewJournal(); }
     }));
     $$("[data-del]").forEach((b) => b.addEventListener("click", () => {
-      if (!confirm("Xóa ghi chép này?")) return;
+      if (b.dataset.armed !== "1") {
+        b.dataset.armed = "1";
+        b.classList.add("armed");
+        b.setAttribute("aria-label", "Bấm lần nữa để xóa");
+        b.innerHTML = `<span style="font-size:.8rem;font-weight:700">Xóa?</span>`;
+        setTimeout(() => { if (b.isConnected && b.dataset.armed === "1") viewJournal(); }, 4000);
+        return;
+      }
       store.set("journal", entries.filter((x) => x.id !== b.dataset.del));
       viewJournal();
     }));
@@ -615,21 +622,22 @@
     cleanups = [];
     animateNext = true;
 
-    const [section = "", sub] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")).replace(/\//g, "-");
+    const practice = ["bau-troi", "sau-cua", "neo"];
+    const section = h.startsWith("doc") ? "doc" : practice.includes(h) ? "thuc-hanh" : h;
 
     $$("[data-nav]").forEach((a) => {
       if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
 
-    if (section === "doc") sub ? viewLesson(sub) : viewLessons();
-    else if (section === "thuc-hanh") {
-      if (sub === "bau-troi") viewSky();
-      else if (sub === "sau-cua") viewSixDoors();
-      else if (sub === "neo") viewGrounding();
-      else viewPracticeHub();
-    }
-    else if (section === "nhat-ky") viewJournal();
+    if (h === "doc") viewLessons();
+    else if (h.startsWith("doc-")) viewLesson(h.slice(4));
+    else if (h === "thuc-hanh") viewPracticeHub();
+    else if (h === "bau-troi") viewSky();
+    else if (h === "sau-cua") viewSixDoors();
+    else if (h === "neo") viewGrounding();
+    else if (h === "nhat-ky") viewJournal();
     else viewHome();
 
     window.scrollTo(0, 0);
@@ -637,5 +645,6 @@
   }
 
   window.addEventListener("hashchange", route);
+  $(".skip-link").addEventListener("click", (e) => { e.preventDefault(); app.focus(); });
   route();
 })();
