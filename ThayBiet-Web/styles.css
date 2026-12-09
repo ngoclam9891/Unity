@@ -1009,3 +1009,43 @@ a.card.rec, .card.result-alert { align-items: flex-start; }
   .topbar { gap: var(--space-2); }
   .help-btn { padding: 0 var(--space-3); }
 }
+
+/* ---------- Bài Tâm Kinh ---------- */
+.sutra {
+  margin: var(--space-6) 0; padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius); text-align: center;
+  background: linear-gradient(160deg, var(--color-primary-soft), var(--color-card));
+  border: 1px solid var(--color-border);
+}
+.sutra blockquote { margin: 0; }
+.article .sutra p { max-width: 46ch; margin: 0 auto; }
+.article .sutra-verse { font-family: var(--font-heading); font-style: italic; font-size: 1.3rem; line-height: 1.6; color: var(--color-primary-strong); }
+.article .sutra p.sutra-meaning { margin-top: var(--space-4); font-size: 1.02rem; color: var(--color-muted-foreground); }
+.sutra figcaption { margin-top: var(--space-4); font-size: 0.85rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-primary); }
+
+.nots { display: grid; gap: var(--space-3); }
+@media (min-width: 720px) { .nots { grid-template-columns: 1fr 1fr; } }
+.not { padding: var(--space-5); border-radius: var(--radius); background: var(--color-card); border: 1px solid var(--color-border); border-top: 3px solid var(--color-primary); }
+.not-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.not-head h3 { font-size: 1.1rem; margin: 0; }
+.not-han { font-family: var(--font-heading); font-style: italic; font-size: 0.95rem; color: var(--color-primary); }
+.article .not p { margin: 0; font-size: 1.02rem; line-height: 1.75; }
+
+.trad-name {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-3); font-size: 0.9rem; font-family: var(--font-body);
+  font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent);
+}
+.trad-name::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+.trads { display: grid; gap: var(--space-4); }
+.trad { margin: 0; padding: var(--space-5); border-radius: var(--radius); background: var(--color-card); border: 1px solid var(--color-border); }
+.trad-quote {
+  margin: 0; padding-left: var(--space-4); border-left: 3px solid var(--color-accent);
+  font-family: var(--font-heading); font-style: italic; font-size: 1.15rem; line-height: 1.65;
+}
+.trad-who { margin: var(--space-2) 0 var(--space-3) var(--space-4); font-size: 0.88rem; font-weight: 600; color: var(--color-muted-foreground); }
+.article .trad-meaning { margin: 0 0 var(--space-3); font-size: 0.98rem; color: var(--color-muted-foreground); }
+.article .trad-apply { margin: 0; font-size: 1.02rem; line-height: 1.75; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-accent-soft); }
+.trad-label { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-accent); margin-bottom: 2px; }
+.callout.care { background: var(--color-primary-soft); }
+.callout.care .icon, .callout.care .callout-title { color: var(--color-primary); }

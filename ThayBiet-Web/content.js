@@ -209,6 +209,150 @@ window.CONTENT = {
       ]
     },
     {
+      id: "bat-nha",
+      title: "Cái biết trông như thế nào?",
+      summary: "Không màu, không sinh, không diệt, không dơ, không sạch, không tăng, không giảm. Bụi đến rồi đi, gương vẫn trong.",
+      body: [
+        "Ở bài trước, bạn đã thấy: có cái đang biết, và nó không phải là những thứ được biết. Câu hỏi tự nhiên tiếp theo là: <b>vậy cái biết ấy trông như thế nào?</b>",
+        "Câu trả lời thật thà là: nó <b>không trông như thế nào cả</b>. Không phải vì nó bí ẩn, mà vì nó không phải một vật để nhìn. Giống như mắt thấy mọi thứ mà không thấy chính mắt. Nhưng điều đó không có nghĩa là nó không có. Nó đang có mặt rõ ràng nhất, ngay trong việc bạn đọc và hiểu những chữ này.",
+        "Hơn một nghìn năm trước, một bản kinh rất ngắn đã mô tả điều này bằng toàn những chữ “không”. Đó là <b>Bát Nhã Tâm Kinh</b>, bản kinh được tụng nhiều nhất ở Việt Nam. Kinh nói về tánh Không của mọi pháp. Thiền tông đọc kinh ấy như một tấm bản đồ chỉ về chính cái tâm đang đọc. Ở đây, ta cũng đọc theo cách đó."
+      ],
+      sutra: {
+        verse: "Xá Lợi Tử! Thị chư pháp không tướng: bất sinh bất diệt, bất cấu bất tịnh, bất tăng bất giảm. Thị cố không trung vô sắc…",
+        meaning: "Này Xá Lợi Tử! Tướng chân thật của mọi pháp là Không: không sinh, không diệt, không dơ, không sạch, không tăng, không giảm. Vì vậy trong cái Không ấy, không có màu sắc hình tướng…",
+        source: "Bát Nhã Ba La Mật Đa Tâm Kinh",
+        points: [
+          {
+            name: "Không màu, không hình",
+            han: "Vô sắc",
+            text: "Thử tìm màu của cái biết. Nó không xanh, không đỏ, không sáng, không tối. Vậy mà mọi màu bạn từng thấy đều được thấy <b>trong</b> nó. Như màn chiếu phim: phim có cháy nhà, có lũ lụt, màn vẫn không cháy, không ướt. Màn không có màu riêng, nên mới hiện được mọi màu."
+          },
+          {
+            name: "Không sinh, không diệt",
+            han: "Bất sinh bất diệt",
+            text: "Một tiếng chuông vang lên rồi tắt. Tiếng chuông có sinh, có diệt. Còn cái biết tiếng chuông thì đã có mặt trước khi chuông kêu, và vẫn có mặt khi chuông đã tắt, để biết “im lặng rồi”. Trong kinh nghiệm của chính bạn, bạn chưa từng thấy cái biết bắt đầu hay kết thúc. Bạn chỉ thấy <b>những thứ được biết</b> bắt đầu và kết thúc."
+          },
+          {
+            name: "Không dơ, không sạch",
+            han: "Bất cấu bất tịnh",
+            text: "Một ý nghĩ xấu xí, một cơn ghen, một ký ức xấu hổ có thể đi qua. Chúng không làm cái biết dơ đi. Một khoảnh khắc thánh thiện cũng không làm nó sạch hơn. Như tấm gương soi bùn: gương hiện bùn, mà gương không dính bùn. <b>Điều bạn từng nghĩ, từng cảm, không làm bẩn được cái đang biết.</b>"
+          },
+          {
+            name: "Không tăng, không giảm",
+            han: "Bất tăng bất giảm",
+            text: "Ngày vui, cái biết không to ra. Ngày trầm cảm nặng nề nhất, cái biết cũng không nhỏ đi. Nó biết nỗi buồn đầy đủ y như đã từng biết niềm vui. Như bầu trời: mây đen dày đến đâu, trời phía trên vẫn không bị bớt đi một chút nào. <b>Bạn không bị hỏng. Chỉ là thời tiết đang xấu.</b>"
+          }
+        ]
+      },
+      traditions: [
+        {
+          name: "Phật giáo",
+          items: [
+            {
+              who: "Lục Tổ Huệ Năng, Pháp Bảo Đàn Kinh",
+              quote: "Bồ đề bổn vô thụ,<br>Minh kính diệc phi đài.<br>Bổn lai vô nhất vật,<br>Hà xứ nhạ trần ai?",
+              meaning: "Bồ đề vốn chẳng phải cây, gương sáng cũng chẳng phải đài. Xưa nay không một vật, bụi trần bám vào đâu?",
+              apply: "Một vị sư khác đã viết: tâm như đài gương, phải lau chùi luôn để bụi không bám. Huệ Năng đáp: tâm vốn không phải là một vật, nên <b>bụi không có chỗ để bám</b>. Bạn không cần lau sạch mình mới được bình yên. Bụi chỉ là những thứ đi qua."
+            },
+            {
+              who: "Lục Tổ Huệ Năng, lúc ngộ đạo (trích)",
+              quote: "Đâu ngờ tự tánh vốn tự thanh tịnh. Đâu ngờ tự tánh vốn không sinh diệt. Đâu ngờ tự tánh vốn tự đầy đủ. Đâu ngờ tự tánh vốn không lay động.",
+              meaning: "“Tự tánh” là bản chất thật của tâm, chính là cái biết mà ta đang nói tới.",
+              apply: "Bốn câu này trùng với Tâm Kinh: <b>thanh tịnh</b> là không dơ, <b>không sinh diệt</b>, <b>tự đầy đủ</b> là không cần thêm gì, <b>không lay động</b> là không bị cảm xúc xô ngã. Chữ “đâu ngờ” cho thấy đó là một sự ngạc nhiên. Nó vốn đã như vậy từ trước, không phải do tu mà có."
+            },
+            {
+              who: "Kinh Lăng Nghiêm, lời ngài Kiều Trần Như (đại ý)",
+              quote: "Như người khách trọ, nghỉ lại rồi đi, còn chủ nhà thì không đi đâu cả. Như tia nắng lọt qua khe cửa, bụi bay chuyển động trong nắng, còn khoảng trống thì lặng yên.",
+              meaning: "Chữ <b>khách trần</b> (bụi khách) bắt nguồn từ đây.",
+              apply: "Cảm xúc, suy nghĩ là khách trọ, là hạt bụi bay. Cái biết là chủ nhà, là khoảng không lặng yên trong tia nắng. Bụi bay nhiều đến đâu, khoảng không cũng không hề bị bay theo."
+            },
+            {
+              who: "Kinh Lăng Nghiêm, Phật hỏi vua Ba Tư Nặc (đại ý)",
+              quote: "Năm ba tuổi, vua thấy sông Hằng. Năm sáu mươi hai tuổi, vua lại thấy sông Hằng. Mặt vua đã nhăn, nhưng cái thấy có nhăn không?",
+              meaning: "Vua đáp: cái thấy sông Hằng thì vẫn vậy, không già đi.",
+              apply: "Thân già đi, tâm trạng đổi thay, nhưng việc <b>thấy</b> lúc ba tuổi và lúc này không khác. Đó là “không tăng, không giảm” trong đời thật."
+            },
+            {
+              who: "Kinh Tăng Chi Bộ, chương Một Pháp",
+              quote: "Này các Tỳ kheo, tâm này sáng chói, nhưng bị nhiễm bởi những cấu uế từ ngoài đến.",
+              meaning: "Cấu uế “từ ngoài đến” chính là khách trần.",
+              apply: "Ngay từ những bản kinh xưa nhất, bụi đã được gọi là <b>khách</b>: nó đến từ ngoài, không phải bản chất của tâm. Nỗi buồn của bạn là thật, nhưng nó là khách, không phải chủ."
+            },
+            {
+              who: "Vua Trần Nhân Tông, Thiền phái Trúc Lâm",
+              quote: "Ở đời vui đạo hãy tùy duyên,<br>Đói đến thì ăn, mệt ngủ liền.<br>Trong nhà có báu thôi tìm kiếm,<br>Đối cảnh vô tâm chớ hỏi thiền.",
+              meaning: "Trích bài Cư trần lạc đạo: sống giữa bụi trần mà vẫn vui với đạo.",
+              apply: "Không cần trốn khỏi đời mới thấy được tâm trong. Báu ở <b>ngay trong nhà</b>: ngay trong lúc ăn, lúc ngủ, lúc đối diện mọi chuyện. Không phải đi tìm ở đâu xa."
+            }
+          ]
+        },
+        {
+          name: "Đạo giáo",
+          items: [
+            {
+              who: "Trang Tử, thiên Ứng Đế Vương",
+              quote: "Bậc chí nhân dùng tâm như tấm gương: không tiễn, không đón, ứng mà không chứa. Cho nên thắng được vạn vật mà không bị tổn thương.",
+              meaning: "Gương không chạy theo cái đã qua, không đón trước cái chưa tới, hiện đúng cái đang có, và không giữ lại gì.",
+              apply: "Đây là chân dung của cái biết. Nỗi đau đến, gương hiện nỗi đau. Nỗi đau đi, <b>gương không giữ lại vết</b>. Vì không chứa gì, nên không gì làm nó tổn thương."
+            },
+            {
+              who: "Thái Thượng Thanh Tĩnh Kinh (đại ý)",
+              quote: "Thần của người vốn ưa trong, mà tâm quấy nhiễu nó. Tâm người vốn ưa lặng, mà dục lôi kéo nó. Thường dẹp được dục thì tâm tự lặng. Lắng tâm xuống thì thần tự trong.",
+              meaning: "Chữ <b>thần</b> ở đây gần với cái người Việt hay gọi là “linh hồn”.",
+              apply: "Chú ý chữ <b>tự</b>: tâm tự lặng, thần tự trong. Không cần đánh bóng cho nó trong. Nó vốn trong. Chỉ có sự khuấy động làm nó tạm đục."
+            },
+            {
+              who: "Lão Tử, Đạo Đức Kinh, chương 15",
+              quote: "Ai có thể làm nước đục trong lại? Hãy để yên, nước sẽ từ từ trong.",
+              meaning: "Nước vẩn đục không cần lọc, không cần khuấy. Chỉ cần thôi khuấy.",
+              apply: "Với người đang trầm cảm, đây là lời dặn rất dịu dàng: không cần ép mình hết buồn. <b>Để yên, bùn tự lắng.</b> Nước chưa bao giờ trở thành bùn."
+            },
+            {
+              who: "Lão Tử, Đạo Đức Kinh, chương 11 và 16",
+              quote: "Nặn đất làm chén, nhờ chỗ trống không mà chén dùng được.<br>Đạt tới cực hư, giữ vững tĩnh lặng. Vạn vật cùng sinh khởi, ta ngắm chúng trở về.",
+              meaning: "Chỗ trống không là thứ làm nên công dụng. Từ chỗ tĩnh lặng mà nhìn vạn vật đến rồi đi.",
+              apply: "Cái biết giống chỗ trống trong chiếc chén: không có hình, nên chứa được mọi thứ. Và từ chỗ lặng ấy, ta ngắm từng cảm xúc, từng ý nghĩ <b>sinh khởi rồi trở về</b>."
+            }
+          ]
+        }
+      ],
+      soulNote: "Người Việt hay nói “linh hồn trong sạch, không vướng bụi trần”. Các truyền thống ở trên đều chỉ về cùng một điều, nhưng gọi bằng những tên khác nhau. Đạo gia gọi là <b>thần</b>, <b>chân tâm</b>. Nhà Phật gọi là <b>tự tánh</b>, <b>bản tâm</b>, và tránh gọi là “linh hồn”, vì đây không phải một cái tôi nhỏ nằm bên trong thân. Nó không phải một vật để giữ, để mất, để làm bẩn. Dù gọi tên gì, điều cốt lõi vẫn là: <b>cái đang biết không bị nhuốm bởi những gì được biết</b>.",
+      care: "Thấy được điều này không có nghĩa là phải hết buồn, hay được phép bỏ qua cảm xúc. Nỗi buồn vẫn cần được chăm sóc, cơ thể vẫn cần ngủ, ăn, nghỉ, và nếu nặng nề kéo dài, bạn vẫn cần bác sĩ. Hiểu rằng gương không dính bụi chỉ giúp bạn bớt sợ bụi, và bớt ghét chính mình vì có bụi.",
+      tryNow: "Nhớ lại một ký ức khiến bạn xấu hổ, chỉ một chút thôi. Để nó hiện lên. Rồi hỏi nhẹ: “Cái đang biết ký ức này, có bị bẩn đi không?” Để ý khoảnh khắc ngay sau câu hỏi. Rồi thở ra dài và để ký ức đi.",
+      quiz: [
+        {
+          q: "Theo bài, cái biết “trông như thế nào”?",
+          options: [
+            "Một luồng sáng trắng ở giữa trán",
+            "Không trông như thế nào cả, vì nó không phải một vật, nhưng nó đang có mặt rõ ràng",
+            "Không có gì cả, vì không nhìn thấy được"
+          ],
+          answer: 1,
+          explain: "Nó không phải vật để thấy, như mắt không thấy chính mắt. Nhưng việc biết đang xảy ra rất rõ ràng."
+        },
+        {
+          q: "“Bất cấu bất tịnh” (không dơ, không sạch) gợi ý điều gì với người hay tự trách?",
+          options: [
+            "Những ý nghĩ, ký ức xấu đi qua không làm bẩn được cái đang biết",
+            "Phải sám hối cho đến khi tâm sạch hoàn toàn",
+            "Không được để ý nghĩ xấu xuất hiện"
+          ],
+          answer: 0,
+          explain: "Như gương soi bùn mà không dính bùn. Bụi là khách, không phải chủ."
+        },
+        {
+          q: "Lão Tử nói làm sao cho nước đục trong lại?",
+          options: [
+            "Khuấy thật mạnh cho bùn trôi đi",
+            "Lọc thật kỹ",
+            "Để yên, nước sẽ từ từ trong"
+          ],
+          answer: 2,
+          explain: "Không cần ép mình hết buồn. Thôi khuấy, bùn tự lắng. Nước vốn chưa từng là bùn."
+        }
+      ]
+    },
+    {
       id: "6",
       title: "Khi tâm trĩu nặng",
       summary: "Trầm cảm là thời tiết xấu kéo dài, không phải con người bạn.",

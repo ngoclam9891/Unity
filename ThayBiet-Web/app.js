@@ -127,9 +127,13 @@
     const d = Math.floor(h / 24);
     return d + " ngày" + (h % 24 ? " " + (h % 24) + " giờ" : "");
   };
+  const lessonNo = (l) => C.lessons.indexOf(l) + 1;
   const readMinutes = (l) => {
     const extra = (l.examples || []).map((e) => e.title + " " + e.text).join(" ")
-      + " " + (l.reframes || []).flat().join(" ");
+      + " " + (l.reframes || []).flat().join(" ")
+      + " " + (l.sutra ? l.sutra.meaning + " " + l.sutra.points.map((x) => x.text).join(" ") : "")
+      + " " + (l.traditions || []).flatMap((t) => t.items.map((x) => x.quote + " " + x.meaning + " " + x.apply)).join(" ")
+      + " " + (l.soulNote || "") + " " + (l.care || "");
     const words = (l.body.join(" ") + " " + extra + " " + l.tryNow).replace(/<[^>]+>/g, "").split(/\s+/).length;
     return Math.max(2, Math.round(words / 180) + 1);
   };
@@ -181,7 +185,12 @@
 
   // ---------- Danh sách hành trình ----------
   const JOURNEYS = [
-    { id: "hanh-trinh", key: "journey", icon: "sparkle", art: "rings", minutes: 10, ...C.journey },
+    { id: "hanh-trinh", key: "journey", icon: "sparkle", art: "rings", minutes: 10, ...C.journey,
+      links: [
+        { href: "#doc-bat-nha", icon: "book", label: "Đọc tiếp: Cái biết trông như thế nào?", primary: true },
+        { href: "#nhat-ky", icon: "journal", label: "Ghi lại điều vừa thấy" },
+        { href: "#neo", icon: "anchor", label: "Neo vào thân" }
+      ] },
     { id: "tram-tau", key: "journey-tram-tau", icon: "train", art: "train", minutes: 12, ...C.trainJourney,
       links: [
         { href: "#tram-1-phut", icon: "train", label: "Trạm 1 phút", primary: true },
@@ -247,7 +256,7 @@
         <p class="lead">Một nơi nhỏ, yên tĩnh để tập nhìn lại: đâu là tâm mình, và đâu chỉ là những thứ đi ngang qua tâm.</p>
         <div class="btn-row">
           <a class="btn" href="${next ? "#doc-" + next.id : "#thuc-hanh"}">
-            ${next ? (read.length ? "Đọc tiếp bài " + next.id : "Bắt đầu bài đầu tiên") : "Sang phần thực hành"} ${icon("arrowRight")}
+            ${next ? (read.length ? "Đọc tiếp bài " + lessonNo(next) : "Bắt đầu bài đầu tiên") : "Sang phần thực hành"} ${icon("arrowRight")}
           </a>
           <a class="btn btn-secondary" href="#bau-troi">${icon("cloud")} Thử “Bầu trời”</a>
         </div>
@@ -333,7 +342,7 @@
         ${C.lessons.map((l) => {
           const done = read.includes(l.id);
           return `<li><a class="card lesson-item" href="#doc-${l.id}">
-            <span class="lesson-num ${done ? "done" : ""}" aria-hidden="true">${done ? icon("check") : l.id}</span>
+            <span class="lesson-num ${done ? "done" : ""}" aria-hidden="true">${done ? icon("check") : lessonNo(l)}</span>
             <span>
               <span class="card-title" style="display:block">${esc(l.title)}</span>
               <span class="muted">${esc(l.summary)}</span>
@@ -359,10 +368,47 @@
       <div class="reading-progress" aria-hidden="true"><span id="readBar"></span></div>
       <a class="back-link" href="#doc">${icon("arrowLeft", "icon-sm")} Tất cả bài</a>
       <article class="article">
-        <div class="eyebrow">Bài ${l.id}/${C.lessons.length} · ${readMinutes(l)} phút đọc</div>
+        <div class="eyebrow">Bài ${idx + 1}/${C.lessons.length} · ${readMinutes(l)} phút đọc</div>
         <h1>${esc(l.title)}</h1>
         <p class="summary">${esc(l.summary)}</p>
         ${l.body.map((p) => `<p>${p}</p>`).join("")}
+        ${l.sutra ? `
+          <figure class="sutra">
+            <blockquote>
+              <p class="sutra-verse">${l.sutra.verse}</p>
+              <p class="sutra-meaning">${l.sutra.meaning}</p>
+            </blockquote>
+            <figcaption>${l.sutra.source}</figcaption>
+          </figure>
+          <h2 class="article-sub">Đọc từng chữ “không” vào cái biết</h2>
+          <div class="nots">
+            ${l.sutra.points.map((x) => `
+              <section class="not">
+                <div class="not-head"><h3>${x.name}</h3><span class="not-han">${x.han}</span></div>
+                <p>${x.text}</p>
+              </section>`).join("")}
+          </div>` : ""}
+        ${l.traditions ? `
+          <h2 class="article-sub">Các truyền thống cùng chỉ về một điều</h2>
+          ${l.traditions.map((t) => `
+            <h3 class="trad-name">${t.name}</h3>
+            <div class="trads">
+              ${t.items.map((x) => `
+                <figure class="trad">
+                  <blockquote class="trad-quote">${x.quote}</blockquote>
+                  <figcaption class="trad-who">${x.who}</figcaption>
+                  <p class="trad-meaning">${x.meaning}</p>
+                  <p class="trad-apply"><span class="trad-label">Ứng vào cái biết</span>${x.apply}</p>
+                </figure>`).join("")}
+            </div>`).join("")}` : ""}
+        ${l.soulNote ? `
+          <h2 class="article-sub">Còn “linh hồn không vướng bụi trần”?</h2>
+          <p>${l.soulNote}</p>` : ""}
+        ${l.care ? `
+          <aside class="callout care" aria-label="Lời nhắc">
+            ${icon("heart")}
+            <div><div class="callout-title">Lời nhắc</div><p>${l.care}</p></div>
+          </aside>` : ""}
         ${l.examples ? `
           <h2 class="article-sub">Vài ví dụ trong đời thường</h2>
           <ol class="examples">
